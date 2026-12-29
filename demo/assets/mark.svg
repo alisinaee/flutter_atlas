@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 80 80" role="img" aria-label="FLUTTER ATLAS">
+  <defs>
+    <linearGradient id="atlas-g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#a78bfa"/>
+      <stop offset="0.52" stop-color="#6366f1"/>
+      <stop offset="1" stop-color="#38bdf8"/>
+    </linearGradient>
+    <linearGradient id="atlas-inner" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.98"/>
+      <stop offset="1" stop-color="#e0f2fe" stop-opacity="0.9"/>
+    </linearGradient>
+  </defs>
+  <rect width="80" height="80" rx="20" fill="url(#atlas-g)"/>
+  <!-- Subtle architectural diamond ring -->
+  <path d="M40 14 L64 40 L40 66 L16 40 Z" fill="none" stroke="url(#atlas-inner)" stroke-width="3.2" stroke-linejoin="round" opacity="0.45"/>
+  <!-- Connected map graph edges -->
+  <path d="M26 42 L40 25 L54 42 L40 56 Z" fill="none" stroke="#fff" stroke-width="4.5" stroke-linejoin="round"/>
+  <path d="M26 42 H54" stroke="#fff" stroke-width="3.5" stroke-linecap="round" opacity="0.8"/>
+  <!-- Route nodes -->
+  <circle cx="40" cy="25" r="5.2" fill="#fff"/>
+  <circle cx="26" cy="42" r="4.8" fill="#fff"/>
+  <circle cx="54" cy="42" r="4.8" fill="#fff"/>
+  <circle cx="40" cy="56" r="5.2" fill="#fff"/>
+  <circle cx="40" cy="42" r="3.2" fill="#6366f1"/>
+</svg>

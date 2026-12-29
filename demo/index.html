@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#07090f" />
+    <title>flutter_atlas — Static architecture map &amp; Swagger API explorer for Flutter</title>
+    <meta
+      name="description"
+      content="Explore real open-source Flutter apps scanned statically with flutter_atlas: categorized Start→End graphs, Swagger-style API explorer, Freezed/DTO models, RTL/LTR Texts Studio, health rules, and MCP server."
+    />
+    <link rel="canonical" href="https://alisinaee.github.io/flutter_atlas/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="FLUTTER ATLAS" />
+    <meta property="og:title" content="flutter_atlas — Map your entire Flutter app, statically." />
+    <meta
+      property="og:description"
+      content="Interactive offline HTML reports, categorized graphs, Swagger-style API Explorer, health rules, and an MCP server for AI coding agents — with file:line evidence for every fact."
+    />
+    <meta property="og:url" content="https://alisinaee.github.io/flutter_atlas/" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="author" content="Ali Sinaee" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="stylesheet" href="./assets/style.css" />
+    <script src="./assets/demo-apps.js" defer></script>
+    <script src="./assets/main.js" defer></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="container topbar-inner">
+        <a class="wordmark" href="./" aria-label="FLUTTER ATLAS home">
+          <img src="./assets/mark.svg" alt="" width="28" height="28" />
+          <span>FLUTTER <span class="accent">ATLAS</span></span>
+        </a>
+
+        <nav class="topbar-nav" aria-label="Primary">
+          <a class="nav-link hide-sm" href="#apps">Sample Apps</a>
+          <a class="nav-link hide-sm" href="#features">Features</a>
+          <a class="nav-link hide-sm" href="./play.html?app=lichess">Live Studio</a>
+          <a class="nav-link" href="./docs/">Docs</a>
+          <a class="nav-link hide-sm" href="https://github.com/alisinaee/flutter_atlas" target="_blank" rel="noopener">GitHub</a>
+          <a class="nav-link hide-sm" href="https://pub.dev/packages/flutter_atlas" target="_blank" rel="noopener">pub.dev</a>
+          <a class="btn-mini-primary" href="./play.html?app=lichess&amp;tour=1&amp;mode=general">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+            General tour
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <!-- Hero -->
+      <section class="hero">
+        <div class="container hero-inner">
+          <div>
+            <span class="pill">
+              <i class="live-dot" aria-hidden="true"></i>
+              Interactive browser demo &middot; zero install &middot; real Flutter apps
+            </span>
+
+            <h1 class="hero-title">
+              Map your entire Flutter app,
+              <span class="text-gradient">statically.</span>
+            </h1>
+
+            <p class="hero-lead">
+              Scan any Flutter codebase without running, building, or modifying it. Get a
+              <strong>single-file offline HTML studio</strong> with categorized Start&rarr;End graphs,
+              a <strong>Swagger-style API Explorer</strong> with Freezed/DTO models, RTL/LTR texts audit,
+              health rules, and an <strong>MCP server</strong> for AI agents. Every fact carries a
+              <code>file:line</code> source link.
+            </p>
+
+            <div class="hero-actions">
+              <a class="btn btn-hero" href="./play.html?app=lichess&amp;tour=1&amp;mode=general">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                Start General Tour
+              </a>
+              <a class="btn" href="#apps">Browse Sample Apps</a>
+              <a class="btn" href="./docs/">Read Docs</a>
+              <a class="btn" href="#install">Install CLI</a>
+            </div>
+
+            <div class="hero-proof">
+              <span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                Zero network &amp; zero telemetry
+              </span>
+              <span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                Pure Dart package (SDK 3.9+)
+              </span>
+              <span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                MIT licensed
+              </span>
+            </div>
+          </div>
+
+          <!-- Interactive Hero Studio Preview -->
+          <div class="preview-shell" aria-label="Interactive feature preview">
+            <div class="preview-chrome">
+              <div class="chrome-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+              <div class="chrome-title">flutter_atlas &middot; lichess_mobile — Offline Studio</div>
+              <span class="studio-pill">Preview</span>
+            </div>
+
+            <div class="preview-tabs" role="tablist" aria-label="Preview modes">
+              <button type="button" class="preview-tab" role="tab" aria-selected="true" data-preview="map">App Map</button>
+              <button type="button" class="preview-tab" role="tab" aria-selected="false" data-preview="api">Swagger API</button>
+              <button type="button" class="preview-tab" role="tab" aria-selected="false" data-preview="texts">Texts Studio</button>
+              <button type="button" class="preview-tab" role="tab" aria-selected="false" data-preview="health">Health &amp; MCP</button>
+            </div>
+
+            <div class="preview-body">
+              <!-- Tab: App Map -->
+              <div data-preview-panel="map">
+                <div class="dag-grid">
+                  <div class="dag-col">
+                    <div class="dag-col-head"><span>Entry</span><span>START</span></div>
+                    <div class="dag-node is-entry">AppShell<span>main.dart:42</span></div>
+                    <div class="dag-node is-entry">HomeTab<span>home_tab.dart:18</span></div>
+                    <div class="dag-node is-entry">DeepLinks<span>router.dart:89</span></div>
+                  </div>
+                  <div class="dag-col">
+                    <div class="dag-col-head"><span>Features</span><span>UI</span></div>
+                    <div class="dag-node is-feat">GameScreen<span>game_screen.dart</span></div>
+                    <div class="dag-node is-feat">PuzzleScreen<span>puzzle_screen.dart</span></div>
+                    <div class="dag-node is-feat">AccountScreen<span>account_screen.dart</span></div>
+                  </div>
+                  <div class="dag-col">
+                    <div class="dag-col-head"><span>State</span><span>LOGIC</span></div>
+                    <div class="dag-node is-core">GameController<span>@riverpod</span></div>
+                    <div class="dag-node is-core">AuthSession<span>Notifier</span></div>
+                    <div class="dag-node is-core">PuzzleService<span>Controller</span></div>
+                  </div>
+                  <div class="dag-col">
+                    <div class="dag-col-head"><span>Infra</span><span>END</span></div>
+                    <div class="dag-node is-infra">LichessClient<span>HTTP + WS</span></div>
+                    <div class="dag-node is-infra">AppDatabase<span>SQLite</span></div>
+                    <div class="dag-node is-infra">SecureStore<span>Tokens</span></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Tab: Swagger API -->
+              <div data-preview-panel="api" hidden>
+                <div class="swagger-mock">
+                  <div class="api-row">
+                    <span class="verb verb-get">GET</span>
+                    <span class="api-path">/api/puzzle/daily</span>
+                    <span class="api-model">PuzzleData</span>
+                  </div>
+                  <div class="api-row">
+                    <span class="verb verb-post">POST</span>
+                    <span class="api-path">/api/board/game/{id}/move/{uci}</span>
+                    <span class="api-model">MoveResponse</span>
+                  </div>
+                  <div class="api-row">
+                    <span class="verb verb-ws">WS</span>
+                    <span class="api-path">/play/{fullId}/v6</span>
+                    <span class="api-model">SocketEvent</span>
+                  </div>
+                  <pre class="json-snip"><span class="c">// Extracted @freezed response schema &amp; example</span>
+{
+  <span class="k">"puzzle"</span>: { <span class="k">"id"</span>: <span class="t">String</span>, <span class="k">"rating"</span>: <span class="t">int</span>, <span class="k">"plays"</span>: <span class="t">int</span> },
+  <span class="k">"game"</span>:   { <span class="k">"pgn"</span>: <span class="s">"e4 e5 Nf3 Nc6 ..."</span> }
+}</pre>
+                </div>
+              </div>
+
+              <!-- Tab: Texts Studio -->
+              <div data-preview-panel="texts" hidden>
+                <div class="swagger-mock">
+                  <div class="text-mock-row">
+                    <div>
+                      <div>Play a quick game</div>
+                      <div class="text-mock-key">l10n.playQuickGame &middot; 6 places</div>
+                    </div>
+                    <span class="text-mock-tag l10n">L10N &middot; LTR</span>
+                  </div>
+                  <div class="text-mock-row">
+                    <div>
+                      <div>Reconnect to server…</div>
+                      <div class="text-mock-key">lib/src/view/game/status.dart:74</div>
+                    </div>
+                    <span class="text-mock-tag hard">Hardcoded</span>
+                  </div>
+                  <div class="text-mock-row">
+                    <div>
+                      <div>Analyze position</div>
+                      <div class="text-mock-key">l10n.analysis &middot; 14 places</div>
+                    </div>
+                    <span class="text-mock-tag l10n">L10N &middot; LTR</span>
+                  </div>
+                  <div class="text-mock-row">
+                    <div>
+                      <div>Connection lost</div>
+                      <div class="text-mock-key">lib/src/network/socket.dart:211</div>
+                    </div>
+                    <span class="text-mock-tag hard">Hardcoded</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Tab: Health & MCP -->
+              <div data-preview-panel="health" hidden>
+                <div class="swagger-mock">
+                  <div class="api-row">
+                    <span class="verb verb-delete">BUG</span>
+                    <span class="api-path">route-missing-argument</span>
+                    <span class="api-model">file:line</span>
+                  </div>
+                  <div class="api-row">
+                    <span class="verb verb-post">RISK</span>
+                    <span class="api-path">import-cycle (3 modules)</span>
+                    <span class="api-model">code.cycles</span>
+                  </div>
+                  <pre class="json-snip"><span class="c"># Zero hallucinated paths for AI coding tools</span>
+$ flutter_atlas init-ai --tool claude --write
+<span class="s">✓ Configured MCP server: flutter_atlas mcp .</span>
+<span class="c">Tools: atlas_summary, atlas_screen, atlas_api, atlas_trace...</span></pre>
+                </div>
+              </div>
+
+              <div class="preview-footer">
+                <span id="preview-caption">Categorized Start&rarr;End DAG with inline search &amp; trace paths</span>
+                <a id="preview-cta" href="./play.html?app=lichess&amp;tab=big">Launch live report &rarr;</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Step 1: Real Sample Apps -->
+      <section class="section" id="apps">
+        <div class="container">
+          <div class="section-head">
+            <p class="eyebrow">Step 1 &middot; Real open-source apps</p>
+            <h2 class="section-title">Explore real scanned Flutter projects</h2>
+            <p class="section-sub">
+              Every report below was generated directly by <code>flutter_atlas scan</code> on a real
+              public Flutter repository &mdash; no mock data, no server required. Open any app inside
+              Live Studio or jump straight to its full-screen report.
+            </p>
+          </div>
+
+          <div class="apps-grid" id="apps-grid">
+            <div class="card" style="padding: 1.5rem; color: var(--muted);">Loading scanned sample apps&hellip;</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Step 2: Feature Tour Grid -->
+      <section class="section" id="features" style="border-top: 1px solid rgb(30 37 54 / 0.55);">
+        <div class="container">
+          <div class="section-head">
+            <p class="eyebrow">Step 2 &middot; Feature tour</p>
+            <h2 class="section-title">Jump straight into any panel view</h2>
+            <p class="section-sub">
+              Every card opens Live Studio at that exact section inside the real Lichess Mobile report,
+              with the guided tour ready beside it.
+            </p>
+          </div>
+
+          <div class="features-grid" id="features-grid"></div>
+        </div>
+      </section>
+
+      <!-- AI Agents & MCP Callout -->
+      <section class="section" style="padding-top: 1rem;">
+        <div class="container">
+          <div class="mcp-callout">
+            <div>
+              <p class="eyebrow">MCP server &middot; AI-native</p>
+              <h2 class="section-title" style="font-size: clamp(1.45rem, 2.7vw, 2rem);">
+                Give Claude, Cursor &amp; Codex an exact map of your Flutter app.
+              </h2>
+              <p class="section-sub" style="max-width: 560px;">
+                Run <code>flutter_atlas mcp</code> to expose your scanned architecture, screen routes,
+                API schemas, storage keys, and health findings over stdio MCP. Use
+                <code>init-ai</code> to generate ready-to-use config for your team's coding agents.
+              </p>
+              <div class="mcp-tools">
+                <span class="tag">Claude Code</span>
+                <span class="tag">Cursor</span>
+                <span class="tag">Codex</span>
+                <span class="tag">Antigravity</span>
+                <span class="tag">GitHub Copilot</span>
+                <span class="tag">Gemini CLI</span>
+                <span class="tag">OpenCode</span>
+              </div>
+              <div class="hero-actions" style="margin-bottom: 0;">
+                <a class="btn btn-primary btn-sm" href="./docs/#ai-setup">Read AI &amp; MCP Guide</a>
+                <a class="btn btn-sm" href="./play.html?app=lichess&amp;tab=overview">Open Live Studio</a>
+              </div>
+            </div>
+
+            <div class="code-wrap">
+              <div class="code-head">
+                <span>terminal</span>
+                <button type="button" class="copy-btn" data-copy-target="mcp-snippet">Copy</button>
+              </div>
+              <pre id="mcp-snippet"><code># Scan once, then wire up your AI editor
+flutter_atlas scan .
+flutter_atlas init-ai --tool claude --write
+
+# Or run the stdio MCP server directly
+flutter_atlas mcp .</code></pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Step 3: Install & Quickstart -->
+      <section class="section" id="install" style="border-top: 1px solid rgb(30 37 54 / 0.55);">
+        <div class="container">
+          <div class="section-head">
+            <p class="eyebrow">Step 3 &middot; Quickstart</p>
+            <h2 class="section-title">Run it on your Flutter app in 60 seconds</h2>
+            <p class="section-sub">
+              Works purely on Dart SDK 3.9+ with zero native build step. Your scanned project is never
+              executed, built, or modified, and no data leaves your machine.
+            </p>
+          </div>
+
+          <div class="install-grid">
+            <div class="install-card">
+              <h3>CLI &amp; CI Pipeline</h3>
+              <p>Generate the offline HTML map, run live reload locally, or gate pull requests with baselines.</p>
+              <div class="code-wrap">
+                <div class="code-head">
+                  <span>bash</span>
+                  <button type="button" class="copy-btn" data-copy-target="cli-snippet">Copy</button>
+                </div>
+                <pre id="cli-snippet"><code># From source (until published on pub.dev)
+dart pub get
+dart run bin/flutter_atlas.dart scan path/to/app
+
+# Once published on pub.dev
+dart pub global activate flutter_atlas
+flutter_atlas scan .
+flutter_atlas serve . --port 4040
+
+# CI check &amp; diff against a baseline
+flutter_atlas check . --fail-on bug --format github
+flutter_atlas diff old.json new.json --markdown</code></pre>
+              </div>
+            </div>
+
+            <div class="install-card">
+              <h3>Dart Package API &amp; Config</h3>
+              <p>Embed scanning in custom Dart tooling and fine-tune areas, layers, or rules in <code>flutter_atlas.yaml</code>.</p>
+              <div class="code-wrap">
+                <div class="code-head">
+                  <span>dart &amp; yaml</span>
+                  <button type="button" class="copy-btn" data-copy-target="api-snippet">Copy</button>
+                </div>
+                <pre id="api-snippet"><code>// Programmatic Dart API
+import 'dart:io';
+import 'package:flutter_atlas/flutter_atlas.dart';
+
+Future&lt;void&gt; main() async {
+  final atlas = await scanProject('.');
+  File('atlas.html').writeAsStringSync(renderHtml(atlas));
+}
+
+# Optional flutter_atlas.yaml
+name: My app
+exclude: ['lib/generated/**']
+areas: {'lib/legacy/**': legacy}
+rules: {empty-handler: off}</code></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <p class="footer-credit">
+          Created by <a href="https://alisinaee.github.io" target="_blank" rel="noopener">Ali Sinaee</a> &middot; MIT licensed
+        </p>
+        <nav class="footer-links" aria-label="Footer links">
+          <a href="./play.html?app=lichess">Live Studio</a>
+          <a href="./docs/">Docs</a>
+          <a href="https://alisinaee.github.io" target="_blank" rel="noopener">Portfolio</a>
+          <a href="https://github.com/alisinaee" target="_blank" rel="noopener">GitHub</a>
+          <a href="https://www.linkedin.com/in/alisinaee/" target="_blank" rel="noopener">LinkedIn</a>
+          <a href="https://pub.dev/packages/flutter_atlas" target="_blank" rel="noopener">pub.dev</a>
+          <a href="https://github.com/alisinaee/flutter_atlas" target="_blank" rel="noopener">Repository</a>
+        </nav>
+      </div>
+    </footer>
+
+    <div class="sr-only" id="copy-status" aria-live="polite"></div>
+  </body>
+</html>

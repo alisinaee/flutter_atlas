@@ -1,0 +1,14 @@
+# Local demo site, CI workflows, build outputs, and scratch/reference directories.
+# Note: .pubignore replaces .gitignore for `dart pub publish`, so include
+# standard ignored paths as well.
+.dart_tool/
+build/
+.flutter_atlas/
+*.log
+demo/
+.github/
+.reference/
+.briefs/
+.out/
+.agy-staff/
+

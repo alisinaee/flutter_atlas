@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#07090f" />
+    <title>flutter_atlas Live Studio — Interactive Flutter app maps</title>
+    <meta
+      name="description"
+      content="Switch between real open-source Flutter apps scanned by flutter_atlas and take a guided tour through Start→End graphs, Swagger API explorer, Texts Studio, and health findings."
+    />
+    <link rel="canonical" href="https://alisinaee.github.io/flutter_atlas/play.html" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="stylesheet" href="./assets/style.css" />
+    <script src="./assets/demo-apps.js" defer></script>
+    <script src="./assets/play.js" defer></script>
+  </head>
+  <body class="play">
+    <header class="play-header">
+      <div class="play-left">
+        <a class="nav-link" href="./" style="padding-left:0.3rem;color:var(--fg);">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+          <span>Demo</span>
+        </a>
+        <div class="play-divider hide-sm"></div>
+        <a class="wordmark hide-sm" href="./" style="font-size:0.86rem;">
+          <img src="./assets/mark.svg" alt="" width="22" height="22" style="width:22px;height:22px;border-radius:6px;" />
+          <span>FLUTTER <span class="accent">ATLAS</span></span>
+        </a>
+        <span class="studio-pill hide-sm">Live Studio</span>
+      </div>
+
+      <div class="app-switcher" role="tablist" aria-label="Choose a sample Flutter app" id="app-switcher"></div>
+
+      <div class="play-right">
+        <a class="nav-link hide-sm" href="./docs/">Docs</a>
+        <a class="nav-link hide-sm" id="fullscreen-link" href="./reports/lichess/index.html" target="_blank" rel="noopener">
+          Fullscreen ↗
+        </a>
+        <button type="button" class="tour-toggle-btn" id="tour-toggle" aria-expanded="true" data-active="true">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+          <span>Tour</span>
+          <span class="tour-toggle-badge" id="tour-toggle-badge">1/5</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="studio-workspace">
+      <aside class="tour-sidebar" id="coach" aria-labelledby="coach-title" data-collapsed="false">
+        <div class="tour-sidebar-head">
+          <div style="display:flex;align-items:center;gap:0.48rem;min-width:0;">
+            <span class="tour-ai-chip" aria-hidden="true">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+            </span>
+            <span class="tour-head-label">Tour</span>
+            <span class="coach-count-pill" id="coach-count">1/5</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:0.25rem;">
+            <button type="button" class="tour-head-btn" id="coach-autoplay" aria-pressed="false" title="Auto-play all steps">
+              <span>Watch all</span>
+            </button>
+            <button type="button" class="tour-head-quiet" id="coach-skip" title="Hide guided tour">Skip</button>
+            <button type="button" class="icon-btn" id="coach-collapse" aria-label="Collapse tour sidebar" style="width:28px;height:28px;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="tour-progress-bar" aria-hidden="true">
+          <span class="tour-progress-fill" id="coach-progress-fill"></span>
+        </div>
+
+        <div class="tour-mode-switch" role="tablist" aria-label="Tour mode" id="coach-mode-switch">
+          <button type="button" role="tab" data-mode="general" aria-selected="true">General (5)</button>
+          <button type="button" role="tab" data-mode="all" aria-selected="false">All features (12)</button>
+        </div>
+
+        <div class="coach-countdown" id="coach-countdown" hidden>
+          <span id="coach-countdown-text">Next step in 6s…</span>
+          <div style="display:flex;align-items:center;gap:0.35rem;">
+            <button type="button" class="tour-head-quiet" id="coach-countdown-cancel">Pause</button>
+            <button type="button" class="tour-head-btn is-accent" id="coach-countdown-now">Next now</button>
+          </div>
+        </div>
+
+        <nav class="tour-outline" id="coach-outline" aria-label="Guided tour steps"></nav>
+
+        <div class="coach-dock">
+          <div class="coach-dock-top">
+            <span class="coach-where-pill" id="coach-where">Dashboard</span>
+            <span class="mono" style="font-size:0.68rem;color:var(--muted);" id="coach-app-label">lichess</span>
+          </div>
+          <h2 class="coach-title" id="coach-title" tabindex="-1">Dashboard Overview</h2>
+          <p class="coach-task" id="coach-task"></p>
+          <p class="coach-hint" id="coach-hint"></p>
+          <div class="coach-nav">
+            <button type="button" class="btn btn-sm" id="coach-prev">&larr; Previous</button>
+            <button type="button" class="btn btn-primary btn-sm" id="coach-next">Next &rarr;</button>
+          </div>
+        </div>
+      </aside>
+
+      <section class="studio-stage" aria-label="Interactive report stage">
+        <div class="studio-quickbar">
+          <div class="quickbar-stats" id="quickbar-stats">Loading report stats&hellip;</div>
+          <div class="quickbar-pills" id="quickbar-pills" role="navigation" aria-label="Quick report sections"></div>
+        </div>
+
+        <div class="frame-wrap">
+          <div class="frame-loader" id="frame-loader">
+            <div class="spinner" aria-hidden="true"></div>
+            <span id="frame-loader-text">Loading real offline report&hellip;</span>
+          </div>
+          <iframe
+            id="atlas-frame"
+            title="Interactive flutter_atlas report"
+            loading="eager"
+          ></iframe>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>
