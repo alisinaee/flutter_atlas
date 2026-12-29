@@ -33,6 +33,11 @@ class ApiCall {
     required this.throws,
     required this.params,
     this.urlKnown = true,
+    this.queryParams = const {},
+    this.headers = const {},
+    this.requestType,
+    this.responseType,
+    this.methodParams = const [],
   });
 
   final String verb;
@@ -51,6 +56,11 @@ class ApiCall {
   final List<String> statusChecks;
   final List<String> throws;
   final String? params;
+  final Map<String, String> queryParams;
+  final Map<String, String> headers;
+  final String? requestType;
+  final String? responseType;
+  final List<(String, String)> methodParams;
 }
 
 const Set<String> _verbs = {'get', 'post', 'put', 'patch', 'delete', 'head'};
@@ -108,10 +118,49 @@ Map<ApiSiteKey, ApiCall> extractApiCalls(SymbolIndex index, Analysis analysis) {
   void record(Expression site, String verb, Text url, Call? sink) {
     final owner = ownerOf(analysis, index, site);
     final line = analysis.project.lineOf(site);
-    final body = (sink?.named('body') ?? sink?.named('data'))?.toSource() ?? '';
-    final headers =
+    final siteCall = analysis.calls.callAt(site);
+    final bodyExpr =
+        siteCall?.named('body') ??
+        siteCall?.named('data') ??
+        sink?.named('body') ??
+        sink?.named('data') ??
+        _positionalBodyArg(siteCall, verb, index);
+    final body = bodyExpr?.toSource() ?? '';
+    final headersMap = <String, String>{
+      ..._extractHeaderMap(sink?.named('headers'), analysis),
+      ..._extractHeaderMap(_optionsHeaders(sink?.named('options'), analysis), analysis),
+      ..._extractHeaderMap(siteCall?.named('headers'), analysis),
+      ..._extractHeaderMap(_optionsHeaders(siteCall?.named('options'), analysis), analysis),
+    };
+    final rawHeaderText =
         '${sink?.named('headers')?.toSource()} '
-        '${sink?.named('options')?.toSource()}';
+        '${sink?.named('options')?.toSource()} '
+        '${siteCall?.named('headers')?.toSource()} '
+        '${siteCall?.named('options')?.toSource()}';
+    final hasAuth = _authHeaderPattern.hasMatch(rawHeaderText) ||
+        headersMap.keys.any(_authHeaderPattern.hasMatch);
+    final queryParams = _extractQueryParams(
+      url.text,
+      siteCall,
+      sink,
+      owner.function?.parameters,
+    );
+    final methodParams = _extractMethodParams(owner.function?.parameters);
+    final requestType = _inferRequestType(
+      bodyExpr: bodyExpr,
+      bodySource: body,
+      verb: verb,
+      methodParams: methodParams,
+      parameters: owner.function?.parameters,
+      index: index,
+    );
+    final bodyKeys = _extractBodyKeys(body, requestType, index);
+    final returnType = owner.function?.returnType?.toString();
+    final responseType = _inferResponseType(
+      siteCall: siteCall,
+      returnType: returnType,
+      index: index,
+    );
     final tail = [
       for (final m in index.classes[owner.cls]?.methods ?? const <IrMethod>[])
         if (m.name == owner.method)
@@ -132,10 +181,10 @@ Map<ApiSiteKey, ApiCall> extractApiCalls(SymbolIndex index, Analysis analysis) {
       methodName: owner.method,
       file: analysis.project.unitOf(site).path,
       line: line,
-      returnType: owner.function?.returnType?.toString(),
-      bodyKeys: [for (final m in _bodyKey.allMatches(body)) m.group(1)!],
-      bodySnippet: takePrefix(body, 120),
-      hasAuthHeader: headers.contains('uthorization'),
+      returnType: returnType,
+      bodyKeys: bodyKeys,
+      bodySnippet: takePrefix(body, 220),
+      hasAuthHeader: hasAuth,
       statusChecks: ({
         for (final op in tail)
           if (op.name == '#status' && op.stringLiteral != null)
@@ -147,6 +196,11 @@ Map<ApiSiteKey, ApiCall> extractApiCalls(SymbolIndex index, Analysis analysis) {
             op.stringLiteral!,
       ],
       params: owner.function?.parameters?.toSource(),
+      queryParams: queryParams,
+      headers: headersMap,
+      requestType: requestType,
+      responseType: responseType,
+      methodParams: methodParams,
     );
   }
 
@@ -527,3 +581,291 @@ final RegExp _clientName = RegExp(
   caseSensitive: false,
 );
 final RegExp _bodyKey = RegExp(r'''['"](\w+)['"]\s*:''');
+final RegExp _authHeaderPattern = RegExp(
+  r'(authorization|cookieHeader|x-api-key|bearer|\bcookie\b)',
+  caseSensitive: false,
+);
+final RegExp _toJsonCallPattern = RegExp(
+  r'\b([A-Za-z_]\w*)\.(?:toJson|toBodyJson|toMap)\s*\(',
+);
+final RegExp _funcToJsonPattern = RegExp(
+  r'\b\w*ToJson\s*\(\s*([A-Za-z_]\w*)',
+);
+final RegExp _mapperRefPattern = RegExp(
+  r'\b([A-Z]\w*)\.(?:fromJson|fromServerJson|fromMap|fromPick)\b',
+);
+final RegExp _paramCleanPattern = RegExp(
+  r'^(?:@[\w.]+(?:\([^)]*\))?\s+)*(?:required\s+|covariant\s+)*',
+);
+final RegExp _typeNameSplitPattern = RegExp(r'^([\w<>?, .]+?)\s+(\w+)$');
+
+const Set<String> _primitiveTypes = {
+  'void', 'dynamic', 'Object', 'String', 'int', 'double', 'num', 'bool',
+  'Map', 'List', 'Set', 'Iterable', 'IList', 'IMap', 'ISet', 'Uint8List',
+  'Uri', 'DateTime', 'Duration', 'Document', 'Response', 'Never', 'Null',
+};
+
+const Set<String> _wrapperGenerics = {
+  'Future', 'FutureOr', 'Stream', 'List', 'IList', 'Iterable', 'Set', 'ISet',
+  'Result', 'ServiceResult', 'ApiResponse', 'Response', 'Option',
+};
+
+Expression? _positionalBodyArg(Call? siteCall, String verb, SymbolIndex index) {
+  if (siteCall == null) return null;
+  if (verb != 'POST' && verb != 'PUT' && verb != 'PATCH') return null;
+  if (siteCall.positional.length < 2) return null;
+  final candidate = siteCall.positional[1];
+  if (candidate is InstanceCreationExpression) {
+    final typeName = _baseTypeName(candidate.constructorName.type.toSource());
+    if (index.classes.containsKey(typeName)) return candidate;
+  }
+  final src = candidate.toSource();
+  if (src.contains('toJson') || src.contains('toMap')) return candidate;
+  if (candidate is SetOrMapLiteral) return candidate;
+  return null;
+}
+
+Expression? _optionsHeaders(Expression? options, Analysis analysis) {
+  if (options == null) return null;
+  return analysis.calls.callAt(options)?.named('headers');
+}
+
+Map<String, String> _extractHeaderMap(Expression? expr, Analysis analysis) {
+  final result = <String, String>{};
+  if (expr is! SetOrMapLiteral) return result;
+  for (final element in expr.elements) {
+    if (element is MapLiteralEntry) {
+      final rawKey = element.key.toSource();
+      final key = _stripQuotes(rawKey);
+      final val = element.value.toSource();
+      final cleanVal = val.length > 60 ? '${val.substring(0, 59)}…' : val;
+      result[key.replaceFirst('HttpHeaders.', '')] = _stripQuotes(cleanVal);
+    }
+  }
+  return result;
+}
+
+Map<String, String> _extractQueryParams(
+  String urlText,
+  Call? siteCall,
+  Call? sink,
+  FormalParameterList? params,
+) {
+  final result = <String, String>{};
+  // 1. From URL query string `?a=1&b={x}`
+  final qIdx = urlText.indexOf('?');
+  if (qIdx >= 0 && qIdx + 1 < urlText.length) {
+    final queryPart = urlText.substring(qIdx + 1).split('#').first;
+    for (final pair in queryPart.split('&')) {
+      if (pair.isEmpty) continue;
+      final eq = pair.indexOf('=');
+      if (eq > 0) {
+        final k = pair.substring(0, eq).trim();
+        final v = pair.substring(eq + 1).trim();
+        if (k.isNotEmpty) result[k] = v.isEmpty ? 'string' : v;
+      } else {
+        result[pair.trim()] = 'string';
+      }
+    }
+  }
+  // 2. From queryParameters map literal on siteCall, sink, or Uri arg
+  void readMap(Expression? expr) {
+    if (expr is SetOrMapLiteral) {
+      for (final el in expr.elements) {
+        final entry = el is MapLiteralEntry
+            ? el
+            : (el is IfElement && el.thenElement is MapLiteralEntry
+                ? el.thenElement as MapLiteralEntry
+                : null);
+        if (entry != null) {
+          final k = _stripQuotes(entry.key.toSource());
+          if (k.isNotEmpty) {
+            result.putIfAbsent(k, () => _stripQuotes(entry.value.toSource()));
+          }
+        }
+      }
+    } else if (expr is ConditionalExpression) {
+      readMap(expr.thenExpression);
+      readMap(expr.elseExpression);
+    }
+  }
+
+  readMap(siteCall?.named('queryParameters'));
+  readMap(sink?.named('queryParameters'));
+  if (siteCall != null && siteCall.positional.isNotEmpty) {
+    final firstArg = siteCall.positional.first;
+    if (firstArg is InstanceCreationExpression) {
+      for (final a in firstArg.argumentList.arguments) {
+        if (a is NamedArgument && a.name.lexeme == 'queryParameters') {
+          readMap(a.argumentExpression);
+        }
+      }
+    }
+  }
+  // 3. From Retrofit/Chopper `@Query('name')` annotations
+  for (final p in params?.parameters ?? const <FormalParameter>[]) {
+    for (final meta in p.metadata) {
+      if (meta.name.name == 'Query') {
+        final arg = meta.arguments?.arguments.firstOrNull;
+        final key = arg == null ? (p.name?.lexeme ?? '') : _stripQuotes(arg.toSource());
+        if (key.isNotEmpty) result.putIfAbsent(key, () => p.name?.lexeme ?? 'string');
+      }
+    }
+  }
+  return result;
+}
+
+List<(String, String)> _extractMethodParams(FormalParameterList? params) {
+  final out = <(String, String)>[];
+  for (final p in params?.parameters ?? const <FormalParameter>[]) {
+    final name = p.name?.lexeme;
+    if (name == null || name.isEmpty) continue;
+    final raw = p.toSource().replaceAll(_paramCleanPattern, '').trim();
+    final eqIdx = raw.indexOf(' = ');
+    final noDef = (eqIdx >= 0 ? raw.substring(0, eqIdx) : raw).trim();
+    final m = _typeNameSplitPattern.firstMatch(noDef);
+    final type = m != null ? m.group(1)!.trim() : 'dynamic';
+    out.add((type, name));
+  }
+  return out;
+}
+
+String? _inferRequestType({
+  required Expression? bodyExpr,
+  required String bodySource,
+  required String verb,
+  required List<(String, String)> methodParams,
+  required FormalParameterList? parameters,
+  required SymbolIndex index,
+}) {
+  // 1. Retrofit @Body() parameter
+  for (final p in parameters?.parameters ?? const <FormalParameter>[]) {
+    if (p.metadata.any((m) => m.name.name == 'Body')) {
+      final match = methodParams.where((mp) => mp.$2 == p.name?.lexeme).firstOrNull;
+      if (match != null) return match.$1;
+    }
+  }
+  // 2. Direct constructor in body arg: `LoginPostData(...)`
+  if (bodyExpr is InstanceCreationExpression) {
+    final name = _baseTypeName(bodyExpr.constructorName.type.toSource());
+    if (name.isNotEmpty && !_primitiveTypes.contains(name)) return name;
+  }
+  // 3. `x.toJson()` / `x.toBodyJson()` / `x.toMap()` or `fooToJson(x)`
+  final receiverVar =
+      _toJsonCallPattern.firstMatch(bodySource)?.group(1) ??
+      _funcToJsonPattern.firstMatch(bodySource)?.group(1);
+  if (receiverVar != null) {
+    final match = methodParams.where((mp) => mp.$2 == receiverVar).firstOrNull;
+    if (match != null) {
+      final base = _baseTypeName(match.$1);
+      if (!_primitiveTypes.contains(base)) return match.$1;
+    }
+  }
+  // 4. Fallback for POST/PUT/PATCH: first non-primitive project class param
+  if (verb == 'POST' || verb == 'PUT' || verb == 'PATCH') {
+    for (final mp in methodParams) {
+      final base = _baseTypeName(mp.$1);
+      if (!_primitiveTypes.contains(base) && index.classes.containsKey(base)) {
+        return mp.$1;
+      }
+    }
+  }
+  return null;
+}
+
+List<String> _extractBodyKeys(
+  String bodySource,
+  String? requestType,
+  SymbolIndex index,
+) {
+  final literalKeys = <String>[
+    for (final m in _bodyKey.allMatches(bodySource)) m.group(1)!,
+  ];
+  if (literalKeys.isNotEmpty) return literalKeys.toSet().toList();
+  if (requestType == null) return const [];
+  final cls = index.classes[_baseTypeName(requestType)];
+  if (cls == null || cls.fields.isEmpty) return const [];
+  return cls.fields.keys.take(24).toList();
+}
+
+String? _inferResponseType({
+  required Call? siteCall,
+  required String? returnType,
+  required SymbolIndex index,
+}) {
+  // 1. Explicit `mapper:` or `fromJson:` named argument (e.g. User.fromServerJson)
+  final mapperExpr = siteCall?.named('mapper') ?? siteCall?.named('fromJson');
+  if (mapperExpr != null) {
+    final m = _mapperRefPattern.firstMatch(mapperExpr.toSource());
+    if (m != null) return m.group(1);
+  }
+  // 2. Unwrap generics from returnType
+  final candidate = _unwrapModelType(returnType);
+  if (candidate == null) return null;
+  if (_primitiveTypes.contains(candidate)) return null;
+  if (index.classes.containsKey(candidate) || RegExp(r'^[A-Z]\w+$').hasMatch(candidate)) {
+    return candidate;
+  }
+  return null;
+}
+
+String? _unwrapModelType(String? rawType) {
+  if (rawType == null || rawType.isEmpty) return null;
+  var t = rawType.trim();
+  while (t.endsWith('?')) {
+    t = t.substring(0, t.length - 1).trim();
+  }
+  final lt = t.indexOf('<');
+  final gt = t.lastIndexOf('>');
+  if (lt > 0 && gt > lt) {
+    final outer = t.substring(0, lt).trim();
+    final inner = t.substring(lt + 1, gt).trim();
+    if (_wrapperGenerics.contains(outer)) {
+      return _unwrapModelType(inner);
+    }
+    if (outer == 'Either' || outer == 'ResultDart' || outer == 'TaskEither') {
+      final parts = _splitTopLevelComma(inner);
+      if (parts.length == 2) return _unwrapModelType(parts[1]);
+    }
+  }
+  final base = _baseTypeName(t);
+  return base.isEmpty ? null : base;
+}
+
+List<String> _splitTopLevelComma(String s) {
+  final parts = <String>[];
+  var depth = 0, start = 0;
+  for (var i = 0; i < s.length; i++) {
+    final c = s.codeUnitAt(i);
+    if (c == 0x3c) {
+      depth++;
+    } else if (c == 0x3e && depth > 0) {
+      depth--;
+    } else if (c == 0x2c && depth == 0) {
+      parts.add(s.substring(start, i).trim());
+      start = i + 1;
+    }
+  }
+  parts.add(s.substring(start).trim());
+  return parts;
+}
+
+String _baseTypeName(String raw) {
+  var t = raw.trim();
+  while (t.endsWith('?')) {
+    t = t.substring(0, t.length - 1).trim();
+  }
+  final lt = t.indexOf('<');
+  if (lt > 0) t = t.substring(0, lt).trim();
+  return t;
+}
+
+String _stripQuotes(String raw) {
+  final t = raw.trim();
+  if (t.length >= 2 &&
+      ((t.startsWith("'") && t.endsWith("'")) ||
+          (t.startsWith('"') && t.endsWith('"')))) {
+    return t.substring(1, t.length - 1);
+  }
+  return t;
+}

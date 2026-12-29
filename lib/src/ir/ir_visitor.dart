@@ -278,6 +278,18 @@ class IrAstVisitor extends RecursiveAstVisitor<void> {
   @override
   void visitConstructorDeclaration(ConstructorDeclaration node) {
     final name = 'new${node.name == null ? '' : '.${node.name!.lexeme}'}';
+    final cls = _currentClass;
+    // Capture @freezed redirecting factory constructor fields:
+    // `const factory User({required String id, ...}) = _User;`
+    if (cls != null &&
+        node.factoryKeyword != null &&
+        node.redirectedConstructor != null &&
+        node.name == null) {
+      final extracted = extractFormalParameterFields(node.parameters);
+      for (final entry in extracted.entries) {
+        cls.fields.putIfAbsent(entry.key, () => entry.value);
+      }
+    }
     _enterFunctionBody(
       name,
       node,

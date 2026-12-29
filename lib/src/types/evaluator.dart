@@ -587,6 +587,19 @@ class Evaluator {
         (target is SimpleIdentifier && target.name == 'Uri')) {
       return _uri(call, e, env, depth);
     }
+    if (call.name == 'fromEnvironment' &&
+        (call.constructed == 'String' ||
+            (target is SimpleIdentifier && target.name == 'String'))) {
+      final fallback = call.named('defaultValue');
+      if (fallback != null) {
+        return next(fallback);
+      }
+      final keyExpr = call.at(0);
+      final key = keyExpr == null
+          ? 'env'
+          : next(keyExpr).first.text.replaceAll(_envStrip, '');
+      return [Text('{env:$key}', literal: '')];
+    }
     if (_sameText.contains(call.name)) {
       if (call.name.startsWith('encode') && call.at(0) != null) {
         return next(call.at(0)!);
@@ -660,7 +673,8 @@ class Evaluator {
   }
 
   List<Text> _query(List<Text> base, Expression? query, Env env, int depth) {
-    if (query is! SetOrMapLiteral) return base;
+    final mapLiteral = _unwrapMapLiteral(query);
+    if (mapLiteral == null) return base;
     var result = base;
     var separator = '?';
     void add(CollectionElement element) {
@@ -677,10 +691,21 @@ class Evaluator {
       }
     }
 
-    query.elements.forEach(add);
+    mapLiteral.elements.forEach(add);
     return result;
   }
+
+  SetOrMapLiteral? _unwrapMapLiteral(Expression? expr) {
+    if (expr is SetOrMapLiteral) return expr;
+    if (expr is ConditionalExpression) {
+      return _unwrapMapLiteral(expr.thenExpression) ??
+          _unwrapMapLiteral(expr.elseExpression);
+    }
+    return null;
+  }
 }
+
+final RegExp _envStrip = RegExp(r'[^A-Za-z0-9_.-]');
 
 /// The expressions a function body returns, not counting nested closures.
 List<Expression> returnedExpressions(FunctionBody? body) {

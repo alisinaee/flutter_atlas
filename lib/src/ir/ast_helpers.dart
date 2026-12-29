@@ -48,14 +48,47 @@ Map<String, String> extractPrimaryConstructorFields(ClassNamePart namePart) {
   if (namePart is! PrimaryConstructorDeclaration) {
     return fields;
   }
-  for (final param in namePart.formalParameters.parameters) {
-    final source = param.toSource().replaceAll('required ', '');
-    final match = _primaryParamPattern.firstMatch(source);
+  return extractFormalParameterFields(namePart.formalParameters);
+}
+
+/// Extracts `(name, type)` pairs from a formal parameter list (e.g. a
+/// primary constructor or a `@freezed` redirecting factory constructor).
+Map<String, String> extractFormalParameterFields(FormalParameterList params) {
+  final fields = <String, String>{};
+  for (final param in params.parameters) {
+    final name = param.name?.lexeme;
+    if (name == null || name.isEmpty) continue;
+    final raw = param.toSource().replaceAll(_paramPrefixPattern, '').trim();
+    // Strip trailing default value `= ...` outside generic angle brackets.
+    final eqIdx = _topLevelEqualsIndex(raw);
+    final withoutDefault = (eqIdx >= 0 ? raw.substring(0, eqIdx) : raw).trim();
+    final match = _primaryParamPattern.firstMatch(withoutDefault);
     if (match != null) {
       fields[match[2]!] = match[1]!.replaceAll('final ', '').trim();
+    } else if (param is RegularFormalParameter && param.type != null) {
+      fields[name] = param.type!.toSource();
     }
   }
   return fields;
+}
+
+final RegExp _paramPrefixPattern = RegExp(
+  r'^(?:@[\w.]+(?:\([^)]*\))?\s+)*(?:required\s+|covariant\s+)*',
+);
+
+int _topLevelEqualsIndex(String text) {
+  var depth = 0;
+  for (var i = 0; i < text.length; i++) {
+    final c = text.codeUnitAt(i);
+    if (c == 0x3c /* < */ || c == 0x28 /* ( */) {
+      depth++;
+    } else if (c == 0x3e /* > */ || c == 0x29 /* ) */) {
+      if (depth > 0) depth--;
+    } else if (c == 0x3d /* = */ && depth == 0) {
+      return i;
+    }
+  }
+  return -1;
 }
 
 /// Private classes that a single `class Name = _Body with ...;` in the same

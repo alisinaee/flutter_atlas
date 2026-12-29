@@ -346,26 +346,279 @@
     draw();
   }
 
-  /* ---------- API calls (grouped or flat sortable table) */
+  /* ---------- API Explorer (Swagger / OpenAPI-style inspector) */
   function viewNetwork(main) {
     const apiList = asArray(D.api);
-    const fromScreens = {};
-    asArray(D.screens).forEach(function (scr) {
-      asArray(scr.api).forEach(function (entry) { (fromScreens[entry] = fromScreens[entry] || []).push(scr.id); });
-    });
     const localBaseFinding = FINDINGS.find(function (f) { return f.rule === 'local-base-url'; });
-    appendAll(main, makeSectionHead(countLabel(apiList.length, 'API call'), localBaseFinding ? localBaseFinding.detail : 'HTTP & WebSocket calls extracted from source code with request/response details and clickable screen links.'));
+    appendAll(main, makeSectionHead(
+      'API Explorer · ' + countLabel(apiList.length, 'endpoint'),
+      localBaseFinding
+        ? localBaseFinding.detail
+        : 'Interactive request, response, model schema, static JSON example, cURL, and connected code view inferred from source.'
+    ));
     if (!apiList.length) {
       appendAll(main, el('div', { class: 'empty-state' }, 'No API calls were found in this project.'));
       return;
     }
 
-    const verbs = Array.from(new Set(apiList.map(function (a) { return a.v; }))).sort();
-    let query = '', verbFilter = 'all', authOnly = false, areaFilter = 'all', viewMode = 'grouped', sortBy = 'path', sortDir = 'asc', shown = 80;
+    /* Index models + classes so nested fields resolve seamlessly. */
+    const modelIndex = Object.create(null);
+    asArray(D.models).forEach(function (m) {
+      modelIndex[m.n] = { n: m.n, f: m.f, l: m.l, x: m.x, fl: asArray(m.fl) };
+    });
+    asArray(X.cls).forEach(function (c) {
+      if (!modelIndex[c.n] && asArray(c.fl).length) {
+        const file = files()[c.q];
+        modelIndex[c.n] = { n: c.n, f: file ? file.f : '', l: c.l || 1, x: c.x, fl: asArray(c.fl) };
+      }
+    });
+
+    const baseType = function (raw) {
+      let t = String(raw || '').trim();
+      while (t.endsWith('?')) t = t.slice(0, -1).trim();
+      const lt = t.indexOf('<');
+      if (lt > 0) t = t.slice(0, lt).trim();
+      return t;
+    };
+
+    const unwrapType = function (raw) {
+      let t = String(raw || '').trim();
+      while (t.endsWith('?')) t = t.slice(0, -1).trim();
+      const m = t.match(/^(?:Future|FutureOr|Stream|ServiceResult|Result|ApiResponse|Response|Option)<(.+)>$/);
+      if (m) return unwrapType(m[1]);
+      return t;
+    };
+
+    const exampleForType = function (rawType, depth) {
+      const d = depth || 0;
+      const t = unwrapType(rawType).trim();
+      if (!t || t === 'void' || t === 'Null') return null;
+      const listMatch = t.match(/^(?:List|IList|Iterable|Set|ISet)<(.+)>$/);
+      if (listMatch) return [exampleForType(listMatch[1], d + 1)];
+      const mapMatch = t.match(/^(?:Map|IMap)<[^,]+,\s*(.+)>$/);
+      if (mapMatch) {
+        const out = {};
+        out.key = exampleForType(mapMatch[1], d + 1);
+        return out;
+      }
+      if (/^String\??$/.test(t)) return 'string';
+      if (/^int\??$/.test(t)) return 0;
+      if (/^(?:double|num)\??$/.test(t)) return 0.0;
+      if (/^bool\??$/.test(t)) return false;
+      if (/^DateTime\??$/.test(t)) return '2026-01-01T00:00:00Z';
+      if (/^Duration\??$/.test(t)) return 0;
+      if (/^Uri\??$/.test(t)) return 'https://example.com';
+      const base = baseType(t);
+      const model = modelIndex[base];
+      if (model && model.fl.length && d < 2) {
+        const obj = {};
+        model.fl.slice(0, 14).forEach(function (pair) {
+          obj[pair[0]] = exampleForType(pair[1], d + 1);
+        });
+        return obj;
+      }
+      if (model) return { '...': base };
+      return base || 'value';
+    };
+
+    const extractExampleFromCall = function (api) {
+      if (api.req) {
+        const ex = exampleForType(api.req, 0);
+        if (ex && typeof ex === 'object') return ex;
+      }
+      if (asArray(api.bk).length) {
+        const obj = {};
+        asArray(api.bk).forEach(function (k) { obj[k] = 'value'; });
+        return obj;
+      }
+      return null;
+    };
+
+    /* Map screens, triggers (actions), and state holders connected to each API. */
+    const fromScreens = Object.create(null);
+    asArray(D.screens).forEach(function (scr) {
+      asArray(scr.api).forEach(function (entry) {
+        (fromScreens[entry] = fromScreens[entry] || []).push(scr.id);
+      });
+    });
+
+    const trigByApi = Object.create(null);
+    const collectTraceApiNodes = function (node, trig) {
+      if (!node) return;
+      if (node.api) {
+        const a = node.api;
+        const k = a.v + '|' + (a.u || '') + '|' + (a.f || '') + '|' + (a.l || 0);
+        (trigByApi[k] = trigByApi[k] || []).push(trig);
+      }
+      asArray(node.ch).forEach(function (child) { collectTraceApiNodes(child, trig); });
+    };
+    asArray(D.trig).forEach(function (trig) { collectTraceApiNodes(trig.tr, trig); });
+
+    const logicByClassOrFile = function (api) {
+      return asArray(D.logic).filter(function (l) {
+        return l.f === api.f || asArray(l.deps).includes(api.c);
+      });
+    };
+
+    const pathParamsOf = function (url) {
+      const clean = formatApiPath(url).split('?')[0];
+      const out = [];
+      const re = /\{([^{}]+)\}/g;
+      let m;
+      while ((m = re.exec(clean)) !== null) {
+        if (m[1] !== 'base' && !m[1].startsWith('env:')) out.push(m[1]);
+      }
+      return Array.from(new Set(out));
+    };
+
+    const renderPathFormatted = function (url) {
+      const text = formatApiPath(url).split('?')[0];
+      const nodes = [];
+      const re = /(\{[^{}]+\})/g;
+      let last = 0, m;
+      while ((m = re.exec(text)) !== null) {
+        if (m.index > last) nodes.push(text.slice(last, m.index));
+        nodes.push(el('span', { class: 'path-param' }, m[1]));
+        last = re.lastIndex;
+      }
+      if (last < text.length) nodes.push(text.slice(last));
+      return el('span', { class: 'swagger-path' }, nodes);
+    };
+
+    const buildCurl = function (api, reqObj) {
+      const fullUrl = formatApiPath(api.u).replace(/^\{base\}/, 'https://api.example.com');
+      const lines = ['curl -X ' + api.v + ' "' + fullUrl + '"'];
+      if (api.auth) lines.push('  -H "Authorization: Bearer <TOKEN>"');
+      const hdrs = api.hdr && typeof api.hdr === 'object' ? api.hdr : {};
+      Object.entries(hdrs).forEach(function (pair) {
+        if (!/authorization/i.test(pair[0])) lines.push('  -H "' + pair[0] + ': ' + pair[1] + '"');
+      });
+      if (reqObj && (api.v === 'POST' || api.v === 'PUT' || api.v === 'PATCH')) {
+        lines.push('  -H "Content-Type: application/json"');
+        lines.push("  -d '" + JSON.stringify(reqObj, null, 2) + "'");
+      }
+      return lines.join(' \\\n');
+    };
+
+    const renderModelSchema = function (typeName, fallbackKeys, seen) {
+      const base = baseType(typeName);
+      const model = modelIndex[base];
+      if (!model || !model.fl.length) {
+        if (asArray(fallbackKeys).length) {
+          return el('div', { class: 'swagger-sub' },
+            el('div', { class: 'swagger-sub-label' }, el('span', {}, 'Body keys'), el('span', { class: 'chip' }, fallbackKeys.length)),
+            el('table', { class: 'schema-table' },
+              el('thead', {}, el('tr', {}, el('th', {}, 'Key'), el('th', {}, 'Type'))),
+              el('tbody', {}, fallbackKeys.map(function (k) {
+                return el('tr', {}, el('td', {}, el('code', {}, k)), el('td', { class: 'mut' }, 'inferred from code'));
+              }))
+            )
+          );
+        }
+        return null;
+      }
+
+      const visited = seen || new Set();
+      const nestedHost = el('div', { class: 'api-model-drawer' });
+      const nestedNames = [];
+      const rows = model.fl.map(function (pair) {
+        const fName = pair[0], fType = pair[1];
+        const cleanNested = baseType(unwrapType(fType).replace(/^(?:List|IList|Iterable|Set|ISet)<(.+)>$/, '$1'));
+        const hasNested = modelIndex[cleanNested] && cleanNested !== base && !visited.has(cleanNested);
+        if (hasNested && !nestedNames.includes(cleanNested)) nestedNames.push(cleanNested);
+        return el('tr', {},
+          el('td', {}, el('code', {}, fName)),
+          el('td', {}, hasNested
+            ? el('button', {
+                type: 'button',
+                class: 'lnk mono sm',
+                onclick: function () {
+                  const nextSeen = new Set(visited); nextSeen.add(base);
+                  replaceAll(nestedHost, el('div', { class: 'swagger-panel', style: 'margin-top:8px' },
+                    el('div', { class: 'swagger-sub-label' },
+                      el('span', {}, 'Nested model: ', el('code', {}, cleanNested)),
+                      el('button', { type: 'button', class: 'btn btn-sm btn-ghost', onclick: function () { nestedHost.replaceChildren(); } }, 'Close')
+                    ),
+                    renderModelSchema(cleanNested, [], nextSeen)
+                  ));
+                },
+              }, fType)
+            : el('code', { class: 'mut' }, fType)
+          ),
+          el('td', { class: 'sm mut' }, String(fType).endsWith('?') ? 'optional' : 'required')
+        );
+      });
+
+      return el('div', { class: 'swagger-sub' },
+        el('div', { class: 'swagger-sub-label' },
+          el('span', {}, el('code', {}, model.n), ' ', model.f ? makeSourceLink(model.f, model.l) : null),
+          el('span', { class: 'chip' }, model.fl.length + ' fields')
+        ),
+        el('table', { class: 'schema-table' },
+          el('thead', {}, el('tr', {}, el('th', {}, 'Field'), el('th', {}, 'Type'), el('th', {}, 'Nullability'))),
+          el('tbody', {}, rows)
+        ),
+        nestedNames.length ? el('div', { class: 'nested-models' },
+          el('span', { class: 'sm mut', style: 'margin-right:4px' }, 'Nested:'),
+          nestedNames.slice(0, 6).map(function (n) {
+            return el('button', {
+              type: 'button',
+              class: 'chip info',
+              onclick: function () {
+                const nextSeen = new Set(visited); nextSeen.add(base);
+                replaceAll(nestedHost, el('div', { class: 'swagger-panel', style: 'margin-top:8px' },
+                  el('div', { class: 'swagger-sub-label' },
+                    el('span', {}, 'Nested model: ', el('code', {}, n)),
+                    el('button', { type: 'button', class: 'btn btn-sm btn-ghost', onclick: function () { nestedHost.replaceChildren(); } }, 'Close')
+                  ),
+                  renderModelSchema(n, [], nextSeen)
+                ));
+              },
+            }, n);
+          })
+        ) : null,
+        nestedHost
+      );
+    };
+
+    const renderJsonBox = function (label, obj) {
+      if (obj == null) return null;
+      const text = JSON.stringify(obj, null, 2);
+      return el('div', { class: 'json-preview swagger-sub' },
+        el('div', { class: 'json-preview-head' },
+          el('span', {}, label + ' · static shape from code'),
+          makeCopyButton(text, 'JSON', 'Copy JSON')
+        ),
+        el('pre', {}, text)
+      );
+    };
+
+    /* Summary stats strip */
+    const verbCounts = {};
+    let authTotal = 0, reqModelTotal = 0, resModelTotal = 0;
+    apiList.forEach(function (a) {
+      verbCounts[a.v] = (verbCounts[a.v] || 0) + 1;
+      if (a.auth) authTotal++;
+      if (a.req || asArray(a.bk).length) reqModelTotal++;
+      if (a.res) resModelTotal++;
+    });
+    appendAll(main, el('div', { class: 'api-stats-bar' },
+      el('span', {}, el('strong', {}, apiList.length), ' endpoints'),
+      el('span', { class: 'chip ok' }, reqModelTotal + ' with request body/model'),
+      el('span', { class: 'chip info' }, resModelTotal + ' with response model'),
+      el('span', { class: 'chip warn' }, authTotal + ' auth-protected'),
+      el('span', { class: 'chip' }, Object.keys(modelIndex).length + ' models/types indexed'),
+      Object.entries(verbCounts).sort(function (a, b) { return b[1] - a[1]; }).map(function (e) {
+        return el('span', { class: 'verb ' + e[0] }, e[0] + ' ' + e[1]);
+      })
+    ));
+
+    const verbs = Object.keys(verbCounts).sort();
+    let query = '', verbFilter = 'all', authOnly = false, areaFilter = 'all', viewMode = 'swagger', sortBy = 'path', sortDir = 'asc', shown = 80, expandAll = false;
     const host = el('div');
     const toolbar = makeSectionToolbar({
       id: 'api-search',
-      placeholder: 'Search URL, method, class, body keys, return type, screen…',
+      placeholder: 'Search URL, model, param…',
       onSearch: function (val) { query = val.trim().toLowerCase(); shown = 80; draw(); },
     });
     const syncToolbar = function () {
@@ -374,32 +627,180 @@
         el('button', { type: 'button', class: 'btn btn-sm' + (authOnly ? ' pill on' : ''), onclick: function () { authOnly = !authOnly; shown = 80; syncToolbar(); draw(); } }, 'Auth only'),
         makeAreaSelect(areaFilter, function (v) { areaFilter = v; shown = 80; draw(); }, 'Filter API calls by feature')
       );
-      toolbar.setRight(segmented('Layout', [['grouped', 'Grouped'], ['table', 'Flat table']], viewMode, function (m) { viewMode = m; syncToolbar(); draw(); }));
+      toolbar.setRight(
+        viewMode === 'swagger' ? el('button', { type: 'button', class: 'btn btn-sm btn-ghost', onclick: function () { expandAll = !expandAll; syncToolbar(); draw(); } }, expandAll ? 'Collapse all' : 'Expand all') : null,
+        segmented('Layout', [['swagger', 'Swagger'], ['table', 'Flat table']], viewMode, function (m) { viewMode = m; syncToolbar(); draw(); })
+      );
     };
 
     const groupKeyOf = function (api) {
-      if (api.v === 'WS') return 'WebSocket messages';
-      if (!api.u) return 'Address built at runtime';
-      const segs = formatApiPath(api.u).replace(/^https?:\/\/[^/]+/, '').split(/[/?]/).filter(function (p) { return Boolean(p) && p !== 'api'; });
+      if (api.v === 'WS') return 'WebSocket';
+      if (api.v === 'CALL') return 'Cloud Functions';
+      if (!api.u) return 'Dynamic URL';
+      const segs = formatApiPath(api.u).replace(/^https?:\/\/[^/]+/, '').replace(/^\{[^}]+\}/, '').split(/[/?]/).filter(function (p) { return Boolean(p) && p !== 'api'; });
       return '/' + (segs[0] || '');
     };
 
-    const makeApiRow = function (api) {
+    const renderSwaggerCard = function (api) {
       const lookupKey = api.v + ' ' + (api.u || 'None');
-      const pathText = formatApiPath(api.u);
-      return [
-        el('div', { style: 'display:flex;align-items:flex-start;gap:6px;flex-wrap:wrap' },
+      const trigKey = api.v + '|' + (api.u || '') + '|' + (api.f || '') + '|' + (api.l || 0);
+      const screens = Array.from(new Set(asArray(fromScreens[lookupKey])));
+      const triggers = asArray(trigByApi[trigKey]);
+      const logic = logicByClassOrFile(api);
+      const fIdx = fileIndex(api.f);
+      const importers = fIdx >= 0 ? asArray(X.imp).filter(function (p) { return p[1] === fIdx && files()[p[0]]; }).map(function (p) { return p[0]; }) : [];
+
+      const pathParams = pathParamsOf(api.u);
+      const qp = api.qp && typeof api.qp === 'object' ? Object.entries(api.qp) : [];
+      const hdrs = api.hdr && typeof api.hdr === 'object' ? Object.entries(api.hdr) : [];
+      const mp = asArray(api.mp);
+      const reqExample = extractExampleFromCall(api);
+      const resExample = api.res ? exampleForType(api.res, 0) : (api.ret ? exampleForType(api.ret, 0) : null);
+      const curl = buildCurl(api, reqExample);
+
+      const details = el('details', { class: 'swagger-item v-' + api.v, open: expandAll },
+        el('summary', {},
           el('span', { class: 'verb ' + api.v }, api.v),
-          el('code', {}, cut(pathText, 85)),
-          makeCopyButton(pathText, 'URL'),
-          api.auth ? el('span', { class: 'badge ok' }, 'auth') : null
+          renderPathFormatted(api.u),
+          el('div', { class: 'swagger-meta' },
+            api.auth ? el('span', { class: 'badge warn' }, 'Auth') : null,
+            api.req ? el('span', { class: 'chip ok' }, 'In: ' + baseType(api.req)) : null,
+            api.res ? el('span', { class: 'chip info' }, 'Out: ' + api.res) : null,
+            screens.length ? el('span', { class: 'chip' }, countLabel(screens.length, 'screen')) : null,
+            el('span', { class: 'swagger-owner' }, (api.c ? api.c + '.' : '') + (api.m || '')),
+            makeCopyButton(curl, 'cURL', 'cURL')
+          )
         ),
-        asArray(api.bk).length ? el('code', {}, api.bk.join(', ')) : (api.b ? el('code', {}, cut(api.b, 44)) : el('span', { class: 'mut' }, '–')),
-        el('code', {}, cut(String(api.ret || '–').replace(/^Future<(.*)>$/, '$1'), 42)),
-        asArray(api.st).length ? el('code', {}, api.st.map(function (s) { return String(s).replace(/.*statusCode\s*/, '').replace('== ', ''); }).join(', ')) : el('span', { class: 'mut' }, 'shared / none'),
-        asArray(fromScreens[lookupKey]).slice(0, 4).map(makeScreenChip),
-        makeSourceLink(api.f, api.l),
-      ];
+        el('div', { class: 'swagger-body' },
+          el('div', { class: 'swagger-cols' },
+            /* REQUEST PANEL */
+            el('section', { class: 'swagger-panel' },
+              el('h4', {}, 'Request', api.req ? el('code', {}, api.req) : el('span', { class: 'mut' }, api.b ? 'body expr' : 'no body')),
+              pathParams.length ? el('div', { class: 'swagger-sub' },
+                el('div', { class: 'swagger-sub-label' }, 'Path parameters'),
+                el('table', { class: 'schema-table' },
+                  el('thead', {}, el('tr', {}, el('th', {}, 'Param'), el('th', {}, 'In'))),
+                  el('tbody', {}, pathParams.map(function (p) {
+                    return el('tr', {}, el('td', {}, el('code', {}, p)), el('td', { class: 'mut' }, 'path'));
+                  }))
+                )
+              ) : null,
+              qp.length ? el('div', { class: 'swagger-sub' },
+                el('div', { class: 'swagger-sub-label' }, 'Query parameters'),
+                el('table', { class: 'schema-table' },
+                  el('thead', {}, el('tr', {}, el('th', {}, 'Param'), el('th', {}, 'Value / Expr'))),
+                  el('tbody', {}, qp.map(function (pair) {
+                    return el('tr', {}, el('td', {}, el('code', {}, pair[0])), el('td', { class: 'mut mono' }, cut(pair[1], 48)));
+                  }))
+                )
+              ) : null,
+              (hdrs.length || api.auth) ? el('div', { class: 'swagger-sub' },
+                el('div', { class: 'swagger-sub-label' }, 'Headers & Auth'),
+                el('table', { class: 'schema-table' },
+                  el('thead', {}, el('tr', {}, el('th', {}, 'Header'), el('th', {}, 'Value'))),
+                  el('tbody', {},
+                    api.auth && !hdrs.some(function (h) { return /authorization/i.test(h[0]); })
+                      ? el('tr', {}, el('td', {}, el('code', {}, 'Authorization')), el('td', { class: 'mut' }, 'required (from code)'))
+                      : null,
+                    hdrs.map(function (h) {
+                      return el('tr', {}, el('td', {}, el('code', {}, h[0])), el('td', { class: 'mut mono' }, cut(h[1], 56)));
+                    })
+                  )
+                )
+              ) : null,
+              mp.length ? el('div', { class: 'swagger-sub' },
+                el('div', { class: 'swagger-sub-label' }, 'Dart method parameters'),
+                el('table', { class: 'schema-table' },
+                  el('thead', {}, el('tr', {}, el('th', {}, 'Name'), el('th', {}, 'Type'))),
+                  el('tbody', {}, mp.map(function (p) {
+                    return el('tr', {}, el('td', {}, el('code', {}, p[1])), el('td', { class: 'mut mono' }, p[0]));
+                  }))
+                )
+              ) : null,
+              renderModelSchema(api.req, api.bk),
+              renderJsonBox('Request example', reqExample),
+              (!reqExample && api.b) ? el('div', { class: 'swagger-sub' },
+                el('div', { class: 'swagger-sub-label' }, 'Body expression in code'),
+                el('code', { class: 'sm mut' }, api.b)
+              ) : null,
+              (!pathParams.length && !qp.length && !hdrs.length && !api.auth && !mp.length && !api.req && !api.b)
+                ? el('p', { class: 'sm mut', style: 'margin:0' }, 'No request parameters or body detected.')
+                : null
+            ),
+
+            /* RESPONSE PANEL */
+            el('section', { class: 'swagger-panel' },
+              el('h4', {}, 'Response', el('code', {}, cut(api.ret || 'unknown', 42))),
+              renderModelSchema(api.res, []),
+              renderJsonBox('Response example', resExample),
+              asArray(api.st).length ? el('div', { class: 'swagger-sub' },
+                el('div', { class: 'swagger-sub-label' }, 'Status code checks'),
+                el('div', {}, asArray(api.st).map(function (s) {
+                  return el('span', { class: 'chip ' + (/4\d\d|5\d\d/.test(s) ? 'err' : 'ok') }, s);
+                }))
+              ) : null,
+              asArray(api.thr).length ? el('div', { class: 'swagger-sub' },
+                el('div', { class: 'swagger-sub-label' }, 'Errors / exceptions thrown'),
+                el('ul', { class: 'conn-list' }, asArray(api.thr).map(function (t) {
+                  return el('li', {}, el('code', { class: 'sm', style: 'color:var(--red)' }, cut(t, 80)));
+                }))
+              ) : null,
+              (!api.res && !asArray(api.st).length && !asArray(api.thr).length && resExample == null)
+                ? el('p', { class: 'sm mut', style: 'margin:0' }, 'Return type is ', el('code', {}, api.ret || 'unknown'), '. No explicit status checks found here.')
+                : null
+            )
+          ),
+
+          /* CONNECTED CODE FOOTER */
+          el('section', { class: 'swagger-panel' },
+            el('h4', {}, 'Connected code', el('div', { style: 'display:flex;gap:8px;align-items:center' }, makeSourceLink(api.f, api.l), makeCopyButton(formatApiPath(api.u), 'URL', 'Copy URL'))),
+            el('div', { class: 'conn-grid' },
+              el('div', { class: 'conn-block' },
+                el('div', { class: 'conn-block-title' }, 'Screens (' + screens.length + ')'),
+                screens.length
+                  ? el('div', {}, screens.slice(0, 10).map(makeScreenChip))
+                  : el('span', { class: 'sm mut' }, 'No screen directly linked.')
+              ),
+              el('div', { class: 'conn-block' },
+                el('div', { class: 'conn-block-title' }, 'User actions (' + triggers.length + ')'),
+                triggers.length
+                  ? el('ul', { class: 'conn-list' }, triggers.slice(0, 6).map(function (t) {
+                      return el('li', {},
+                        el('b', { dir: 'auto' }, triggerLabel(t)), ' ',
+                        t.scr && t.scr !== 'App start' ? makeScreenChip(t.scr) : null, ' ',
+                        makeSourceLink(t.f, t.l)
+                      );
+                    }))
+                  : el('span', { class: 'sm mut' }, 'No traced tap action reaches this line.')
+              ),
+              el('div', { class: 'conn-block' },
+                el('div', { class: 'conn-block-title' }, 'State holders (' + logic.length + ')'),
+                logic.length
+                  ? el('ul', { class: 'conn-list' }, logic.slice(0, 6).map(function (l) {
+                      return el('li', {}, el('code', {}, l.n), ' ', el('span', { class: 'chip info' }, l.k), ' ', makeSourceLink(l.f, l.l));
+                    }))
+                  : el('span', { class: 'sm mut' }, 'None in same file or direct dep.')
+              ),
+              el('div', { class: 'conn-block' },
+                el('div', { class: 'conn-block-title' }, 'Files importing source (' + importers.length + ')'),
+                importers.length
+                  ? el('ul', { class: 'conn-list' }, importers.slice(0, 5).map(function (idx) {
+                      return el('li', {}, makeFileButton(idx));
+                    }))
+                  : el('span', { class: 'sm mut' }, 'No direct importers recorded.')
+              )
+            ),
+            el('details', { class: 'curl-box' },
+              el('summary', {}, 'Show cURL snippet'),
+              renderJsonBox('cURL', null) || el('div', { class: 'json-preview', style: 'margin-top:6px' },
+                el('div', { class: 'json-preview-head' }, el('span', {}, 'Template cURL command (replace host/token)'), makeCopyButton(curl, 'cURL', 'Copy')),
+                el('pre', {}, curl)
+              )
+            )
+          )
+        )
+      );
+      return details;
     };
 
     const draw = function () {
@@ -409,18 +810,20 @@
         if (areaFilter !== 'all' && areaOf(api.f) !== areaFilter) return false;
         if (!query) return true;
         const scr = (fromScreens[api.v + ' ' + (api.u || 'None')] || []).join(' ');
-        return (api.v + ' ' + (api.u || '') + ' ' + (api.c || '') + ' ' + (api.m || '') + ' ' + (api.ret || '') + ' ' + asArray(api.bk).join(' ') + ' ' + scr).toLowerCase().includes(query);
+        const qp = api.qp ? Object.keys(api.qp).join(' ') : '';
+        const hdr = api.hdr ? Object.keys(api.hdr).join(' ') : '';
+        return (api.v + ' ' + (api.u || '') + ' ' + (api.c || '') + ' ' + (api.m || '') + ' ' + (api.req || '') + ' ' + (api.res || '') + ' ' + (api.ret || '') + ' ' + asArray(api.bk).join(' ') + ' ' + qp + ' ' + hdr + ' ' + scr).toLowerCase().includes(query);
       });
-      toolbar.setCount(matched.length, apiList.length, 'calls');
+      toolbar.setCount(matched.length, apiList.length, 'endpoints');
       if (!matched.length) {
-        replaceAll(host, el('div', { class: 'empty-state' }, 'No API calls match your search or filters.'));
+        replaceAll(host, el('div', { class: 'empty-state' }, 'No endpoints match your search or filters.'));
         return;
       }
 
       if (viewMode === 'table') {
         const sorted = matched.slice().sort(function (a, b) {
-          const av = sortBy === 'verb' ? a.v : sortBy === 'file' ? a.f : formatApiPath(a.u);
-          const bv = sortBy === 'verb' ? b.v : sortBy === 'file' ? b.f : formatApiPath(b.u);
+          const av = sortBy === 'verb' ? a.v : sortBy === 'file' ? a.f : sortBy === 'res' ? (a.res || '') : formatApiPath(a.u);
+          const bv = sortBy === 'verb' ? b.v : sortBy === 'file' ? b.f : sortBy === 'res' ? (b.res || '') : formatApiPath(b.u);
           return String(av).localeCompare(String(bv)) * (sortDir === 'asc' ? 1 : -1);
         });
         replaceAll(host, makeDataTable({
@@ -433,12 +836,12 @@
           onShowMore: function () { shown += 80; draw(); },
           onShowAll: function () { shown = sorted.length; draw(); },
           columns: [
-            { label: 'Call', sortKey: 'path', defaultDir: 'asc', render: function (a) { return makeApiRow(a)[0]; } },
             { label: 'Verb', sortKey: 'verb', defaultDir: 'asc', render: function (a) { return el('span', { class: 'verb ' + a.v }, a.v); } },
-            { label: 'Sends', render: function (a) { return makeApiRow(a)[1]; } },
-            { label: 'Returns', render: function (a) { return makeApiRow(a)[2]; } },
-            { label: 'Screens', render: function (a) { return makeApiRow(a)[4]; } },
-            { label: 'Code', sortKey: 'file', defaultDir: 'asc', render: function (a) { return makeSourceLink(a.f, a.l); } },
+            { label: 'Endpoint', sortKey: 'path', defaultDir: 'asc', render: function (a) { return el('div', { style: 'display:flex;gap:6px;align-items:center;flex-wrap:wrap;min-width:180px' }, el('span', { class: 'swagger-path', style: 'word-break:normal;overflow-wrap:anywhere' }, formatApiPath(a.u).split('?')[0]), a.auth ? el('span', { class: 'badge warn' }, 'Auth') : null); } },
+            { label: 'Request', render: function (a) { return a.req ? el('span', { class: 'chip ok' }, baseType(a.req)) : asArray(a.bk).length ? el('code', { class: 'sm' }, a.bk.join(', ')) : el('span', { class: 'mut' }, '–'); } },
+            { label: 'Response', sortKey: 'res', defaultDir: 'asc', render: function (a) { return a.res ? el('span', { class: 'chip info' }, a.res) : el('code', { class: 'sm mut' }, cut(a.ret || '–', 30)); } },
+            { label: 'Query', render: function (a) { return a.qp ? el('code', { class: 'sm', style: 'white-space:nowrap' }, cut(Object.keys(a.qp).join(', '), 24)) : el('span', { class: 'mut' }, '–'); } },
+            { label: 'Code', sortKey: 'file', defaultDir: 'asc', render: function (a) { return el('div', { style: 'white-space:nowrap' }, makeSourceLink(a.f, a.l)); } },
           ],
         }));
       } else {
@@ -448,9 +851,15 @@
           return (/^\//.test(b[0]) - /^\//.test(a[0])) || (b[1].length - a[1].length);
         });
         replaceAll(host, ordered.map(function (entry) {
-          return el('section', { class: 'card mb' },
-            el('div', { class: 'api-group-head' }, el('code', {}, entry[0]), el('span', { class: 'chip' }, entry[1].length)),
-            buildTable(['Call', 'Sends', 'Returns', 'Checks', 'Reached from', 'Code'], entry[1].map(makeApiRow))
+          const items = entry[1];
+          const groupVerbs = Array.from(new Set(items.map(function (a) { return a.v; }))).sort();
+          return el('details', { class: 'swagger-group', open: true },
+            el('summary', {},
+              el('code', {}, entry[0]),
+              el('span', { class: 'chip' }, items.length),
+              el('div', { style: 'display:flex;gap:4px;margin-left:auto' }, groupVerbs.map(function (v) { return el('span', { class: 'verb ' + v }, v); }))
+            ),
+            el('div', { class: 'swagger-group-body' }, items.map(renderSwaggerCard))
           );
         }));
       }

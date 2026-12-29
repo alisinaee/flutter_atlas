@@ -186,6 +186,14 @@ Map<String, Object?> expandApiCall(
     'file': file,
     'line': ?line,
     if (readString(raw, 'ret') != null) 'returnType': readString(raw, 'ret'),
+    if (readString(raw, 'req') != null) 'requestModel': readString(raw, 'req'),
+    if (readString(raw, 'res') != null) 'responseModel': readString(raw, 'res'),
+    if (raw['qp'] is Map && (raw['qp']! as Map).isNotEmpty)
+      'queryParams': raw['qp'],
+    if (raw['hdr'] is Map && (raw['hdr']! as Map).isNotEmpty)
+      'headers': raw['hdr'],
+    if (raw['mp'] is List && (raw['mp']! as List).isNotEmpty)
+      'methodParams': raw['mp'],
     if (readStringList(raw, 'bk').isNotEmpty)
       'bodyKeys': readStringList(raw, 'bk'),
     if (readString(raw, 'b') != null) 'body': readString(raw, 'b'),

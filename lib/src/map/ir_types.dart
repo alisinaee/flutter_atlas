@@ -42,6 +42,8 @@ class IrClass {
     required this.fields,
     required this.methods,
     this.isSyntheticFunction = false,
+    this.isEnum = false,
+    this.annotations = const [],
   });
 
   final String name;
@@ -57,6 +59,12 @@ class IrClass {
   /// True when synthesized from a top-level function so uniform call-tracing
   /// and API/storage scanning work across both classes and top-level functions.
   final bool isSyntheticFunction;
+
+  /// True when this declaration is an `enum`.
+  final bool isEnum;
+
+  /// Annotation names attached to the class declaration (e.g. `freezed`).
+  final List<String> annotations;
 
   Map<String, IrMethod> get methodMap => {
         for (final method in methods) method.name: method,
@@ -282,6 +290,8 @@ IrClass _parseClass(Map<String, Object?> raw, String defaultFile) {
     line: _asInt(raw['l']),
     fields: _asStringMap(raw['fields']),
     methods: _asMapList(raw['m']).map((m) => _parseMethod(m, filePath)).toList(),
+    isEnum: _asBool(raw['enum']),
+    annotations: _asStringList(raw['ann']),
   );
 }
 

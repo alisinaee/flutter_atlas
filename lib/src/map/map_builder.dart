@@ -104,9 +104,17 @@ Map<String, Object?> buildMap({
     projectRoot: projectRoot,
   );
 
+  final apiRefTypes = <String>{
+    for (final call in apiCalls.values) ...[
+      if (call.requestType != null) SymbolIndex.baseType(call.requestType),
+      if (call.responseType != null) SymbolIndex.baseType(call.responseType),
+    ],
+  };
+
   final models = extractDataModels(
     index: index,
     sourceByFile: sourceByFile,
+    apiReferencedTypes: apiRefTypes,
   );
 
   final findings = evaluateFindings(

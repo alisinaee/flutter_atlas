@@ -11,7 +11,7 @@ Empty keys are left out. `f` = file relative to the project root, `l` = line.
 - `logic[{n, k, x, f, l, m, ev, deps, states, prov}]` state holders: name, kind, superclass, methods, events, dependencies, states, provider.
 - `trig[{w, on, l, f, T, e, m, txt, scr, tr}]` user action → state holder `T` method `m` / event `e`; `tr` = traced steps to the server or storage; `txt` = the control's text or localisation key. Every trigger is listed.
 - `rx` widgets that react to states. `kinds`, `prov`, `ntrig` counts.
-- `api[{v, u, c, m, f, l, ret, bk, b, auth, st, thr}]` verb, URL, class, method, return type, body keys, auth, statuses, thrown errors.
+- `api[{v, u, c, m, f, l, ret, req, res, qp, hdr, mp, bk, b, auth, st, thr}]` verb, URL, class, method, return type, inferred request/response model names (`req`/`res`), query params map (`qp`), headers map (`hdr`), method params `[type, name]` (`mp`), body keys, body snippet, auth flag, status checks, thrown errors.
 - `store[{op, on, k, c, m, f, l, by}]` device storage. `by[{f, l, c, m}]`: when a small method wraps one access of a fixed key, the places that call it. `models` data classes. `ovl[{k, n, txt, w, f, l, by}]` messages, menus, sheets, pickers, dialogs. A project helper that is listed once, where it is written, names its callers in `by[{f, l, c, txt}]` (`txt`: the text the caller passes, a string's content or else its source). Screens carry `msg[{t, f, l}]`, the messages their own code shows. `hard[{s, f, l}]` fixed text.
 - `i18n {langs[{c, n}], total}` translations. `has`, `plat` platforms, `pb`/`pbc`/`npb`/`pk` packages.
 - `find[{sev, t, d, f, l, rule}]` older findings (replaced by top-level `findings`).
