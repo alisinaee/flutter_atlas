@@ -131,7 +131,7 @@ class AtlasMeta {
 
 /// The complete result of one scan.
 ///
-/// [map] and [code] use the compact schemas described in `docs/schema.md`.
+/// [map] and [code] use the compact schemas described in `doc/schema.md`.
 class Atlas {
   const Atlas({
     required this.meta,

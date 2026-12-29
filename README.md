@@ -43,7 +43,7 @@ name: My app
 exclude: ['lib/generated/**']
 areas: {'lib/legacy/**': legacy}
 layers: {'lib/**_gateway.dart': data}   # interface, logic, domain, data, shared
-rules: {empty-handler: off}             # ids: docs/rules.md
+rules: {empty-handler: off}             # ids: doc/rules.md
 ```
 
 ### Baseline
@@ -104,7 +104,7 @@ reads to that tool's provider.
 
 ## AI tools
 
-See [docs/ai-setup.md](docs/ai-setup.md). The plugin folder is `ai/`.
+See [doc/ai-setup.md](doc/ai-setup.md). The plugin folder is `ai/`.
 
 ## Limits
 

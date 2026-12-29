@@ -1,21 +1,52 @@
 import 'dart:io';
 
-/// Embeds `web/index.html`, `web/app.css`, and `web/app.js` into
+/// Embeds `web/index.html`, `web/css/*.css`, and `web/js/*.js` into
 /// `lib/src/report/assets.g.dart`.
 ///
 /// Pass `--check` to exit non-zero when the generated file is out of date.
+const List<String> _cssFiles = [
+  'web/css/tokens.css',
+  'web/css/shell.css',
+  'web/css/components.css',
+  'web/css/canvas.css',
+  'web/css/views.css',
+];
+
+const List<String> _jsFiles = [
+  'web/js/01-core.js',
+  'web/js/02-ui-kit.js',
+  'web/js/03-shell.js',
+  'web/js/04-dashboard.js',
+  'web/js/05-graph-engine.js',
+  'web/js/06-map-views.js',
+  'web/js/07-texts-view.js',
+  'web/js/08-data-views.js',
+  'web/js/09-code-quality-views.js',
+  'web/js/10-router.js',
+];
+
 void main(List<String> args) {
   final checkOnly = args.contains('--check');
+  final css = _cssFiles
+      .map((path) => File(path).readAsStringSync())
+      .join('\n\n');
+  final jsBody = _jsFiles
+      .map((path) => File(path).readAsStringSync())
+      .join('\n\n');
+  final js = "(function () {\n  'use strict';\n\n$jsBody\n}());\n";
+
   final expected = generateAssetsDart(
     html: File('web/index.html').readAsStringSync(),
-    css: File('web/app.css').readAsStringSync(),
-    js: File('web/app.js').readAsStringSync(),
+    css: css,
+    js: js,
   );
   final outFile = File('lib/src/report/assets.g.dart');
 
   if (checkOnly) {
     if (!outFile.existsSync()) {
-      stderr.writeln('Missing ${outFile.path}. Run: dart run tool/embed_assets.dart');
+      stderr.writeln(
+        'Missing ${outFile.path}. Run: dart run tool/embed_assets.dart',
+      );
       exitCode = 1;
       return;
     }

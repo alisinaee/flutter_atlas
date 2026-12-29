@@ -1,0 +1,218 @@
+/* Design tokens: light & dark developer studio palette (Linear / Vercel / Raycast feel). */
+:root {
+  color-scheme: light;
+  --bg: #f6f7f9;
+  --canvas: #f8f9fb;
+  --panel: #f1f3f6;
+  --card: #ffffff;
+  --card-elev: #ffffff;
+  --soft: #eef0f4;
+  --hover: #e9ecf1;
+  --ink: #0f172a;
+  --ink2: #334155;
+  --mut: #64748b;
+  --line: #e2e6ec;
+  --line-strong: #cbd2dc;
+  --dots: #d6dce5;
+  --edge: #b4bcc9;
+
+  --accent: #2563eb;
+  --accent-hover: #1d4ed8;
+  --accent-soft: #eff6ff;
+  --accent-ring: rgb(37 99 235 / 0.22);
+  --on-accent: #ffffff;
+
+  --start: #059669;
+  --start-soft: #ecfdf5;
+  --start-border: #6ee7b7;
+
+  --hub: #d97706;
+  --hub-soft: #fffbeb;
+  --hub-border: #fcd34d;
+
+  --end: #7c3aed;
+  --end-soft: #f5f3ff;
+  --end-border: #c4b5fd;
+
+  --in: #9333ea;
+  --blue: #2563eb;
+  --brown: #b45309;
+  --green: #059669;
+  --red: #dc2626;
+  --red-soft: #fef2f2;
+  --red-border: #fecaca;
+  --amber-soft: #fffbeb;
+  --amber-border: #fde68a;
+
+  --L-interface: #3b82f6;
+  --L-logic: #8b5cf6;
+  --L-domain: #d97706;
+  --L-data: #10b981;
+  --L-shared: #64748b;
+
+  --shadow-xs: 0 1px 2px rgb(15 23 42 / 0.04);
+  --shadow-sm: 0 1px 3px rgb(15 23 42 / 0.06), 0 1px 2px rgb(15 23 42 / 0.04);
+  --shadow-md: 0 4px 12px rgb(15 23 42 / 0.07), 0 0 0 1px rgb(15 23 42 / 0.04);
+  --shadow-lg: 0 16px 40px rgb(15 23 42 / 0.14), 0 0 0 1px rgb(15 23 42 / 0.06);
+
+  --r-sm: 6px;
+  --r: 8px;
+  --r-lg: 12px;
+  --r-xl: 16px;
+  --side-w: 244px;
+  --bar-h: 52px;
+  --font: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme=light]) {
+    color-scheme: dark;
+    --bg: #0b0d12;
+    --canvas: #0d1016;
+    --panel: #10131a;
+    --card: #151922;
+    --card-elev: #191e29;
+    --soft: #1d222e;
+    --hover: #242a38;
+    --ink: #f1f5f9;
+    --ink2: #cbd5e1;
+    --mut: #8b95a7;
+    --line: #232936;
+    --line-strong: #343d4f;
+    --dots: #1f2532;
+    --edge: #465066;
+
+    --accent: #60a5fa;
+    --accent-hover: #93c5fd;
+    --accent-soft: #152540;
+    --accent-ring: rgb(96 165 250 / 0.28);
+    --on-accent: #071326;
+
+    --start: #34d399;
+    --start-soft: #0c261f;
+    --start-border: #1e6b52;
+
+    --hub: #fbbf24;
+    --hub-soft: #281f0a;
+    --hub-border: #785513;
+
+    --end: #a78bfa;
+    --end-soft: #1e1633;
+    --end-border: #533b8c;
+
+    --in: #c084fc;
+    --blue: #60a5fa;
+    --brown: #f59e0b;
+    --green: #34d399;
+    --red: #f87171;
+    --red-soft: #2c1417;
+    --red-border: #6d262c;
+    --amber-soft: #281f0a;
+    --amber-border: #6d4f14;
+
+    --L-interface: #60a5fa;
+    --L-logic: #a78bfa;
+    --L-domain: #fbbf24;
+    --L-data: #34d399;
+    --L-shared: #94a3b8;
+
+    --shadow-xs: 0 1px 2px rgb(0 0 0 / 0.28);
+    --shadow-sm: 0 1px 3px rgb(0 0 0 / 0.36), 0 0 0 1px rgb(255 255 255 / 0.04);
+    --shadow-md: 0 8px 24px rgb(0 0 0 / 0.42), 0 0 0 1px rgb(255 255 255 / 0.06);
+    --shadow-lg: 0 20px 48px rgb(0 0 0 / 0.6), 0 0 0 1px rgb(255 255 255 / 0.08);
+  }
+}
+
+:root[data-theme=dark] {
+  color-scheme: dark;
+  --bg: #0b0d12;
+  --canvas: #0d1016;
+  --panel: #10131a;
+  --card: #151922;
+  --card-elev: #191e29;
+  --soft: #1d222e;
+  --hover: #242a38;
+  --ink: #f1f5f9;
+  --ink2: #cbd5e1;
+  --mut: #8b95a7;
+  --line: #232936;
+  --line-strong: #343d4f;
+  --dots: #1f2532;
+  --edge: #465066;
+
+  --accent: #60a5fa;
+  --accent-hover: #93c5fd;
+  --accent-soft: #152540;
+  --accent-ring: rgb(96 165 250 / 0.28);
+  --on-accent: #071326;
+
+  --start: #34d399;
+  --start-soft: #0c261f;
+  --start-border: #1e6b52;
+
+  --hub: #fbbf24;
+  --hub-soft: #281f0a;
+  --hub-border: #785513;
+
+  --end: #a78bfa;
+  --end-soft: #1e1633;
+  --end-border: #533b8c;
+
+  --in: #c084fc;
+  --blue: #60a5fa;
+  --brown: #f59e0b;
+  --green: #34d399;
+  --red: #f87171;
+  --red-soft: #2c1417;
+  --red-border: #6d262c;
+  --amber-soft: #281f0a;
+  --amber-border: #6d4f14;
+
+  --L-interface: #60a5fa;
+  --L-logic: #a78bfa;
+  --L-domain: #fbbf24;
+  --L-data: #34d399;
+  --L-shared: #94a3b8;
+
+  --shadow-xs: 0 1px 2px rgb(0 0 0 / 0.28);
+  --shadow-sm: 0 1px 3px rgb(0 0 0 / 0.36), 0 0 0 1px rgb(255 255 255 / 0.04);
+  --shadow-md: 0 8px 24px rgb(0 0 0 / 0.42), 0 0 0 1px rgb(255 255 255 / 0.06);
+  --shadow-lg: 0 20px 48px rgb(0 0 0 / 0.6), 0 0 0 1px rgb(255 255 255 / 0.08);
+}
+
+.no-motion * { transition: none !important; }
+
+/* Base reset */
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 14px/1.5 var(--font);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+code, .mono { font-family: var(--mono); font-size: .88em; overflow-wrap: anywhere; }
+a { color: var(--accent); text-decoration: none; }
+button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+button:disabled { opacity: .5; cursor: default; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+h1, h2, h3 { font-weight: 600; margin: 0; text-wrap: balance; overflow-wrap: anywhere; letter-spacing: -.015em; }
+h2 { font-size: 20px; line-height: 1.25; }
+h3 { font-size: 13.5px; line-height: 1.35; }
+p { margin: 0 0 10px; max-width: 78ch; }
+.mut { color: var(--mut); }
+.sm, small { font-size: 12px; }
+.ico { width: 16px; height: 16px; flex: none; display: block; }
+.ico path { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.ico-sm { width: 13px; height: 13px; }
+.dot, .legend i { display: inline-block; flex: none; width: 8px; height: 8px; border-radius: 50%; }
+.loading-msg { color: var(--mut); padding: 48px 0; }
+.skip { position: fixed; left: 12px; top: -60px; z-index: 60; background: var(--card); padding: 8px 12px; border-radius: var(--r); box-shadow: var(--shadow-md); }
+.skip:focus { top: 12px; }
+svg text { fill: currentColor; font-family: var(--font); }

@@ -18,8 +18,11 @@
 </div>
 <aside class="side" id="side">
   <div class="brand">
-    <h1 id="project-title">Flutter project map</h1>
-    <p id="project-meta"></p>
+    <div class="brand-mark" aria-hidden="true"></div>
+    <div class="brand-text">
+      <h1 id="project-title">Flutter project map</h1>
+      <p id="project-meta"></p>
+    </div>
   </div>
   <button type="button" class="find-btn" id="find-btn"></button>
   <nav id="nav" aria-label="Map views"></nav>
@@ -30,10 +33,21 @@
   </div>
 </aside>
 <div class="scrim" id="scrim" hidden></div>
-<main id="main" tabindex="-1"><p>Loading the project data…</p></main>
-<dialog id="palette" aria-label="Search">
-  <input type="search" id="q" placeholder="Search screens, files, classes, API calls…" autocomplete="off" role="combobox" aria-expanded="true" aria-controls="res" aria-label="Search">
+<div class="workspace">
+  <header class="workspace-bar" id="workspace-bar" aria-label="Current section"></header>
+  <main id="main" tabindex="-1"><p class="loading-msg">Loading project atlas…</p></main>
+</div>
+<dialog id="palette" aria-label="Quick search">
+  <div class="palette-head">
+    <span class="palette-ico" id="palette-ico" aria-hidden="true"></span>
+    <input type="search" id="q" placeholder="Jump to dashboard, screen, feature, API, text, file, finding…" autocomplete="off" role="combobox" aria-expanded="true" aria-controls="res" aria-label="Search">
+  </div>
   <div class="res" id="res" role="listbox" aria-label="Search results"></div>
+  <div class="palette-foot">
+    <span><kbd>↑↓</kbd> navigate</span>
+    <span><kbd>↵</kbd> open</span>
+    <span><kbd>Esc</kbd> close</span>
+  </div>
 </dialog>
 <script id="atlas-data" type="application/json">/*__ATLAS_DATA__*/</script>
 <script>/*__ATLAS_JS__*/</script>
