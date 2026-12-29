@@ -1,0 +1,2091 @@
+{
+ "files": [
+  "lib/l10n/l10n_af.dart",
+  "lib/l10n/l10n_da.dart",
+  "lib/l10n/l10n_fi.dart",
+  "lib/l10n/l10n_id.dart",
+  "lib/l10n/l10n_nl.dart",
+  "lib/l10n/l10n_sv.dart",
+  "lib/src/binding/binding.dart",
+  "lib/src/db/secure_storage.dart",
+  "lib/src/model/account/home_widgets.dart",
+  "lib/src/model/analysis/forecast.dart",
+  "lib/src/model/auth/parental_pin.dart",
+  "lib/src/model/broadcast/broadcast_federation.dart",
+  "lib/src/model/chat/chat.dart",
+  "lib/src/model/common/eval.dart",
+  "lib/src/model/common/time_increment.dart",
+  "lib/src/model/engine/engine_diagnostics.dart",
+  "lib/src/model/engine/evaluation_context.dart",
+  "lib/src/model/engine/practice_analyser.dart",
+  "lib/src/model/explorer/tablebase_repository.dart",
+  "lib/src/model/game/game_live_activity_controller.dart",
+  "lib/src/model/game/over_the_board_game.dart",
+  "lib/src/model/learn/learn_stage_controller.dart",
+  "lib/src/model/log/http_log_paginator.dart",
+  "lib/src/model/offline_computer/offline_computer_game_preferences.dart",
+  "lib/src/model/practice/practice_progress.dart",
+  "lib/src/model/puzzle/puzzle_opening.dart",
+  "lib/src/model/puzzle/puzzle_streak_controller.dart",
+  "lib/src/model/relation/relation_repository.dart",
+  "lib/src/model/study/study_list_paginator.dart",
+  "lib/src/model/tournament/tournament_repository.dart",
+  "lib/src/model/ui_events.dart",
+  "lib/src/network/aggregator.dart",
+  "lib/src/service/account_service.dart",
+  "lib/src/service/message_service.dart",
+  "lib/src/service/sound_service.dart",
+  "lib/src/tab_scaffold.dart",
+  "lib/src/utils/http_network_image.dart",
+  "lib/src/utils/navigation.dart",
+  "lib/src/view/account/account_menu.dart",
+  "lib/src/view/account/edit_profile_screen.dart",
+  "lib/src/view/account/game_bookmarks_screen.dart",
+  "lib/src/view/account/parental_pin_dialog.dart",
+  "lib/src/view/account/profile_screen.dart",
+  "lib/src/view/account/rating_pref_aware.dart",
+  "lib/src/view/analysis/analysis_settings_screen.dart",
+  "lib/src/view/analysis/server_analysis.dart",
+  "lib/src/view/broadcast/broadcast_boards_tab.dart",
+  "lib/src/view/broadcast/broadcast_list_tile.dart",
+  "lib/src/view/broadcast/broadcast_team_standings_screen.dart",
+  "lib/src/view/coordinate_training/coordinate_display.dart",
+  "lib/src/view/explorer/opening_explorer_settings.dart",
+  "lib/src/view/game/game_list_tile.dart",
+  "lib/src/view/game/offline_correspondence_games_screen.dart",
+  "lib/src/view/learn/learn_tab_screen.dart",
+  "lib/src/view/play/challenge_list_item.dart",
+  "lib/src/view/play/play_menu.dart",
+  "lib/src/view/practice/practice_screen.dart",
+  "lib/src/view/puzzle/dashboard_screen.dart",
+  "lib/src/view/puzzle/opening_screen.dart",
+  "lib/src/view/puzzle/puzzle_board.dart",
+  "lib/src/view/puzzle/puzzle_error_board_widget.dart",
+  "lib/src/view/puzzle/puzzle_feedback_widget.dart",
+  "lib/src/view/puzzle/puzzle_history_screen.dart",
+  "lib/src/view/puzzle/puzzle_screen.dart",
+  "lib/src/view/puzzle/puzzle_session_widget.dart",
+  "lib/src/view/puzzle/puzzle_tab_screen.dart",
+  "lib/src/view/puzzle/puzzle_themes_screen.dart",
+  "lib/src/view/puzzle/storm_clock.dart",
+  "lib/src/view/puzzle/storm_dashboard.dart",
+  "lib/src/view/puzzle/storm_screen.dart",
+  "lib/src/view/puzzle/streak_screen.dart",
+  "lib/src/view/settings/account_termination_screen.dart",
+  "lib/src/view/settings/http_log_screen.dart",
+  "lib/src/view/study/study_bottom_bar.dart",
+  "lib/src/view/team/team_updates_screen.dart",
+  "lib/src/view/user/online_bots_screen.dart",
+  "lib/src/view/user/user_context_menu.dart",
+  "lib/src/view/watch/watch_tab_screen.dart",
+  "lib/src/widgets/board_preview.dart",
+  "lib/src/widgets/expanded_section.dart",
+  "lib/src/widgets/material_diff.dart",
+  "lib/src/widgets/platform_alert_dialog.dart",
+  "lib/src/widgets/rating.dart",
+  "lib/src/widgets/text_badge.dart"
+ ],
+ "screens": [
+  {
+   "id": "AboutScreen",
+   "f": "lib/src/view/account/account_menu.dart",
+   "l": 511
+  },
+  {
+   "id": "EditProfileScreen",
+   "f": "lib/src/view/account/edit_profile_screen.dart",
+   "l": 23
+  },
+  {
+   "id": "GameBookmarksScreen",
+   "f": "lib/src/view/account/game_bookmarks_screen.dart",
+   "l": 17
+  },
+  {
+   "id": "ProfileScreen",
+   "f": "lib/src/view/account/profile_screen.dart",
+   "l": 42
+  },
+  {
+   "id": "AnalysisSettingsScreen",
+   "f": "lib/src/view/analysis/analysis_settings_screen.dart",
+   "l": 16
+  },
+  {
+   "id": "BroadcastTeamStandingsScreen",
+   "f": "lib/src/view/broadcast/broadcast_team_standings_screen.dart",
+   "l": 28
+  },
+  {
+   "id": "OfflineCorrespondenceGamesScreen",
+   "f": "lib/src/view/game/offline_correspondence_games_screen.dart",
+   "l": 16
+  },
+  {
+   "id": "PracticeScreen",
+   "f": "lib/src/view/practice/practice_screen.dart",
+   "l": 20
+  },
+  {
+   "id": "PuzzleDashboardScreen",
+   "f": "lib/src/view/puzzle/dashboard_screen.dart",
+   "l": 30
+  },
+  {
+   "id": "OpeningThemeScreen",
+   "f": "lib/src/view/puzzle/opening_screen.dart",
+   "l": 38
+  },
+  {
+   "id": "PuzzleHistoryScreen",
+   "f": "lib/src/view/puzzle/puzzle_history_screen.dart",
+   "l": 69
+  },
+  {
+   "id": "PuzzleScreen",
+   "f": "lib/src/view/puzzle/puzzle_screen.dart",
+   "l": 54
+  },
+  {
+   "id": "PuzzleThemesScreen",
+   "f": "lib/src/view/puzzle/puzzle_themes_screen.dart",
+   "l": 38
+  },
+  {
+   "id": "StormDashboardModal",
+   "f": "lib/src/view/puzzle/storm_dashboard.dart",
+   "l": 16
+  },
+  {
+   "id": "StormScreen",
+   "f": "lib/src/view/puzzle/storm_screen.dart",
+   "l": 40
+  },
+  {
+   "id": "_RunStats",
+   "f": "lib/src/view/puzzle/storm_screen.dart",
+   "l": 773
+  },
+  {
+   "id": "StreakScreen",
+   "f": "lib/src/view/puzzle/streak_screen.dart",
+   "l": 38
+  },
+  {
+   "id": "AccountTerminationScreen",
+   "f": "lib/src/view/settings/account_termination_screen.dart",
+   "l": 26
+  },
+  {
+   "id": "HttpLogScreen",
+   "f": "lib/src/view/settings/http_log_screen.dart",
+   "l": 15
+  },
+  {
+   "id": "TeamUpdatesScreen",
+   "f": "lib/src/view/team/team_updates_screen.dart",
+   "l": 25
+  },
+  {
+   "id": "OnlineBotsScreen",
+   "f": "lib/src/view/user/online_bots_screen.dart",
+   "l": 23
+  },
+  {
+   "id": "PuzzleTabScreen",
+   "f": "lib/src/view/puzzle/puzzle_tab_screen.dart",
+   "l": 38
+  },
+  {
+   "id": "LearnTabScreen",
+   "f": "lib/src/view/learn/learn_tab_screen.dart",
+   "l": 61
+  },
+  {
+   "id": "WatchTabScreen",
+   "f": "lib/src/view/watch/watch_tab_screen.dart",
+   "l": 60
+  }
+ ],
+ "nav": [
+  {
+   "from_widget": "showAccountMenu",
+   "to": "AccountMenuScreen",
+   "f": "lib/src/view/account/account_menu.dart",
+   "l": 45
+  },
+  {
+   "from_widget": "showAccountMenu",
+   "to": "AccountMenuScreen",
+   "f": "lib/src/view/account/account_menu.dart",
+   "l": 52
+  },
+  {
+   "from_widget": "_AccountMenuScreenState",
+   "to": "ProfileScreen",
+   "f": "lib/src/view/account/account_menu.dart",
+   "l": 279
+  },
+  {
+   "from_widget": "_AccountMenuScreenState",
+   "to": "ContactsScreen",
+   "f": "lib/src/view/account/account_menu.dart",
+   "l": 295
+  },
+  {
+   "from_widget": "_AccountMenuScreenState",
+   "to": "TeamUpdatesScreen",
+   "f": "lib/src/view/account/account_menu.dart",
+   "l": 310
+  },
+  {
+   "from_widget": "_AccountMenuScreenState",
+   "to": "SettingsScreen",
+   "f": "lib/src/view/account/account_menu.dart",
+   "l": 321
+  },
+  {
+   "from_widget": "_AccountMenuScreenState",
+   "to": "AboutScreen",
+   "f": "lib/src/view/account/account_menu.dart",
+   "l": 346
+  },
+  {
+   "from_widget": "_ProfileScreenState",
+   "to": "AccountPreferencesScreen",
+   "f": "lib/src/view/account/profile_screen.dart",
+   "l": 93
+  },
+  {
+   "from_widget": "_ProfileScreenState",
+   "to": "EditProfileScreen",
+   "f": "lib/src/view/account/profile_screen.dart",
+   "l": 102
+  },
+  {
+   "from_widget": "_ProfileScreenState",
+   "to": "GameBookmarksScreen",
+   "f": "lib/src/view/account/profile_screen.dart",
+   "l": 150
+  },
+  {
+   "from_widget": "_BodyState",
+   "to": "AnalysisScreen",
+   "f": "lib/src/view/account/game_bookmarks_screen.dart",
+   "l": 137
+  },
+  {
+   "from_widget": "MessageService",
+   "to": "ConversationScreen",
+   "f": "lib/src/service/message_service.dart",
+   "l": 67
+  },
+  {
+   "from_widget": "_ObservedBoardThumbnailState",
+   "to": "BroadcastGameScreen",
+   "f": "lib/src/view/broadcast/broadcast_boards_tab.dart",
+   "l": 348
+  },
+  {
+   "from_widget": "BroadcastListTile",
+   "to": "BroadcastRoundScreen",
+   "f": "lib/src/view/broadcast/broadcast_list_tile.dart",
+   "l": 165
+  },
+  {
+   "from_widget": "_BroadcastTeamStandingRow",
+   "to": "BroadcastTeamScreen",
+   "f": "lib/src/view/broadcast/broadcast_team_standings_screen.dart",
+   "l": 343
+  },
+  {
+   "from_widget": "OpeningExplorerSettings",
+   "to": "SearchScreen",
+   "f": "lib/src/view/explorer/opening_explorer_settings.dart",
+   "l": 99
+  },
+  {
+   "from_widget": "GameContextMenu",
+   "to": "AnalysisScreen",
+   "f": "lib/src/view/game/game_list_tile.dart",
+   "l": 308
+  },
+  {
+   "from_widget": "GameContextMenu",
+   "to": "TournamentScreen",
+   "f": "lib/src/view/game/game_list_tile.dart",
+   "l": 326
+  },
+  {
+   "from_widget": "OfflineCorrespondenceGamePreview",
+   "to": "OfflineCorrespondenceGameScreen",
+   "f": "lib/src/view/game/offline_correspondence_games_screen.dart",
+   "l": 77
+  },
+  {
+   "from_widget": "_Body",
+   "to": "LearnScreen",
+   "f": "lib/src/view/learn/learn_tab_screen.dart",
+   "l": 125
+  },
+  {
+   "from_widget": "_Body",
+   "to": "PracticeScreen",
+   "f": "lib/src/view/learn/learn_tab_screen.dart",
+   "l": 133
+  },
+  {
+   "from_widget": "_Body",
+   "to": "CoordinateTrainingScreen",
+   "f": "lib/src/view/learn/learn_tab_screen.dart",
+   "l": 142
+  },
+  {
+   "from_widget": "_Body",
+   "to": "StudyListScreen",
+   "f": "lib/src/view/learn/learn_tab_screen.dart",
+   "l": 169
+  },
+  {
+   "from_widget": "_Body",
+   "to": "StudyScreen",
+   "f": "lib/src/view/learn/learn_tab_screen.dart",
+   "l": 177
+  },
+  {
+   "from_widget": "_Body",
+   "to": "StudyListScreen",
+   "f": "lib/src/view/learn/learn_tab_screen.dart",
+   "l": 207
+  },
+  {
+   "from_widget": "_Body",
+   "to": "StudyListScreen",
+   "f": "lib/src/view/learn/learn_tab_screen.dart",
+   "l": 220
+  },
+  {
+   "from_widget": "PlayMenu",
+   "to": "CorrespondenceChallengesScreen",
+   "f": "lib/src/view/play/play_menu.dart",
+   "l": 59
+  },
+  {
+   "from_widget": "PlayMenu",
+   "to": "TournamentListScreen",
+   "f": "lib/src/view/play/play_menu.dart",
+   "l": 69
+  },
+  {
+   "from_widget": "PlayMenu",
+   "to": "OfflineComputerGameScreen",
+   "f": "lib/src/view/play/play_menu.dart",
+   "l": 78
+  },
+  {
+   "from_widget": "PlayMenu",
+   "to": "OverTheBoardScreen",
+   "f": "lib/src/view/play/play_menu.dart",
+   "l": 87
+  },
+  {
+   "from_widget": "_Body",
+   "to": "PracticeChapterScreen",
+   "f": "lib/src/view/practice/practice_screen.dart",
+   "l": 113
+  },
+  {
+   "from_widget": "_StudyTile",
+   "to": "PracticeChapterScreen",
+   "f": "lib/src/view/practice/practice_screen.dart",
+   "l": 151
+  },
+  {
+   "from_widget": "_ChartSection",
+   "to": "PuzzleScreen",
+   "f": "lib/src/view/puzzle/dashboard_screen.dart",
+   "l": 214
+  },
+  {
+   "from_widget": "PuzzleThemeRow",
+   "to": "PuzzleScreen",
+   "f": "lib/src/view/puzzle/dashboard_screen.dart",
+   "l": 413
+  },
+  {
+   "from_widget": "_OpeningFamily",
+   "to": "PuzzleScreen",
+   "f": "lib/src/view/puzzle/opening_screen.dart",
+   "l": 159
+  },
+  {
+   "from_widget": "_OpeningTile",
+   "to": "PuzzleScreen",
+   "f": "lib/src/view/puzzle/opening_screen.dart",
+   "l": 197
+  },
+  {
+   "from_widget": "PuzzleHistoryPreview",
+   "to": "PuzzleScreen",
+   "f": "lib/src/view/puzzle/puzzle_history_screen.dart",
+   "l": 42
+  },
+  {
+   "from_widget": "PuzzleHistoryBoard",
+   "to": "PuzzleScreen",
+   "f": "lib/src/view/puzzle/puzzle_history_screen.dart",
+   "l": 198
+  },
+  {
+   "from_widget": "_PuzzleScaffold",
+   "to": "_PuzzleSettingsScreen",
+   "f": "lib/src/view/puzzle/puzzle_screen.dart",
+   "l": 328
+  },
+  {
+   "from_widget": "_BottomBarState",
+   "to": "AnalysisScreen",
+   "f": "lib/src/view/puzzle/puzzle_screen.dart",
+   "l": 685
+  },
+  {
+   "from_widget": "_BottomBarState",
+   "to": "AnalysisScreen",
+   "f": "lib/src/view/puzzle/puzzle_screen.dart",
+   "l": 765
+  },
+  {
+   "from_widget": "_PuzzleSettingsScreen",
+   "to": "BoardSettingsScreen",
+   "f": "lib/src/view/puzzle/puzzle_screen.dart",
+   "l": 940
+  },
+  {
+   "from_widget": "_buildMainListItem",
+   "to": "PuzzleScreen",
+   "f": "lib/src/view/puzzle/puzzle_tab_screen.dart",
+   "l": 188
+  },
+  {
+   "from_widget": "_buildMainListItem",
+   "to": "PuzzleScreen",
+   "f": "lib/src/view/puzzle/puzzle_tab_screen.dart",
+   "l": 196
+  },
+  {
+   "from_widget": "_PuzzleMenu",
+   "to": "PuzzleThemesScreen",
+   "f": "lib/src/view/puzzle/puzzle_tab_screen.dart",
+   "l": 260
+  },
+  {
+   "from_widget": "_PuzzleMenu",
+   "to": "StreakScreen",
+   "f": "lib/src/view/puzzle/puzzle_tab_screen.dart",
+   "l": 278
+  },
+  {
+   "from_widget": "_PuzzleMenu",
+   "to": "StormScreen",
+   "f": "lib/src/view/puzzle/puzzle_tab_screen.dart",
+   "l": 289
+  },
+  {
+   "from_widget": "_PuzzleMenu",
+   "to": "PuzzleDashboardScreen",
+   "f": "lib/src/view/puzzle/puzzle_tab_screen.dart",
+   "l": 300
+  },
+  {
+   "from_widget": "_PuzzleMenu",
+   "to": "PuzzleHistoryScreen",
+   "f": "lib/src/view/puzzle/puzzle_tab_screen.dart",
+   "l": 309
+  },
+  {
+   "from_widget": "PuzzleHistoryWidget",
+   "to": "PuzzleHistoryScreen",
+   "f": "lib/src/view/puzzle/puzzle_tab_screen.dart",
+   "l": 351
+  },
+  {
+   "from_widget": "DailyPuzzle",
+   "to": "PuzzleScreen",
+   "f": "lib/src/view/puzzle/puzzle_tab_screen.dart",
+   "l": 432
+  },
+  {
+   "from_widget": "_Body",
+   "to": "OpeningThemeScreen",
+   "f": "lib/src/view/puzzle/puzzle_themes_screen.dart",
+   "l": 148
+  },
+  {
+   "from_widget": "_ThemeTile",
+   "to": "PuzzleScreen",
+   "f": "lib/src/view/puzzle/puzzle_themes_screen.dart",
+   "l": 206
+  },
+  {
+   "from_widget": "_StormScreenState",
+   "to": "StormDashboardModal",
+   "f": "lib/src/view/puzzle/storm_screen.dart",
+   "l": 73
+  },
+  {
+   "from_widget": "_showStats",
+   "to": "_RunStats",
+   "f": "lib/src/view/puzzle/storm_screen.dart",
+   "l": 501
+  },
+  {
+   "from_widget": "_BottomBar",
+   "to": "AnalysisScreen",
+   "f": "lib/src/view/puzzle/streak_screen.dart",
+   "l": 430
+  },
+  {
+   "from_widget": "_AccountTerminationScreenState",
+   "to": "AccountTerminationScreen",
+   "f": "lib/src/view/settings/account_termination_screen.dart",
+   "l": 87
+  },
+  {
+   "from_widget": "_GamebookBottomBar",
+   "to": "AnalysisScreen",
+   "f": "lib/src/view/study/study_bottom_bar.dart",
+   "l": 200
+  },
+  {
+   "from_widget": "_StudyMenuButton",
+   "to": "StudySettingsScreen",
+   "f": "lib/src/view/study/study_bottom_bar.dart",
+   "l": 284
+  },
+  {
+   "from_widget": "_StudyMenuButton",
+   "to": "ChatScreen",
+   "f": "lib/src/view/study/study_bottom_bar.dart",
+   "l": 302
+  },
+  {
+   "from_widget": "_StudyMembersSheet",
+   "to": "UserOrProfileScreen",
+   "f": "lib/src/view/study/study_bottom_bar.dart",
+   "l": 354
+  },
+  {
+   "from_widget": "_ChannelsList",
+   "to": "TeamChannelScreen",
+   "f": "lib/src/view/team/team_updates_screen.dart",
+   "l": 137
+  },
+  {
+   "from_widget": "OnlineBotsWidget",
+   "to": "OnlineBotsScreen",
+   "f": "lib/src/view/user/online_bots_screen.dart",
+   "l": 49
+  },
+  {
+   "from_widget": "_challengeBot",
+   "to": "ChallengeOddBotsScreen",
+   "f": "lib/src/view/user/online_bots_screen.dart",
+   "l": 152
+  },
+  {
+   "from_widget": "UserContextMenu",
+   "to": "UserOrProfileScreen",
+   "f": "lib/src/view/user/user_context_menu.dart",
+   "l": 61
+  },
+  {
+   "from_widget": "UserContextMenu",
+   "to": "TvScreen",
+   "f": "lib/src/view/user/user_context_menu.dart",
+   "l": 70
+  },
+  {
+   "from_widget": "_BroadcastWidget",
+   "to": "BroadcastListScreen",
+   "f": "lib/src/view/watch/watch_tab_screen.dart",
+   "l": 238
+  },
+  {
+   "from_widget": "_BroadcastCalendarCard",
+   "to": "BroadcastCalendarScreen",
+   "f": "lib/src/view/watch/watch_tab_screen.dart",
+   "l": 274
+  },
+  {
+   "from_widget": "_WatchTvWidget",
+   "to": "LiveTvChannelsScreen",
+   "f": "lib/src/view/watch/watch_tab_screen.dart",
+   "l": 302
+  },
+  {
+   "from_widget": "_WatchTvWidget",
+   "to": "TvScreen",
+   "f": "lib/src/view/watch/watch_tab_screen.dart",
+   "l": 321
+  },
+  {
+   "from_widget": "_StreamerWidget",
+   "to": "StreamerScreen",
+   "f": "lib/src/view/watch/watch_tab_screen.dart",
+   "l": 363
+  }
+ ],
+ "api": [
+  {
+   "verb": "GET",
+   "path": "/{variant}",
+   "f": "lib/src/model/explorer/tablebase_repository.dart",
+   "l": 36
+  },
+  {
+   "verb": "GET",
+   "path": "/api/mobile/home",
+   "f": "lib/src/network/aggregator.dart",
+   "l": 155
+  },
+  {
+   "verb": "GET",
+   "path": "/api/mobile/watch",
+   "f": "lib/src/network/aggregator.dart",
+   "l": 155
+  },
+  {
+   "verb": "GET",
+   "path": "/api/rel/following",
+   "f": "lib/src/model/relation/relation_repository.dart",
+   "l": 22
+  },
+  {
+   "verb": "GET",
+   "path": "/api/mobile/following",
+   "f": "lib/src/model/relation/relation_repository.dart",
+   "l": 34
+  },
+  {
+   "verb": "POST",
+   "path": "/api/rel/follow/{userId}",
+   "f": "lib/src/model/relation/relation_repository.dart",
+   "l": 42
+  },
+  {
+   "verb": "POST",
+   "path": "/api/rel/unfollow/{userId}",
+   "f": "lib/src/model/relation/relation_repository.dart",
+   "l": 47
+  },
+  {
+   "verb": "POST",
+   "path": "/api/rel/block/{userId}",
+   "f": "lib/src/model/relation/relation_repository.dart",
+   "l": 52
+  },
+  {
+   "verb": "POST",
+   "path": "/api/rel/unblock/{userId}",
+   "f": "lib/src/model/relation/relation_repository.dart",
+   "l": 57
+  },
+  {
+   "verb": "POST",
+   "path": "/inbox/{userId}/delete",
+   "f": "lib/src/model/relation/relation_repository.dart",
+   "l": 62
+  },
+  {
+   "verb": "GET",
+   "path": "/tournament/featured",
+   "f": "lib/src/model/tournament/tournament_repository.dart",
+   "l": 19
+  },
+  {
+   "verb": "GET",
+   "path": "/api/tournament",
+   "f": "lib/src/model/tournament/tournament_repository.dart",
+   "l": 27
+  },
+  {
+   "verb": "GET",
+   "path": "/api/tournament/{id}",
+   "f": "lib/src/model/tournament/tournament_repository.dart",
+   "l": 41
+  },
+  {
+   "verb": "GET",
+   "path": "/tournament/{tournamentId}/player/{userId}",
+   "f": "lib/src/model/tournament/tournament_repository.dart",
+   "l": 49
+  },
+  {
+   "verb": "GET",
+   "path": "/tournament/{tournamentId}/team/{teamId}",
+   "f": "lib/src/model/tournament/tournament_repository.dart",
+   "l": 57
+  },
+  {
+   "verb": "GET",
+   "path": "/api/tournament/{id}/teams",
+   "f": "lib/src/model/tournament/tournament_repository.dart",
+   "l": 65
+  },
+  {
+   "verb": "GET",
+   "path": "/api/tournament/{id}/games",
+   "f": "lib/src/model/tournament/tournament_repository.dart",
+   "l": 74
+  },
+  {
+   "verb": "GET",
+   "path": "/api/tournament/{id}",
+   "f": "lib/src/model/tournament/tournament_repository.dart",
+   "l": 82
+  },
+  {
+   "verb": "GET",
+   "path": "/tournament/{id}/standing/{page}",
+   "f": "lib/src/model/tournament/tournament_repository.dart",
+   "l": 96
+  },
+  {
+   "verb": "POST",
+   "path": "/api/tournament/{id}/join",
+   "f": "lib/src/model/tournament/tournament_repository.dart",
+   "l": 104
+  },
+  {
+   "verb": "POST",
+   "path": "/api/tournament/{id}/withdraw",
+   "f": "lib/src/model/tournament/tournament_repository.dart",
+   "l": 112
+  },
+  {
+   "verb": "WS",
+   "path": "{AnalysisController.socketUri}",
+   "f": "lib/src/model/engine/practice_analyser.dart",
+   "l": 342
+  },
+  {
+   "verb": "GET",
+   "path": "{url}",
+   "f": "lib/src/utils/http_network_image.dart",
+   "l": 43
+  }
+ ],
+ "state": [
+  {
+   "id": "ParentalPinController",
+   "kind": "AsyncNotifier",
+   "f": "lib/src/model/auth/parental_pin.dart",
+   "l": 78
+  },
+  {
+   "id": "GameLiveActivityController",
+   "kind": "Notifier",
+   "f": "lib/src/model/game/game_live_activity_controller.dart",
+   "l": 38
+  },
+  {
+   "id": "LearnStageController",
+   "kind": "Notifier",
+   "f": "lib/src/model/learn/learn_stage_controller.dart",
+   "l": 33
+  },
+  {
+   "id": "HttpLogPaginator",
+   "kind": "AsyncNotifier",
+   "f": "lib/src/model/log/http_log_paginator.dart",
+   "l": 24
+  },
+  {
+   "id": "OfflineComputerGamePreferences",
+   "kind": "Notifier",
+   "f": "lib/src/model/offline_computer/offline_computer_game_preferences.dart",
+   "l": 19
+  },
+  {
+   "id": "PracticeProgressNotifier",
+   "kind": "AsyncNotifier",
+   "f": "lib/src/model/practice/practice_progress.dart",
+   "l": 120
+  },
+  {
+   "id": "PuzzleStreakController",
+   "kind": "AsyncNotifier",
+   "f": "lib/src/model/puzzle/puzzle_streak_controller.dart",
+   "l": 19
+  },
+  {
+   "id": "StudyListPaginatorNotifier",
+   "kind": "AsyncNotifier",
+   "f": "lib/src/model/study/study_list_paginator.dart",
+   "l": 17
+  }
+ ],
+ "providers": [
+  {
+   "id": "parentalPinProvider",
+   "f": "lib/src/model/auth/parental_pin.dart",
+   "l": 73
+  },
+  {
+   "id": "tablebaseProvider",
+   "f": "lib/src/model/explorer/tablebase_repository.dart",
+   "l": 13
+  },
+  {
+   "id": "tablebaseRepositoryProvider",
+   "f": "lib/src/model/explorer/tablebase_repository.dart",
+   "l": 23
+  },
+  {
+   "id": "gameLiveActivityControllerProvider",
+   "f": "lib/src/model/game/game_live_activity_controller.dart",
+   "l": 15
+  },
+  {
+   "id": "learnStageControllerProvider",
+   "f": "lib/src/model/learn/learn_stage_controller.dart",
+   "l": 26
+  },
+  {
+   "id": "httpLogPaginatorProvider",
+   "f": "lib/src/model/log/http_log_paginator.dart",
+   "l": 14
+  },
+  {
+   "id": "offlineComputerGamePreferencesProvider",
+   "f": "lib/src/model/offline_computer/offline_computer_game_preferences.dart",
+   "l": 13
+  },
+  {
+   "id": "practiceProgressStorageProvider",
+   "f": "lib/src/model/practice/practice_progress.dart",
+   "l": 71
+  },
+  {
+   "id": "practiceProgressProvider",
+   "f": "lib/src/model/practice/practice_progress.dart",
+   "l": 115
+  },
+  {
+   "id": "puzzleStreakControllerProvider",
+   "f": "lib/src/model/puzzle/puzzle_streak_controller.dart",
+   "l": 13
+  },
+  {
+   "id": "relationRepositoryProvider",
+   "f": "lib/src/model/relation/relation_repository.dart",
+   "l": 10
+  },
+  {
+   "id": "followingProvider",
+   "f": "lib/src/model/relation/relation_repository.dart",
+   "l": 15
+  },
+  {
+   "id": "studyListPaginatorProvider",
+   "f": "lib/src/model/study/study_list_paginator.dart",
+   "l": 11
+  },
+  {
+   "id": "tournamentRepositoryProvider",
+   "f": "lib/src/model/tournament/tournament_repository.dart",
+   "l": 13
+  },
+  {
+   "id": "uiEventBusProvider",
+   "f": "lib/src/model/ui_events.dart",
+   "l": 16
+  },
+  {
+   "id": "aggregatorProvider",
+   "f": "lib/src/network/aggregator.dart",
+   "l": 38
+  },
+  {
+   "id": "accountServiceProvider",
+   "f": "lib/src/service/account_service.dart",
+   "l": 19
+  },
+  {
+   "id": "messageServiceProvider",
+   "f": "lib/src/service/message_service.dart",
+   "l": 14
+  },
+  {
+   "id": "soundServiceProvider",
+   "f": "lib/src/service/sound_service.dart",
+   "l": 43
+  },
+  {
+   "id": "_accountActivityProvider",
+   "f": "lib/src/view/account/profile_screen.dart",
+   "l": 51
+  },
+  {
+   "id": "_hotStudiesProvider",
+   "f": "lib/src/view/learn/learn_tab_screen.dart",
+   "l": 28
+  },
+  {
+   "id": "_myStudiesLengthProvider",
+   "f": "lib/src/view/learn/learn_tab_screen.dart",
+   "l": 37
+  },
+  {
+   "id": "_myFavoriteStudiesLengthProvider",
+   "f": "lib/src/view/learn/learn_tab_screen.dart",
+   "l": 49
+  },
+  {
+   "id": "daysProvider",
+   "f": "lib/src/view/puzzle/dashboard_screen.dart",
+   "l": 28
+  },
+  {
+   "id": "_openingsSortProvider",
+   "f": "lib/src/view/puzzle/opening_screen.dart",
+   "l": 18
+  },
+  {
+   "id": "_openingsProvider",
+   "f": "lib/src/view/puzzle/opening_screen.dart",
+   "l": 22
+  },
+  {
+   "id": "_themesProvider",
+   "f": "lib/src/view/puzzle/puzzle_themes_screen.dart",
+   "l": 18
+  },
+  {
+   "id": "featuredChannelsProvider",
+   "f": "lib/src/view/watch/watch_tab_screen.dart",
+   "l": 38
+  }
+ ],
+ "dialogs": [
+  {
+   "kind": "sheet",
+   "f": "lib/src/view/account/account_menu.dart",
+   "l": 45
+  },
+  {
+   "kind": "snackbar",
+   "f": "lib/src/view/account/account_menu.dart",
+   "l": 112
+  },
+  {
+   "kind": "snackbar",
+   "f": "lib/src/view/account/account_menu.dart",
+   "l": 115
+  },
+  {
+   "kind": "sheet",
+   "f": "lib/src/view/account/account_menu.dart",
+   "l": 372
+  },
+  {
+   "kind": "dialog",
+   "f": "lib/src/view/account/account_menu.dart",
+   "l": 387
+  },
+  {
+   "kind": "dialog",
+   "f": "lib/src/view/account/edit_profile_screen.dart",
+   "l": 128
+  },
+  {
+   "kind": "dialog",
+   "f": "lib/src/view/account/edit_profile_screen.dart",
+   "l": 188
+  },
+  {
+   "kind": "snackbar",
+   "f": "lib/src/view/account/edit_profile_screen.dart",
+   "l": 461
+  },
+  {
+   "kind": "snackbar",
+   "f": "lib/src/view/account/edit_profile_screen.dart",
+   "l": 471
+  },
+  {
+   "kind": "snackbar",
+   "f": "lib/src/view/account/game_bookmarks_screen.dart",
+   "l": 117
+  },
+  {
+   "kind": "snackbar",
+   "f": "lib/src/view/account/game_bookmarks_screen.dart",
+   "l": 146
+  },
+  {
+   "kind": "dialog",
+   "f": "lib/src/view/account/parental_pin_dialog.dart",
+   "l": 18
+  },
+  {
+   "kind": "dialog",
+   "f": "lib/src/view/account/parental_pin_dialog.dart",
+   "l": 105
+  },
+  {
+   "kind": "menu",
+   "f": "lib/src/view/account/profile_screen.dart",
+   "l": 95
+  },
+  {
+   "kind": "sheet",
+   "f": "lib/src/view/analysis/analysis_settings_screen.dart",
+   "l": 62
+  },
+  {
+   "kind": "snackbar",
+   "f": "lib/src/view/analysis/server_analysis.dart",
+   "l": 99
+  },
+  {
+   "kind": "snackbar",
+   "f": "lib/src/view/analysis/server_analysis.dart",
+   "l": 112
+  },
+  {
+   "kind": "dialog",
+   "f": "lib/src/view/explorer/opening_explorer_settings.dart",
+   "l": 271
+  },
+  {
+   "kind": "sheet",
+   "f": "lib/src/view/explorer/opening_explorer_settings.dart",
+   "l": 293
+  },
+  {
+   "kind": "sheet",
+   "f": "lib/src/view/game/game_list_tile.dart",
+   "l": 121
+  },
+  {
+   "kind": "snackbar",
+   "f": "lib/src/view/game/game_list_tile.dart",
+   "l": 314
+  },
+  {
+   "kind": "sheet",
+   "f": "lib/src/view/game/game_list_tile.dart",
+   "l": 360
+  },
+  {
+   "kind": "snackbar",
+   "f": "lib/src/view/game/game_list_tile.dart",
+   "l": 377
+  },
+  {
+   "kind": "snackbar",
+   "f": "lib/src/view/game/game_list_tile.dart",
+   "l": 394
+  },
+  {
+   "kind": "sheet",
+   "f": "lib/src/view/play/play_menu.dart",
+   "l": 44
+  },
+  {
+   "kind": "menu",
+   "f": "lib/src/view/practice/practice_screen.dart",
+   "l": 36
+  },
+  {
+   "kind": "dialog",
+   "f": "lib/src/view/practice/practice_screen.dart",
+   "l": 62
+  },
+  {
+   "kind": "menu",
+   "f": "lib/src/view/puzzle/dashboard_screen.dart",
+   "l": 43
+  },
+  {
+   "kind": "dialog",
+   "f": "lib/src/view/puzzle/dashboard_screen.dart",
+   "l": 312
+  },
+  {
+   "kind": "menu",
+   "f": "lib/src/view/puzzle/opening_screen.dart",
+   "l": 50
+  },
+  {
+   "kind": "sheet",
+   "f": "lib/src/view/puzzle/puzzle_screen.dart",
+   "l": 328
+  },
+  {
+   "kind": "snackbar",
+   "f": "lib/src/view/puzzle/puzzle_screen.dart",
+   "l": 364
+  },
+  {
+   "kind": "sheet",
+   "f": "lib/src/view/puzzle/puzzle_screen.dart",
+   "l": 740
+  },
+  {
+   "kind": "snackbar",
+   "f": "lib/src/view/puzzle/puzzle_screen.dart",
+   "l": 776
+  },
+  {
+   "kind": "dialog",
+   "f": "lib/src/view/puzzle/puzzle_screen.dart",
+   "l": 838
+  },
+  {
+   "kind": "dialog",
+   "f": "lib/src/view/puzzle/puzzle_screen.dart",
+   "l": 893
+  },
+  {
+   "kind": "snackbar",
+   "f": "lib/src/view/puzzle/puzzle_history_screen.dart",
+   "l": 122
+  },
+  {
+   "kind": "snackbar",
+   "f": "lib/src/view/puzzle/puzzle_tab_screen.dart",
+   "l": 47
+  },
+  {
+   "kind": "menu",
+   "f": "lib/src/view/puzzle/storm_screen.dart",
+   "l": 63
+  },
+  {
+   "kind": "dialog",
+   "f": "lib/src/view/puzzle/storm_screen.dart",
+   "l": 229
+  },
+  {
+   "kind": "sheet",
+   "f": "lib/src/view/puzzle/storm_screen.dart",
+   "l": 451
+  },
+  {
+   "kind": "sheet",
+   "f": "lib/src/view/puzzle/streak_screen.dart",
+   "l": 480
+  },
+  {
+   "kind": "dialog",
+   "f": "lib/src/view/settings/account_termination_screen.dart",
+   "l": 92
+  },
+  {
+   "kind": "snackbar",
+   "f": "lib/src/view/settings/account_termination_screen.dart",
+   "l": 153
+  },
+  {
+   "kind": "snackbar",
+   "f": "lib/src/view/settings/account_termination_screen.dart",
+   "l": 161
+  },
+  {
+   "kind": "snackbar",
+   "f": "lib/src/view/settings/account_termination_screen.dart",
+   "l": 185
+  },
+  {
+   "kind": "snackbar",
+   "f": "lib/src/view/settings/account_termination_screen.dart",
+   "l": 204
+  },
+  {
+   "kind": "dialog",
+   "f": "lib/src/view/settings/account_termination_screen.dart",
+   "l": 208
+  },
+  {
+   "kind": "dialog",
+   "f": "lib/src/view/settings/http_log_screen.dart",
+   "l": 71
+  },
+  {
+   "kind": "sheet",
+   "f": "lib/src/view/study/study_bottom_bar.dart",
+   "l": 279
+  },
+  {
+   "kind": "sheet",
+   "f": "lib/src/view/study/study_bottom_bar.dart",
+   "l": 288
+  },
+  {
+   "kind": "sheet",
+   "f": "lib/src/view/user/online_bots_screen.dart",
+   "l": 58
+  },
+  {
+   "kind": "sheet",
+   "f": "lib/src/view/user/online_bots_screen.dart",
+   "l": 124
+  },
+  {
+   "kind": "snackbar",
+   "f": "lib/src/view/user/online_bots_screen.dart",
+   "l": 147
+  },
+  {
+   "kind": "sheet",
+   "f": "lib/src/view/user/online_bots_screen.dart",
+   "l": 154
+  },
+  {
+   "kind": "snackbar",
+   "f": "lib/src/view/user/user_context_menu.dart",
+   "l": 81
+  },
+  {
+   "kind": "snackbar",
+   "f": "lib/src/widgets/board_preview.dart",
+   "l": 163
+  },
+  {
+   "kind": "dialog",
+   "f": "lib/src/service/account_service.dart",
+   "l": 107
+  }
+ ],
+ "platform_checks": [
+  {
+   "f": "lib/src/service/sound_service.dart",
+   "l": 49
+  },
+  {
+   "f": "lib/src/service/sound_service.dart",
+   "l": 139
+  },
+  {
+   "f": "lib/src/service/sound_service.dart",
+   "l": 162
+  },
+  {
+   "f": "lib/src/service/sound_service.dart",
+   "l": 181
+  },
+  {
+   "f": "lib/src/service/sound_service.dart",
+   "l": 199
+  },
+  {
+   "f": "lib/src/service/sound_service.dart",
+   "l": 213
+  },
+  {
+   "f": "lib/src/tab_scaffold.dart",
+   "l": 24
+  },
+  {
+   "f": "lib/src/view/account/account_menu.dart",
+   "l": 44
+  },
+  {
+   "f": "lib/src/view/account/account_menu.dart",
+   "l": 136
+  },
+  {
+   "f": "lib/src/view/account/account_menu.dart",
+   "l": 138
+  },
+  {
+   "f": "lib/src/view/account/account_menu.dart",
+   "l": 273
+  },
+  {
+   "f": "lib/src/view/account/account_menu.dart",
+   "l": 289
+  },
+  {
+   "f": "lib/src/view/account/account_menu.dart",
+   "l": 304
+  },
+  {
+   "f": "lib/src/view/account/account_menu.dart",
+   "l": 316
+  },
+  {
+   "f": "lib/src/view/account/account_menu.dart",
+   "l": 329
+  },
+  {
+   "f": "lib/src/view/account/account_menu.dart",
+   "l": 341
+  },
+  {
+   "f": "lib/src/view/account/account_menu.dart",
+   "l": 371
+  },
+  {
+   "f": "lib/src/view/account/account_menu.dart",
+   "l": 432
+  },
+  {
+   "f": "lib/src/view/account/account_menu.dart",
+   "l": 532
+  },
+  {
+   "f": "lib/src/view/account/account_menu.dart",
+   "l": 543
+  },
+  {
+   "f": "lib/src/view/account/account_menu.dart",
+   "l": 554
+  },
+  {
+   "f": "lib/src/view/account/account_menu.dart",
+   "l": 565
+  },
+  {
+   "f": "lib/src/view/account/account_menu.dart",
+   "l": 581
+  },
+  {
+   "f": "lib/src/view/account/account_menu.dart",
+   "l": 592
+  },
+  {
+   "f": "lib/src/view/account/account_menu.dart",
+   "l": 603
+  },
+  {
+   "f": "lib/src/view/account/account_menu.dart",
+   "l": 614
+  },
+  {
+   "f": "lib/src/view/account/account_menu.dart",
+   "l": 629
+  },
+  {
+   "f": "lib/src/view/account/edit_profile_screen.dart",
+   "l": 622
+  },
+  {
+   "f": "lib/src/view/account/game_bookmarks_screen.dart",
+   "l": 88
+  },
+  {
+   "f": "lib/src/view/account/profile_screen.dart",
+   "l": 106
+  },
+  {
+   "f": "lib/src/view/explorer/opening_explorer_settings.dart",
+   "l": 263
+  },
+  {
+   "f": "lib/src/view/game/game_list_tile.dart",
+   "l": 351
+  },
+  {
+   "f": "lib/src/view/learn/learn_tab_screen.dart",
+   "l": 121
+  },
+  {
+   "f": "lib/src/view/learn/learn_tab_screen.dart",
+   "l": 129
+  },
+  {
+   "f": "lib/src/view/learn/learn_tab_screen.dart",
+   "l": 137
+  },
+  {
+   "f": "lib/src/view/learn/learn_tab_screen.dart",
+   "l": 201
+  },
+  {
+   "f": "lib/src/view/learn/learn_tab_screen.dart",
+   "l": 214
+  },
+  {
+   "f": "lib/src/view/practice/practice_screen.dart",
+   "l": 109
+  },
+  {
+   "f": "lib/src/view/puzzle/opening_screen.dart",
+   "l": 100
+  },
+  {
+   "f": "lib/src/view/puzzle/puzzle_screen.dart",
+   "l": 533
+  },
+  {
+   "f": "lib/src/view/puzzle/puzzle_tab_screen.dart",
+   "l": 238
+  },
+  {
+   "f": "lib/src/view/puzzle/puzzle_themes_screen.dart",
+   "l": 59
+  },
+  {
+   "f": "lib/src/view/puzzle/storm_screen.dart",
+   "l": 439
+  },
+  {
+   "f": "lib/src/view/puzzle/streak_screen.dart",
+   "l": 378
+  },
+  {
+   "f": "lib/src/view/puzzle/streak_screen.dart",
+   "l": 424
+  },
+  {
+   "f": "lib/src/view/team/team_updates_screen.dart",
+   "l": 90
+  },
+  {
+   "f": "lib/src/view/user/online_bots_screen.dart",
+   "l": 88
+  },
+  {
+   "f": "lib/src/view/user/online_bots_screen.dart",
+   "l": 95
+  },
+  {
+   "f": "lib/src/view/watch/watch_tab_screen.dart",
+   "l": 270
+  },
+  {
+   "f": "lib/src/view/watch/watch_tab_screen.dart",
+   "l": 311
+  },
+  {
+   "f": "lib/src/widgets/platform_alert_dialog.dart",
+   "l": 41
+  },
+  {
+   "f": "lib/src/widgets/platform_alert_dialog.dart",
+   "l": 127
+  }
+ ],
+ "hardcoded_text": [
+  {
+   "text": "Ongoing Games",
+   "f": "lib/src/model/account/home_widgets.dart",
+   "l": 21
+  },
+  {
+   "text": "Performance Cards",
+   "f": "lib/src/model/account/home_widgets.dart",
+   "l": 24
+  },
+  {
+   "text": "Your session has expired, please sign in again.",
+   "f": "lib/src/view/account/account_menu.dart",
+   "l": 118
+  },
+  {
+   "text": "Add account",
+   "f": "lib/src/view/account/account_menu.dart",
+   "l": 190
+  },
+  {
+   "text": "Switch account",
+   "f": "lib/src/view/account/account_menu.dart",
+   "l": 213
+  },
+  {
+   "text": "Switch account",
+   "f": "lib/src/view/account/account_menu.dart",
+   "l": 256
+  },
+  {
+   "text": "Lichess",
+   "f": "lib/src/view/account/account_menu.dart",
+   "l": 635
+  },
+  {
+   "text": "Your changes will be lost.",
+   "f": "lib/src/view/account/edit_profile_screen.dart",
+   "l": 133
+  },
+  {
+   "text": "Rating must be between 1400 and 3000",
+   "f": "lib/src/view/account/edit_profile_screen.dart",
+   "l": 352
+  },
+  {
+   "text": "Rating must be between 100 and 3000",
+   "f": "lib/src/view/account/edit_profile_screen.dart",
+   "l": 364
+  },
+  {
+   "text": "Rating must be between 0 and 3000",
+   "f": "lib/src/view/account/edit_profile_screen.dart",
+   "l": 376
+  },
+  {
+   "text": "Rating must be between 0 and 3000",
+   "f": "lib/src/view/account/edit_profile_screen.dart",
+   "l": 388
+  },
+  {
+   "text": "Rating must be between 200 and 3000",
+   "f": "lib/src/view/account/edit_profile_screen.dart",
+   "l": 400
+  },
+  {
+   "text": "Rating must be between 0 and 3000",
+   "f": "lib/src/view/account/edit_profile_screen.dart",
+   "l": 412
+  },
+  {
+   "text": "Mastodon, Facebook, GitHub, Chess.com, ...",
+   "f": "lib/src/view/account/edit_profile_screen.dart",
+   "l": 426
+  },
+  {
+   "text": "Something went wrong",
+   "f": "lib/src/view/account/edit_profile_screen.dart",
+   "l": 463
+  },
+  {
+   "text": "No games found",
+   "f": "lib/src/view/account/game_bookmarks_screen.dart",
+   "l": 82
+  },
+  {
+   "text": "Could not load more games",
+   "f": "lib/src/view/account/game_bookmarks_screen.dart",
+   "l": 102
+  },
+  {
+   "text": "Bookmark action failed",
+   "f": "lib/src/view/account/game_bookmarks_screen.dart",
+   "l": 117
+  },
+  {
+   "text": "This variant is not supported yet.",
+   "f": "lib/src/view/account/game_bookmarks_screen.dart",
+   "l": 148
+  },
+  {
+   "text": "Could not load bookmarks.",
+   "f": "lib/src/view/account/game_bookmarks_screen.dart",
+   "l": 172
+  },
+  {
+   "text": "The PINs do not match, please try again.",
+   "f": "lib/src/view/account/parental_pin_dialog.dart",
+   "l": 68
+  },
+  {
+   "text": "Wrong PIN.",
+   "f": "lib/src/view/account/parental_pin_dialog.dart",
+   "l": 89
+  },
+  {
+   "text": "seconds",
+   "f": "lib/src/view/account/parental_pin_dialog.dart",
+   "l": 99
+  },
+  {
+   "text": "minutes",
+   "f": "lib/src/view/account/parental_pin_dialog.dart",
+   "l": 100
+  },
+  {
+   "text": "Too many wrong PINs. Try again in",
+   "f": "lib/src/view/account/parental_pin_dialog.dart",
+   "l": 101
+  },
+  {
+   "text": "Forgot PIN?",
+   "f": "lib/src/view/account/parental_pin_dialog.dart",
+   "l": 108
+  },
+  {
+   "text": "This signs you out of every account on this device and removes the PIN.",
+   "f": "lib/src/view/account/parental_pin_dialog.dart",
+   "l": 110
+  },
+  {
+   "text": "Enter the parental PIN",
+   "f": "lib/src/view/account/parental_pin_dialog.dart",
+   "l": 126
+  },
+  {
+   "text": "Choose a parental PIN",
+   "f": "lib/src/view/account/parental_pin_dialog.dart",
+   "l": 127
+  },
+  {
+   "text": "Confirm the parental PIN",
+   "f": "lib/src/view/account/parental_pin_dialog.dart",
+   "l": 127
+  },
+  {
+   "text": "It is asked before switching account or signing out while in kid mode.",
+   "f": "lib/src/view/account/parental_pin_dialog.dart",
+   "l": 138
+  },
+  {
+   "text": "Forgot PIN?",
+   "f": "lib/src/view/account/parental_pin_dialog.dart",
+   "l": 164
+  },
+  {
+   "text": "OK",
+   "f": "lib/src/service/account_service.dart",
+   "l": 115
+  },
+  {
+   "text": "Profile menu",
+   "f": "lib/src/view/account/profile_screen.dart",
+   "l": 96
+  },
+  {
+   "text": "No games matching filter criteria.",
+   "f": "lib/src/view/broadcast/broadcast_boards_tab.dart",
+   "l": 85
+  },
+  {
+   "text": "Could not load broadcast:",
+   "f": "lib/src/view/broadcast/broadcast_boards_tab.dart",
+   "l": 101
+  },
+  {
+   "text": "LIVE",
+   "f": "lib/src/view/broadcast/broadcast_list_tile.dart",
+   "l": 180
+  },
+  {
+   "text": "Could not load the next broadcasts",
+   "f": "lib/src/view/broadcast/broadcast_list_tile.dart",
+   "l": 245
+  },
+  {
+   "text": "Cannot load data:",
+   "f": "lib/src/view/broadcast/broadcast_team_standings_screen.dart",
+   "l": 49
+  },
+  {
+   "text": "400-1000",
+   "f": "lib/src/view/explorer/opening_explorer_settings.dart",
+   "l": 72
+  },
+  {
+   "text": "Select a Lichess player",
+   "f": "lib/src/view/explorer/opening_explorer_settings.dart",
+   "l": 110
+  },
+  {
+   "text": "Masters",
+   "f": "lib/src/view/explorer/opening_explorer_settings.dart",
+   "l": 179
+  },
+  {
+   "text": "Lichess",
+   "f": "lib/src/view/explorer/opening_explorer_settings.dart",
+   "l": 180
+  },
+  {
+   "text": "Sign in to use the Lichess and player databases.",
+   "f": "lib/src/view/explorer/opening_explorer_settings.dart",
+   "l": 191
+  },
+  {
+   "text": "This variant is not supported yet.",
+   "f": "lib/src/view/game/game_list_tile.dart",
+   "l": 316
+  },
+  {
+   "text": "PGN: ",
+   "f": "lib/src/view/game/game_list_tile.dart",
+   "l": 368
+  },
+  {
+   "text": "Failed to get PGN",
+   "f": "lib/src/view/game/game_list_tile.dart",
+   "l": 377
+  },
+  {
+   "text": "PGN: ",
+   "f": "lib/src/view/game/game_list_tile.dart",
+   "l": 385
+  },
+  {
+   "text": "Failed to get PGN",
+   "f": "lib/src/view/game/game_list_tile.dart",
+   "l": 394
+  },
+  {
+   "text": "Studies are not available offline.",
+   "f": "lib/src/view/learn/learn_tab_screen.dart",
+   "l": 160
+  },
+  {
+   "text": "Could not load studies.",
+   "f": "lib/src/view/learn/learn_tab_screen.dart",
+   "l": 184
+  },
+  {
+   "text": "Could not load practice:",
+   "f": "lib/src/view/practice/practice_screen.dart",
+   "l": 55
+  },
+  {
+   "text": "Period",
+   "f": "lib/src/view/puzzle/dashboard_screen.dart",
+   "l": 46
+  },
+  {
+   "text": "Could not load dashboard.",
+   "f": "lib/src/view/puzzle/dashboard_screen.dart",
+   "l": 101
+  },
+  {
+   "text": "Sort openings",
+   "f": "lib/src/view/puzzle/opening_screen.dart",
+   "l": 53
+  },
+  {
+   "text": "Alphabetical",
+   "f": "lib/src/view/puzzle/opening_screen.dart",
+   "l": 63
+  },
+  {
+   "text": "Could not load openings.",
+   "f": "lib/src/view/puzzle/opening_screen.dart",
+   "l": 108
+  },
+  {
+   "text": "GAME OVER",
+   "f": "lib/src/view/puzzle/puzzle_feedback_widget.dart",
+   "l": 30
+  },
+  {
+   "text": "Error loading history",
+   "f": "lib/src/view/puzzle/puzzle_history_screen.dart",
+   "l": 122
+  },
+  {
+   "text": "Could not load Puzzle History",
+   "f": "lib/src/view/puzzle/puzzle_history_screen.dart",
+   "l": 176
+  },
+  {
+   "text": "No more puzzles. Go online to get more.",
+   "f": "lib/src/view/puzzle/puzzle_screen.dart",
+   "l": 183
+  },
+  {
+   "text": "No more puzzles to replay.",
+   "f": "lib/src/view/puzzle/puzzle_screen.dart",
+   "l": 224
+  },
+  {
+   "text": "No puzzles to replay.",
+   "f": "lib/src/view/puzzle/puzzle_screen.dart",
+   "l": 236
+  },
+  {
+   "text": "You solved",
+   "f": "lib/src/view/puzzle/puzzle_screen.dart",
+   "l": 366
+  },
+  {
+   "text": "Previous",
+   "f": "lib/src/view/puzzle/puzzle_screen.dart",
+   "l": 716
+  },
+  {
+   "text": "Could not load the game",
+   "f": "lib/src/view/puzzle/puzzle_screen.dart",
+   "l": 776
+  },
+  {
+   "text": "Could not load the puzzles.",
+   "f": "lib/src/view/puzzle/puzzle_tab_screen.dart",
+   "l": 47
+  },
+  {
+   "text": "Puzzle Streak",
+   "f": "lib/src/view/puzzle/puzzle_tab_screen.dart",
+   "l": 266
+  },
+  {
+   "text": "Puzzle Storm",
+   "f": "lib/src/view/puzzle/puzzle_tab_screen.dart",
+   "l": 285
+  },
+  {
+   "text": "Could not load Puzzle history.",
+   "f": "lib/src/view/puzzle/puzzle_tab_screen.dart",
+   "l": 360
+  },
+  {
+   "text": "Could not load the daily puzzle.",
+   "f": "lib/src/view/puzzle/puzzle_tab_screen.dart",
+   "l": 446
+  },
+  {
+   "text": "Tap to fetch new puzzles.",
+   "f": "lib/src/view/puzzle/puzzle_tab_screen.dart",
+   "l": 590
+  },
+  {
+   "text": "No puzzles available, please go online to fetch them.",
+   "f": "lib/src/view/puzzle/puzzle_tab_screen.dart",
+   "l": 591
+  },
+  {
+   "text": "Could not load themes.",
+   "f": "lib/src/view/puzzle/puzzle_themes_screen.dart",
+   "l": 163
+  },
+  {
+   "text": "Could not load dashboard.",
+   "f": "lib/src/view/puzzle/storm_dashboard.dart",
+   "l": 49
+  },
+  {
+   "text": "Could not load dashboard",
+   "f": "lib/src/view/puzzle/storm_dashboard.dart",
+   "l": 174
+  },
+  {
+   "text": "Puzzle Storm",
+   "f": "lib/src/view/puzzle/storm_screen.dart",
+   "l": 56
+  },
+  {
+   "text": "Puzzle Storm",
+   "f": "lib/src/view/puzzle/storm_screen.dart",
+   "l": 59
+  },
+  {
+   "text": "Puzzle Storm",
+   "f": "lib/src/view/puzzle/storm_screen.dart",
+   "l": 454
+  },
+  {
+   "text": "Each puzzle grants one point.",
+   "f": "lib/src/view/puzzle/storm_screen.dart",
+   "l": 463
+  },
+  {
+   "text": "Combo bar",
+   "f": "lib/src/view/puzzle/storm_screen.dart",
+   "l": 466
+  },
+  {
+   "text": "Each correct",
+   "f": "lib/src/view/puzzle/storm_screen.dart",
+   "l": 468
+  },
+  {
+   "text": "move",
+   "f": "lib/src/view/puzzle/storm_screen.dart",
+   "l": 471
+  },
+  {
+   "text": "fills the combo bar.",
+   "f": "lib/src/view/puzzle/storm_screen.dart",
+   "l": 475
+  },
+  {
+   "text": "Bonus values:",
+   "f": "lib/src/view/puzzle/storm_screen.dart",
+   "l": 480
+  },
+  {
+   "text": "• 5 moves: +3s",
+   "f": "lib/src/view/puzzle/storm_screen.dart",
+   "l": 481
+  },
+  {
+   "text": "• 12 moves: +5s",
+   "f": "lib/src/view/puzzle/storm_screen.dart",
+   "l": 482
+  },
+  {
+   "text": "• 20 moves: +7s",
+   "f": "lib/src/view/puzzle/storm_screen.dart",
+   "l": 483
+  },
+  {
+   "text": "• 30 moves: +10s",
+   "f": "lib/src/view/puzzle/storm_screen.dart",
+   "l": 484
+  },
+  {
+   "text": "• Then +10s every 10 other moves.",
+   "f": "lib/src/view/puzzle/storm_screen.dart",
+   "l": 485
+  },
+  {
+   "text": "When you play a wrong move",
+   "f": "lib/src/view/puzzle/storm_screen.dart",
+   "l": 488
+  },
+  {
+   "text": "Result",
+   "f": "lib/src/view/puzzle/storm_screen.dart",
+   "l": 764
+  },
+  {
+   "text": "Puzzle Streak",
+   "f": "lib/src/view/puzzle/streak_screen.dart",
+   "l": 51
+  },
+  {
+   "text": "Puzzle Streak",
+   "f": "lib/src/view/puzzle/streak_screen.dart",
+   "l": 57
+  },
+  {
+   "text": "Share this puzzle",
+   "f": "lib/src/view/puzzle/streak_screen.dart",
+   "l": 423
+  },
+  {
+   "text": "Previous",
+   "f": "lib/src/view/puzzle/streak_screen.dart",
+   "l": 453
+  },
+  {
+   "text": "Puzzle Streak",
+   "f": "lib/src/view/puzzle/streak_screen.dart",
+   "l": 483
+  },
+  {
+   "text": "Are you sure you want to delete your account?",
+   "f": "lib/src/view/settings/account_termination_screen.dart",
+   "l": 98
+  },
+  {
+   "text": "Account deletion is pending",
+   "f": "lib/src/view/settings/account_termination_screen.dart",
+   "l": 211
+  },
+  {
+   "text": "Your account has been closed, and is scheduled for complete deletion in 7",
+   "f": "lib/src/view/settings/account_termination_screen.dart",
+   "l": 213
+  },
+  {
+   "text": "Tap to refresh",
+   "f": "lib/src/view/settings/http_log_screen.dart",
+   "l": 128
+  },
+  {
+   "text": "Updates from teams you join will appear here.",
+   "f": "lib/src/view/team/team_updates_screen.dart",
+   "l": 70
+  },
+  {
+   "text": "Join teams",
+   "f": "lib/src/view/team/team_updates_screen.dart",
+   "l": 78
+  },
+  {
+   "text": "Could not load online bots:",
+   "f": "lib/src/view/user/online_bots_screen.dart",
+   "l": 72
+  },
+  {
+   "text": "Could not load user",
+   "f": "lib/src/view/user/user_context_menu.dart",
+   "l": 95
+  },
+  {
+   "text": "No internet connection.",
+   "f": "lib/src/view/watch/watch_tab_screen.dart",
+   "l": 119
+  },
+  {
+   "text": "Could not load broadcasts",
+   "f": "lib/src/view/watch/watch_tab_screen.dart",
+   "l": 246
+  },
+  {
+   "text": "Lichess TV",
+   "f": "lib/src/view/watch/watch_tab_screen.dart",
+   "l": 300
+  },
+  {
+   "text": "Could not load TV channels",
+   "f": "lib/src/view/watch/watch_tab_screen.dart",
+   "l": 336
+  },
+  {
+   "text": "Could not load live streamers",
+   "f": "lib/src/view/watch/watch_tab_screen.dart",
+   "l": 375
+  }
+ ],
+ "unsure": [
+  {
+   "what": "6 sampled lib/l10n/l10n_*.dart files",
+   "why": "Generated translation classes; only regex-scanned, not read line by line. No facts recorded."
+  },
+  {
+   "what": "game_list_tile.dart:112 openGameScreen(...)",
+   "why": "Opens a game screen through a helper defined outside the sample; target class not visible."
+  },
+  {
+   "what": "study_bottom_bar.dart:318 openBoardEditor, :323 showContinueFromHereMenu; user_context_menu.dart:78 UserScreen.challengeUser",
+   "why": "Helpers outside the sample; may open a screen or sheet."
+  },
+  {
+   "what": "account_menu.dart:434,471,503 showAccountMenu calls",
+   "why": "Indirectly open AccountMenuScreen; only the two calls inside showAccountMenu are in nav."
+  },
+  {
+   "what": "account_menu.dart:192,245,290 showSignInOptions; :263,358 confirmLeavingAccount",
+   "why": "Helpers that may show a sheet or dialog; not counted at the call site."
+  },
+  {
+   "what": "account_menu.dart:633 showLicensePage; launchUrl calls",
+   "why": "Flutter built-in page / external browser; not in nav or api."
+  },
+  {
+   "what": "launchShareDialog calls (profile 110, game_list_tile 346/373/390, puzzle_screen 750, streak 416)",
+   "why": "System share sheet; not counted in dialogs."
+  },
+  {
+   "what": "profile_screen.dart:95, practice_screen.dart:36, dashboard_screen.dart:43, opening_screen.dart:50, storm_screen.dart:63 ContextMenuIconButton",
+   "why": "Counted as menu; declarative widget, not an explicit show call. showChoicePicker counted as dialog."
+  },
+  {
+   "what": "study_bottom_bar.dart:288 showStudySheet; storm_screen.dart:451, streak_screen.dart:480 info sheets; puzzle_screen.dart:328 settings sheet",
+   "why": "Sheets; only the settings sheet (a screen class) is also in nav."
+  },
+  {
+   "what": "aggregator.dart:81,91,101,117,144,175 client calls",
+   "why": "Generic pass-through of caller URL; only the grouped home/watch request at 155 is listed. Path set comes from lines 14-15."
+  },
+  {
+   "what": "practice_analyser.dart:367 socketClient.send(\"evalGet\")",
+   "why": "WebSocket message, not a path; only the socket open at 342 is in api."
+  },
+  {
+   "what": "tablebase_repository.dart:36",
+   "why": "Path is /standard, /atomic or /antichess on the tablebase host; written as /{variant}."
+  },
+  {
+   "what": "broadcast_federation.dart:9-214 country names; time_increment/eval symbols",
+   "why": "User-visible English data outside widgets; excluded from hardcoded_text. home_widgets labels are included."
+  },
+  {
+   "what": "puzzle_streak_controller.dart:94 \"Error loading next puzzle\"",
+   "why": "User-visible via UI event bus but not in a widget; excluded."
+  },
+  {
+   "what": "RouteAware, buildScreenRoute in utils/navigation.dart, _MaterialTabView routes, tab_scaffold tab roots",
+   "why": "Infrastructure, not counted as nav. HomeTabScreen/MoreTabScreen are outside the sample."
+  }
+ ]
+}

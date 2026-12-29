@@ -1,0 +1,248 @@
+{
+  "screens": [
+    {
+      "id": "MainScreen",
+      "route": "/",
+      "f": "lib/src/ui/main/main_screen.dart",
+      "l": 28
+    },
+    {
+      "id": "WeatherForecastScreen",
+      "route": "/forecast",
+      "f": "lib/src/ui/forecast/weather_forecast_screen.dart",
+      "l": 13
+    },
+    {
+      "id": "AboutScreen",
+      "route": "/about",
+      "f": "lib/src/ui/about/about_screen.dart",
+      "l": 13
+    },
+    {
+      "id": "SettingsScreen",
+      "route": "/settings",
+      "f": "lib/src/ui/settings/settings_screen.dart",
+      "l": 17
+    }
+  ],
+  "nav": [
+    {
+      "from_widget": "FeatherApp",
+      "to": "MainScreen",
+      "f": "lib/main.dart",
+      "l": 92
+    },
+    {
+      "from_widget": "MainScreen",
+      "to": "SettingsScreen",
+      "f": "lib/src/ui/main/main_screen.dart",
+      "l": 348
+    },
+    {
+      "from_widget": "MainScreen",
+      "to": "AboutScreen",
+      "f": "lib/src/ui/main/main_screen.dart",
+      "l": 351
+    },
+    {
+      "from_widget": "WeatherForecastThumbnailWidget",
+      "to": "WeatherForecastScreen",
+      "f": "lib/src/ui/main/widget/weather_forecast_thumbnail_widget.dart",
+      "l": 81
+    },
+    {
+      "from_widget": "WeatherForecastScreen",
+      "to": "SettingsScreen",
+      "f": "lib/src/ui/forecast/weather_forecast_screen.dart",
+      "l": 73
+    },
+    {
+      "from_widget": "WeatherForecastScreen",
+      "to": "AboutScreen",
+      "f": "lib/src/ui/forecast/weather_forecast_screen.dart",
+      "l": 76
+    },
+    {
+      "from_widget": "NavigationBloc",
+      "to": "MainScreen",
+      "f": "lib/src/ui/navigation/bloc/navigation_bloc.dart",
+      "l": 22
+    },
+    {
+      "from_widget": "NavigationBloc",
+      "to": "WeatherForecastScreen",
+      "f": "lib/src/ui/navigation/bloc/navigation_bloc.dart",
+      "l": 26
+    },
+    {
+      "from_widget": "NavigationBloc",
+      "to": "AboutScreen",
+      "f": "lib/src/ui/navigation/bloc/navigation_bloc.dart",
+      "l": 35
+    },
+    {
+      "from_widget": "NavigationBloc",
+      "to": "SettingsScreen",
+      "f": "lib/src/ui/navigation/bloc/navigation_bloc.dart",
+      "l": 46
+    }
+  ],
+  "api": [
+    {
+      "verb": "GET",
+      "path": "https://api.openweathermap.org/data/2.5/weather",
+      "f": "lib/src/data/repository/remote/weather_api_provider.dart",
+      "l": 23
+    },
+    {
+      "verb": "GET",
+      "path": "https://api.openweathermap.org/data/2.5/forecast",
+      "f": "lib/src/data/repository/remote/weather_api_provider.dart",
+      "l": 42
+    }
+  ],
+  "state": [
+    {
+      "id": "AppBloc",
+      "kind": "Bloc",
+      "f": "lib/src/ui/app/app_bloc.dart",
+      "l": 7
+    },
+    {
+      "id": "MainScreenBloc",
+      "kind": "Bloc",
+      "f": "lib/src/ui/main/bloc/main_screen_bloc.dart",
+      "l": 18
+    },
+    {
+      "id": "AboutScreenBloc",
+      "kind": "Bloc",
+      "f": "lib/src/ui/about/bloc/about_screen_bloc.dart",
+      "l": 6
+    },
+    {
+      "id": "SettingsScreenBloc",
+      "kind": "Bloc",
+      "f": "lib/src/ui/settings/bloc/settings_screen_bloc.dart",
+      "l": 6
+    },
+    {
+      "id": "NavigationBloc",
+      "kind": "Bloc",
+      "f": "lib/src/ui/navigation/bloc/navigation_bloc.dart",
+      "l": 10
+    }
+  ],
+  "storage": [
+    {
+      "op": "read",
+      "key": "feather_unit",
+      "f": "lib/src/data/repository/local/storage_manager.dart",
+      "l": 19
+    },
+    {
+      "op": "write",
+      "key": "feather_unit",
+      "f": "lib/src/data/repository/local/storage_manager.dart",
+      "l": 46
+    },
+    {
+      "op": "write",
+      "key": "refresh_time",
+      "f": "lib/src/data/repository/local/storage_manager.dart",
+      "l": 60
+    },
+    {
+      "op": "read",
+      "key": "refresh_time",
+      "f": "lib/src/data/repository/local/storage_manager.dart",
+      "l": 72
+    },
+    {
+      "op": "write",
+      "key": "last_refresh_time",
+      "f": "lib/src/data/repository/local/storage_manager.dart",
+      "l": 86
+    },
+    {
+      "op": "read",
+      "key": "last_refresh_time",
+      "f": "lib/src/data/repository/local/storage_manager.dart",
+      "l": 99
+    },
+    {
+      "op": "write",
+      "key": "feather_location",
+      "f": "lib/src/data/repository/local/storage_manager.dart",
+      "l": 113
+    },
+    {
+      "op": "read",
+      "key": "feather_location",
+      "f": "lib/src/data/repository/local/storage_manager.dart",
+      "l": 126
+    },
+    {
+      "op": "write",
+      "key": "feather_weather",
+      "f": "lib/src/data/repository/local/storage_manager.dart",
+      "l": 143
+    },
+    {
+      "op": "read",
+      "key": "feather_weather",
+      "f": "lib/src/data/repository/local/storage_manager.dart",
+      "l": 156
+    },
+    {
+      "op": "write",
+      "key": "feather_weather_forecast",
+      "f": "lib/src/data/repository/local/storage_manager.dart",
+      "l": 173
+    },
+    {
+      "op": "read",
+      "key": "feather_weather_forecast",
+      "f": "lib/src/data/repository/local/storage_manager.dart",
+      "l": 186
+    }
+  ],
+  "dialogs": [
+    {
+      "kind": "menu",
+      "f": "lib/src/ui/main/main_screen.dart",
+      "l": 200
+    },
+    {
+      "kind": "menu",
+      "f": "lib/src/ui/settings/settings_screen.dart",
+      "l": 166
+    },
+    {
+      "kind": "menu",
+      "f": "lib/src/ui/widget/transparent_app_bar.dart",
+      "l": 27
+    }
+  ],
+  "hardcoded_text": [],
+  "unsure": [
+    {
+      "what": "lib/src/ui/navigation/navigation_provider.dart:71 router.navigateTo(..., path, ...) takes a runtime String path parameter; target screen is only known from callers in NavigationBloc."
+    },
+    {
+      "what": "lib/src/ui/navigation/bloc/navigation_bloc.dart:57 _navigationProvider.navigateToPath(path, _navigatorKey, ...) forwards a runtime String path parameter."
+    },
+    {
+      "what": "lib/main.dart:92 onGenerateRoute: _navigation.router.generator resolves the initial '/' route (MainScreen) when home: is omitted, and also dispatches dynamic routes at runtime."
+    },
+    {
+      "what": "lib/src/ui/forecast/weather_forecast_screen.dart:24,73,76 _navigationBloc is declared late on line 24 and used on lines 73 and 76, but is never initialized in initState (dead/broken at runtime)."
+    },
+    {
+      "what": "lib/src/ui/navigation/bloc/navigation_bloc.dart:21-24 MainScreenNavigationEvent handler routes to '/' (MainScreen), but MainScreenNavigationEvent is never dispatched in lib/."
+    },
+    {
+      "what": "lib/src/data/repository/local/storage_provider.dart:6,11,16,21 generic SharedPreferences getInt/setInt/getString/setString wrapper taking a key parameter; all concrete keys come from StorageManager."
+    }
+  ]
+}

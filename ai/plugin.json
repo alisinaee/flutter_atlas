@@ -1,0 +1,9 @@
+{
+  "name": "flutter-atlas",
+  "version": "0.1.0-dev.1",
+  "description": "Static Flutter project map MCP server and agent skill with file:line evidence.",
+  "skills": [
+    "./skills/flutter-atlas/SKILL.md"
+  ],
+  "mcp": "./mcp.json"
+}

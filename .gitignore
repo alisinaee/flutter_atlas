@@ -1,0 +1,8 @@
+.dart_tool/
+.reference/
+.agy-staff/
+build/
+.flutter_atlas/
+*.log
+.briefs/
+.out/

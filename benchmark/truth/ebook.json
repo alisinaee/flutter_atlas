@@ -1,0 +1,473 @@
+{
+  "screens": [
+    {
+      "id": "SplashScreen",
+      "route": "/",
+      "f": "lib/src/features/splash/presentation/ui/screens/splash_screen.dart",
+      "l": 8
+    },
+    {
+      "id": "TabsScreen",
+      "route": "/tabs-screen",
+      "f": "lib/src/features/tabs/presentation/ui/screens/tabs_screen.dart",
+      "l": 10
+    },
+    {
+      "id": "HomeScreen",
+      "route": "home-tab",
+      "f": "lib/src/features/home/presentation/ui/screens/home_screen.dart",
+      "l": 7
+    },
+    {
+      "id": "ExploreScreen",
+      "route": "/explore-tab",
+      "f": "lib/src/features/explore/presentation/ui/screens/explore_screen.dart",
+      "l": 7
+    },
+    {
+      "id": "GenreScreen",
+      "route": "/genre-tab",
+      "f": "lib/src/features/explore/presentation/ui/screens/genre_screen.dart",
+      "l": 10
+    },
+    {
+      "id": "BookDetailsScreen",
+      "route": "/book-details-tab",
+      "f": "lib/src/features/book_details/presentation/ui/screens/book_details_screen.dart",
+      "l": 14
+    },
+    {
+      "id": "SettingsScreen",
+      "route": "settings-tab",
+      "f": "lib/src/features/settings/presentation/ui/screens/settings_screen.dart",
+      "l": 7
+    },
+    {
+      "id": "DownloadsScreen",
+      "route": "/downloads-tab",
+      "f": "lib/src/features/downloads/presentation/ui/screens/download_screen.dart",
+      "l": 13
+    },
+    {
+      "id": "FavoritesScreen",
+      "route": "/favorites-tab",
+      "f": "lib/src/features/favorites/presentation/ui/screens/favorites_screen.dart",
+      "l": 7
+    },
+    {
+      "id": "LicensesScreen",
+      "route": "/licenses-tab",
+      "f": "lib/src/features/settings/presentation/ui/screens/licenses_screen.dart",
+      "l": 5
+    },
+    {
+      "id": "DebugPage",
+      "route": "",
+      "f": "lib/src/debug_page.dart",
+      "l": 5
+    }
+  ],
+  "nav": [
+    {
+      "from_widget": "AppRouter",
+      "to": "SplashScreen",
+      "f": "lib/src/common/router/app_router.dart",
+      "l": 14
+    },
+    {
+      "from_widget": "TabsScreen",
+      "to": "HomeScreen",
+      "f": "lib/src/common/router/app_router.dart",
+      "l": 25
+    },
+    {
+      "from_widget": "SplashScreen",
+      "to": "TabsScreen",
+      "f": "lib/src/features/splash/presentation/ui/screens/splash_screen.dart",
+      "l": 25
+    },
+    {
+      "from_widget": "BookCard",
+      "to": "BookDetailsScreen",
+      "f": "lib/src/common/presentation/ui/widgets/book_card.dart",
+      "l": 46
+    },
+    {
+      "from_widget": "BookCard",
+      "to": "BookDetailsScreen",
+      "f": "lib/src/common/presentation/ui/widgets/book_card.dart",
+      "l": 48
+    },
+    {
+      "from_widget": "BookItem",
+      "to": "BookDetailsScreen",
+      "f": "lib/src/common/presentation/ui/widgets/book_item.dart",
+      "l": 41
+    },
+    {
+      "from_widget": "BookItem",
+      "to": "BookDetailsScreen",
+      "f": "lib/src/common/presentation/ui/widgets/book_item.dart",
+      "l": 43
+    },
+    {
+      "from_widget": "BookListItem",
+      "to": "BookDetailsScreen",
+      "f": "lib/src/common/presentation/ui/widgets/book_list_item.dart",
+      "l": 35
+    },
+    {
+      "from_widget": "BookListItem",
+      "to": "BookDetailsScreen",
+      "f": "lib/src/common/presentation/ui/widgets/book_list_item.dart",
+      "l": 37
+    },
+    {
+      "from_widget": "_GenreSection",
+      "to": "GenreScreen",
+      "f": "lib/src/features/home/presentation/ui/screens/home_screen_small.dart",
+      "l": 185
+    },
+    {
+      "from_widget": "_GenreSection",
+      "to": "GenreScreen",
+      "f": "lib/src/features/home/presentation/ui/screens/home_screen_small.dart",
+      "l": 187
+    },
+    {
+      "from_widget": "_SectionHeader",
+      "to": "GenreScreen",
+      "f": "lib/src/features/explore/presentation/ui/screens/explore_screen_small.dart",
+      "l": 94
+    },
+    {
+      "from_widget": "SettingsScreenSmall",
+      "to": "FavoritesScreen",
+      "f": "lib/src/features/settings/presentation/ui/screens/settings_screen_small.dart",
+      "l": 24
+    },
+    {
+      "from_widget": "SettingsScreenSmall",
+      "to": "DownloadsScreen",
+      "f": "lib/src/features/settings/presentation/ui/screens/settings_screen_small.dart",
+      "l": 29
+    },
+    {
+      "from_widget": "SettingsScreenSmall",
+      "to": "LicensesScreen",
+      "f": "lib/src/features/settings/presentation/ui/screens/settings_screen_small.dart",
+      "l": 44
+    },
+    {
+      "from_widget": "_DownloadButton",
+      "to": "EpubScreen",
+      "f": "lib/src/features/book_details/presentation/ui/screens/book_details_screen.dart",
+      "l": 327
+    },
+    {
+      "from_widget": "DownloadsScreen",
+      "to": "EpubScreen",
+      "f": "lib/src/features/downloads/presentation/ui/screens/download_screen.dart",
+      "l": 50
+    }
+  ],
+  "api": [
+    {
+      "verb": "GET",
+      "path": "/publicdomain/browse/top.atom",
+      "f": "lib/src/features/home/data/repositories/home_repository.dart",
+      "l": 9
+    },
+    {
+      "verb": "GET",
+      "path": "/publicdomain/browse/recent.atom",
+      "f": "lib/src/features/home/data/repositories/home_repository.dart",
+      "l": 14
+    },
+    {
+      "verb": "GET",
+      "path": "<dynamic genre feed URL>",
+      "f": "lib/src/features/explore/data/repositories/explore_repository.dart",
+      "l": 11
+    },
+    {
+      "verb": "GET",
+      "path": "<dynamic author related feed URL>",
+      "f": "lib/src/features/book_details/data/repositories/book_details_repository.dart",
+      "l": 9
+    },
+    {
+      "verb": "GET",
+      "path": "<dynamic epub download URL>",
+      "f": "lib/src/common/presentation/ui/widgets/modal_dialogs/download_alert.dart",
+      "l": 108
+    }
+  ],
+  "state": [
+    {
+      "id": "CurrentAppThemeNotifier",
+      "kind": "AsyncNotifier",
+      "f": "lib/src/common/presentation/notifiers/current_app_theme/current_app_theme_notifier.dart",
+      "l": 10
+    },
+    {
+      "id": "DownloadsNotifier",
+      "kind": "AsyncNotifier",
+      "f": "lib/src/common/presentation/notifiers/downloads/downloads_notifier.dart",
+      "l": 9
+    },
+    {
+      "id": "FavoritesNotifier",
+      "kind": "AsyncNotifier",
+      "f": "lib/src/common/presentation/notifiers/favorites/favorites_notifier.dart",
+      "l": 9
+    },
+    {
+      "id": "BookDetailsNotifier",
+      "kind": "AsyncNotifier",
+      "f": "lib/src/features/book_details/presentation/notifier/book_details_notifier.dart",
+      "l": 8
+    },
+    {
+      "id": "GenreFeedNotifier",
+      "kind": "AsyncNotifier",
+      "f": "lib/src/features/explore/presentation/notifiers/genre_feed/genre_feed_notifier.dart",
+      "l": 12
+    },
+    {
+      "id": "HomeFeedNotifier",
+      "kind": "AsyncNotifier",
+      "f": "lib/src/features/home/presentation/notifiers/home_feed_notifier.dart",
+      "l": 10
+    },
+    {
+      "id": "CurrentTabNotifier",
+      "kind": "ValueNotifier",
+      "f": "lib/src/features/tabs/presentation/notifiers/current_tab_notifier.dart",
+      "l": 4
+    }
+  ],
+  "storage": [
+    {
+      "op": "write",
+      "key": "isDarkMode",
+      "f": "lib/src/common/application/services/current_app_theme_service.dart",
+      "l": 11
+    },
+    {
+      "op": "read",
+      "key": "isDarkMode",
+      "f": "lib/src/common/application/services/current_app_theme_service.dart",
+      "l": 17
+    },
+    {
+      "op": "read",
+      "key": "isDarkMode",
+      "f": "lib/src/common/application/services/current_app_theme_service.dart",
+      "l": 22
+    },
+    {
+      "op": "write",
+      "key": "download.db:<id>",
+      "f": "lib/src/common/data/data_sources/downloads/downloads_local_data_source_impl.dart",
+      "l": 18
+    },
+    {
+      "op": "delete",
+      "key": "download.db",
+      "f": "lib/src/common/data/data_sources/downloads/downloads_local_data_source_impl.dart",
+      "l": 26
+    },
+    {
+      "op": "delete",
+      "key": "download.db:<id>",
+      "f": "lib/src/common/data/data_sources/downloads/downloads_local_data_source_impl.dart",
+      "l": 34
+    },
+    {
+      "op": "delete",
+      "key": "download.db:<id>",
+      "f": "lib/src/common/data/data_sources/downloads/downloads_local_data_source_impl.dart",
+      "l": 42
+    },
+    {
+      "op": "read",
+      "key": "download.db",
+      "f": "lib/src/common/data/data_sources/downloads/downloads_local_data_source_impl.dart",
+      "l": 50
+    },
+    {
+      "op": "read",
+      "key": "download.db:<id>",
+      "f": "lib/src/common/data/data_sources/downloads/downloads_local_data_source_impl.dart",
+      "l": 60
+    },
+    {
+      "op": "read",
+      "key": "download.db",
+      "f": "lib/src/common/data/data_sources/downloads/downloads_local_data_source_impl.dart",
+      "l": 67
+    },
+    {
+      "op": "write",
+      "key": "favorites11.db:<id>",
+      "f": "lib/src/common/data/data_sources/favorites/favorites_local_data_source_impl.dart",
+      "l": 18
+    },
+    {
+      "op": "delete",
+      "key": "favorites11.db:<id>",
+      "f": "lib/src/common/data/data_sources/favorites/favorites_local_data_source_impl.dart",
+      "l": 26
+    },
+    {
+      "op": "read",
+      "key": "favorites11.db",
+      "f": "lib/src/common/data/data_sources/favorites/favorites_local_data_source_impl.dart",
+      "l": 34
+    },
+    {
+      "op": "delete",
+      "key": "favorites11.db",
+      "f": "lib/src/common/data/data_sources/favorites/favorites_local_data_source_impl.dart",
+      "l": 43
+    },
+    {
+      "op": "write",
+      "key": "ApplicationDocumentsDirectory",
+      "f": "lib/src/common/data/database/database_config.dart",
+      "l": 51
+    },
+    {
+      "op": "write",
+      "key": "$appName (Android external storage dir)",
+      "f": "lib/src/common/presentation/ui/widgets/modal_dialogs/download_alert.dart",
+      "l": 85
+    },
+    {
+      "op": "write",
+      "key": "$appName (ApplicationDocumentsDirectory)",
+      "f": "lib/src/common/presentation/ui/widgets/modal_dialogs/download_alert.dart",
+      "l": 87
+    },
+    {
+      "op": "read",
+      "key": "$fileName.epub",
+      "f": "lib/src/common/presentation/ui/widgets/modal_dialogs/download_alert.dart",
+      "l": 97
+    },
+    {
+      "op": "write",
+      "key": "$fileName.epub",
+      "f": "lib/src/common/presentation/ui/widgets/modal_dialogs/download_alert.dart",
+      "l": 98
+    },
+    {
+      "op": "delete",
+      "key": "$fileName.epub",
+      "f": "lib/src/common/presentation/ui/widgets/modal_dialogs/download_alert.dart",
+      "l": 100
+    },
+    {
+      "op": "write",
+      "key": "$fileName.epub",
+      "f": "lib/src/common/presentation/ui/widgets/modal_dialogs/download_alert.dart",
+      "l": 101
+    },
+    {
+      "op": "write",
+      "key": "$fileName.epub",
+      "f": "lib/src/common/presentation/ui/widgets/modal_dialogs/download_alert.dart",
+      "l": 108
+    },
+    {
+      "op": "read",
+      "key": "book['path']",
+      "f": "lib/src/features/book_details/presentation/ui/screens/book_details_screen.dart",
+      "l": 326
+    },
+    {
+      "op": "read",
+      "key": "book['path']",
+      "f": "lib/src/features/downloads/presentation/ui/screens/download_screen.dart",
+      "l": 49
+    }
+  ],
+  "dialogs": [
+    {
+      "kind": "snackbar",
+      "f": "lib/src/common/extensions/context_extensions.dart",
+      "l": 23
+    },
+    {
+      "kind": "snackbar",
+      "f": "lib/src/common/extensions/context_extensions.dart",
+      "l": 33
+    },
+    {
+      "kind": "dialog",
+      "f": "lib/src/common/presentation/ui/widgets/modal_dialogs/download_alert.dart",
+      "l": 33
+    },
+    {
+      "kind": "dialog",
+      "f": "lib/src/common/presentation/ui/widgets/modal_dialogs/exit_modal_dialog.dart",
+      "l": 10
+    },
+    {
+      "kind": "dialog",
+      "f": "lib/src/features/book_details/presentation/ui/screens/book_details_screen.dart",
+      "l": 301
+    },
+    {
+      "kind": "snackbar",
+      "f": "lib/src/features/book_details/presentation/ui/screens/book_details_screen.dart",
+      "l": 336
+    },
+    {
+      "kind": "snackbar",
+      "f": "lib/src/features/downloads/presentation/ui/screens/download_screen.dart",
+      "l": 59
+    },
+    {
+      "kind": "dialog",
+      "f": "lib/src/features/settings/presentation/ui/screens/settings_screen_small.dart",
+      "l": 105
+    },
+    {
+      "kind": "dialog",
+      "f": "lib/src/features/tabs/presentation/ui/screens/tabs_screen.dart",
+      "l": 45
+    }
+  ],
+  "hardcoded_text": [],
+  "unsure": [
+    {
+      "what": "lib/src/features/explore/presentation/ui/screens/explore_screen_small.dart:7-8 has @RoutePage() on ExploreScreenSmall, generating ExploreRouteSmall, but it is never registered in AppRouter and is only embedded as a responsive layout part inside ExploreScreen and ExploreScreenLarge."
+    },
+    {
+      "what": "lib/src/features/tabs/presentation/ui/screens/tabs_screen.dart:22-24 attaches DebugPage via Logman.instance.attachOverlay(debugPage: const DebugPage()) rather than a direct router/Navigator push call."
+    },
+    {
+      "what": "lib/src/features/tabs/presentation/ui/screens/tabs_screen_large.dart:36 (tabsRouter.setActiveIndex(index)) and lib/src/features/tabs/presentation/ui/screens/tabs_screen_small.dart:46 (onTap: tabsRouter.setActiveIndex) switch at runtime between HomeScreen, ExploreScreen, and SettingsScreen."
+    },
+    {
+      "what": "lib/src/features/settings/presentation/ui/screens/settings_screen_small.dart:98 and :100 execute context.router.replace(route) and context.router.push(route) inside the _pushPage(PageRouteInfo route) wrapper helper called from lines 24, 29, and 44."
+    },
+    {
+      "what": "lib/src/features/book_details/presentation/ui/screens/book_details_screen.dart:331 and lib/src/features/downloads/presentation/ui/screens/download_screen.dart:54 navigate to EpubScreen from external package iridium_reader_widget (outside lib/ scope)."
+    },
+    {
+      "what": "lib/src/features/explore/presentation/notifiers/genre_feed/genre_feed_notifier.dart:46 appends '&page=$page' to the runtime feed URL passed to ExploreRepository.getGenreFeed."
+    },
+    {
+      "what": "lib/src/common/constants/api.dart:5-12 defines feed path constants (awards, noteworthy, shortStory, sciFi, actionAdventure, mystery, romance, horror) that are never referenced in lib/."
+    },
+    {
+      "what": "lib/src/common/data/database/database_config.dart:32 (dbFactory.openDatabase(dbPath)) and lib/src/common/data/local/local_storage.dart:13 (SharedPreferences.getInstance()) open/initialize storage handles rather than performing record read/write/delete operations."
+    },
+    {
+      "what": "lib/src/features/explore/presentation/ui/screens/explore_screen_small.dart:123 instantiates a local ValueNotifier<int> _bookCount inside _SectionBookListState rather than a dedicated state holder class."
+    }
+  ]
+}

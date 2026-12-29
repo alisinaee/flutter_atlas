@@ -1,0 +1,152 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter_atlas/src/cli/cli_context.dart';
+import 'package:flutter_atlas/src/cli/cli_runner.dart';
+import 'package:flutter_atlas/src/cli/skill_text.dart';
+import 'package:flutter_atlas/src/scan/version.dart';
+import 'package:test/test.dart';
+import 'package:yaml/yaml.dart';
+
+import '../scan/fixture.dart';
+
+void main() {
+  late Fixture fixture;
+  late StringBuffer out;
+  late StringBuffer err;
+  late List<String> opened;
+
+  setUp(() {
+    fixture = Fixture.app();
+    out = StringBuffer();
+    err = StringBuffer();
+    opened = [];
+  });
+  tearDown(() => fixture.dispose());
+
+  Future<int> run(List<String> args) => runCli(
+    args,
+    context: CliContext(
+      out: out,
+      err: err,
+      launch: (path) async {
+        opened.add(path);
+        return true;
+      },
+    ),
+  );
+
+  String read(String relative) =>
+      File(fixture.path(relative)).readAsStringSync();
+
+  test('scan writes the map and report and suggests .gitignore', () async {
+    expect(await run(['scan', fixture.root]), 0);
+    expect(
+      File(fixture.path('.flutter_atlas/atlas.json')).existsSync(),
+      isTrue,
+    );
+    expect(read('.flutter_atlas/atlas.html'), contains("default-src 'none'"));
+    expect(out.toString(), contains('files read without errors: 1 of 1'));
+    expect(out.toString(), contains('.gitignore'));
+    expect(File(fixture.path('.gitignore')).existsSync(), isFalse);
+  });
+
+  test('open goes to a file through a redirect page', () async {
+    await run(['scan', fixture.root]);
+    expect(await run(['open', fixture.root, '--file', 'lib/main.dart']), 0);
+    expect(opened.single, endsWith('open.html'));
+    expect(
+      read('.flutter_atlas/open.html'),
+      contains('atlas.html#file=lib%2Fmain.dart'),
+    );
+  });
+
+  test('check exits 0, 1 or 2 and honours a baseline', () async {
+    expect(await run(['check', fixture.root]), 0);
+    expect(await run(['check', fixture.root, '--fail-on', 'risk']), 1);
+    expect(await run(['check', fixture.root, '--write-baseline']), 0);
+    fixture.write('lib/main.dart', '\n\n// moved\n${Fixture.mainDart}');
+    final baseline = fixture.path('flutter_atlas_baseline.json');
+    expect(
+      await run([
+        'check',
+        fixture.root,
+        '--fail-on',
+        'note',
+        '--baseline',
+        baseline,
+      ]),
+      0,
+    );
+    expect(await run(['check', '${fixture.root}/nothing']), 2);
+    expect(await run(['check', '--fail-on', 'nope']), 2);
+    expect(await run(['nonsense']), 2);
+  });
+
+  test('check prints GitHub annotations', () async {
+    await run([
+      'check',
+      fixture.root,
+      '--fail-on',
+      'risk',
+      '--format',
+      'github',
+    ]);
+    expect(
+      out.toString(),
+      contains('::warning file=lib/main.dart,line=10,title=empty-handler%3A'),
+    );
+  });
+
+  test('errors are one sentence, with the stack only on --verbose', () async {
+    expect(await run(['diff', 'missing.json']), 2);
+    expect(err.toString().trim().split('\n'), hasLength(1));
+    err.clear();
+    await run(['diff', 'missing.json', '--verbose']);
+    expect(err.toString(), contains('#0'));
+  });
+
+  test('init-ai writes nothing without --write', () async {
+    expect(await run(['init-ai', fixture.root]), 0);
+    expect(File(fixture.path('.mcp.json')).existsSync(), isFalse);
+    expect(out.toString(), contains('[mcp_servers.flutter-atlas]'));
+  });
+
+  test('init-ai merges and never overwrites', () async {
+    fixture
+      ..write('.cursor/mcp.json', '{"mcpServers":{"other":{}},"keep":1}')
+      ..write('.codex/config.toml', 'model = "x"\n')
+      ..write('.gemini/settings.json', '// comment\n{}')
+      ..write('.claude/skills/flutter-atlas/SKILL.md', 'mine');
+    for (final tool in ['cursor', 'codex', 'gemini', 'claude']) {
+      expect(
+        await run(['init-ai', fixture.root, '--tool', tool, '--write']),
+        0,
+      );
+    }
+    final cursor = jsonDecode(read('.cursor/mcp.json')) as Map;
+    expect(cursor['keep'], 1);
+    expect(cursor['mcpServers'], containsPair('other', isEmpty));
+    expect(cursor['mcpServers'], contains('flutter-atlas'));
+    expect(read('.codex/config.toml'), startsWith('model = "x"\n'));
+    expect(read('.codex/config.toml'), contains('[mcp_servers.flutter-atlas]'));
+    expect(read('.gemini/settings.json'), '// comment\n{}');
+    expect(read('.claude/skills/flutter-atlas/SKILL.md'), 'mine');
+
+    final before = read('.codex/config.toml');
+    await run(['init-ai', fixture.root, '--tool', 'codex', '--write']);
+    expect(read('.codex/config.toml'), before);
+  });
+
+  test('the embedded skill equals the plugin skill', () {
+    expect(
+      skillText,
+      File('ai/skills/flutter-atlas/SKILL.md').readAsStringSync(),
+    );
+  });
+
+  test('the version equals pubspec.yaml', () {
+    final pubspec = loadYaml(File('pubspec.yaml').readAsStringSync()) as Map;
+    expect(toolVersion, pubspec['version']);
+  });
+}

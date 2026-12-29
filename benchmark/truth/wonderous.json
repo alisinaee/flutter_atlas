@@ -1,0 +1,457 @@
+{
+ "screens": [
+  {
+   "id": "IntroScreen",
+   "route": "/welcome",
+   "f": "lib/ui/screens/intro/intro_screen.dart",
+   "l": 14
+  },
+  {
+   "id": "HomeScreen",
+   "route": "/home",
+   "f": "lib/ui/screens/home/wonders_home_screen.dart",
+   "l": 24
+  },
+  {
+   "id": "TimelineScreen",
+   "route": "/home/timeline, /home/wonder/:detailsType/timeline",
+   "f": "lib/ui/screens/timeline/timeline_screen.dart",
+   "l": 34
+  },
+  {
+   "id": "CollectionScreen",
+   "route": "/home/collection, /home/wonder/:detailsType/collection",
+   "f": "lib/ui/screens/collection/collection_screen.dart",
+   "l": 21
+  },
+  {
+   "id": "WonderDetailsScreen",
+   "route": "/home/wonder/:detailsType",
+   "f": "lib/ui/screens/wonder_details/wonders_details_screen.dart",
+   "l": 10
+  },
+  {
+   "id": "ArtifactDetailsScreen",
+   "route": ".../artifact/:artifactId",
+   "f": "lib/ui/screens/artifact/artifact_details/artifact_details_screen.dart",
+   "l": 14
+  },
+  {
+   "id": "FullscreenVideoViewer",
+   "route": "/home/wonder/:detailsType/video/:videoId",
+   "f": "lib/ui/common/modals/fullscreen_video_viewer.dart",
+   "l": 8
+  },
+  {
+   "id": "ArtifactSearchScreen",
+   "route": "/home/wonder/:detailsType/search/:searchType",
+   "f": "lib/ui/screens/artifact/artifact_search/artifact_search_screen.dart",
+   "l": 17
+  },
+  {
+   "id": "FullscreenMapsViewer",
+   "route": "/home/wonder/:detailsType/maps/:mapsType",
+   "f": "lib/ui/common/modals/fullscreen_maps_viewer.dart",
+   "l": 7
+  },
+  {
+   "id": "PageNotFound",
+   "route": "errorPageBuilder",
+   "f": "lib/ui/screens/page_not_found/page_not_found.dart",
+   "l": 6
+  },
+  {
+   "id": "HomeMenu",
+   "route": "pushed (showFullscreenDialogRoute)",
+   "f": "lib/ui/screens/home_menu/home_menu.dart",
+   "l": 16
+  },
+  {
+   "id": "FullscreenUrlImgViewer",
+   "route": "pushed (showFullscreenDialogRoute)",
+   "f": "lib/ui/common/modals/fullscreen_url_img_viewer.dart",
+   "l": 9
+  },
+  {
+   "id": "CollectibleFoundScreen",
+   "route": "pushed (showFullscreenDialogRoute)",
+   "f": "lib/ui/screens/collectible_found/collectible_found_screen.dart",
+   "l": 14
+  },
+  {
+   "id": "FullscreenWebView",
+   "route": "pushed (Navigator.push)",
+   "f": "lib/ui/common/modals/fullscreen_web_view.dart",
+   "l": 4
+  }
+ ],
+ "nav": [
+  {
+   "from_widget": "AppLogic",
+   "to": "IntroScreen",
+   "f": "lib/logic/app_logic.dart",
+   "l": 98
+  },
+  {
+   "from_widget": "AppLogic",
+   "to": "HomeScreen",
+   "f": "lib/logic/app_logic.dart",
+   "l": 101
+  },
+  {
+   "from_widget": "_HomeScreenState",
+   "to": "HomeMenu",
+   "f": "lib/ui/screens/home/wonders_home_screen.dart",
+   "l": 87
+  },
+  {
+   "from_widget": "_HomeScreenState",
+   "to": "WonderDetailsScreen",
+   "f": "lib/ui/screens/home/wonders_home_screen.dart",
+   "l": 132
+  },
+  {
+   "from_widget": "_PhotoGalleryState",
+   "to": "FullscreenUrlImgViewer",
+   "f": "lib/ui/screens/photo_gallery/photo_gallery.dart",
+   "l": 155
+  },
+  {
+   "from_widget": "_ArtifactImageBtn",
+   "to": "FullscreenUrlImgViewer",
+   "f": "lib/ui/screens/artifact/artifact_details/widgets/_artifact_image_btn.dart",
+   "l": 47
+  },
+  {
+   "from_widget": "CollectibleItem",
+   "to": "CollectibleFoundScreen",
+   "f": "lib/ui/common/collectible_item.dart",
+   "l": 24
+  },
+  {
+   "from_widget": "_CollectionListCard",
+   "to": "ArtifactDetailsScreen",
+   "f": "lib/ui/screens/collection/widgets/_collection_list_card.dart",
+   "l": 18
+  },
+  {
+   "from_widget": "_WonderEditorialScreenState",
+   "to": "HomeScreen",
+   "f": "lib/ui/screens/editorial/editorial_screen.dart",
+   "l": 76
+  },
+  {
+   "from_widget": "_IntroScreenState",
+   "to": "HomeScreen",
+   "f": "lib/ui/screens/intro/intro_screen.dart",
+   "l": 48
+  },
+  {
+   "from_widget": "_YouTubeThumbnail",
+   "to": "FullscreenVideoViewer",
+   "f": "lib/ui/screens/editorial/widgets/_scrolling_content.dart",
+   "l": 179
+  },
+  {
+   "from_widget": "_MapsThumbnailState",
+   "to": "FullscreenMapsViewer",
+   "f": "lib/ui/screens/editorial/widgets/_scrolling_content.dart",
+   "l": 251
+  },
+  {
+   "from_widget": "_WonderHomeBtn",
+   "to": "HomeScreen",
+   "f": "lib/ui/screens/wonder_details/wonder_details_tab_menu.dart",
+   "l": 165
+  },
+  {
+   "from_widget": "_WonderDetailsScreenState",
+   "to": "WonderDetailsScreen",
+   "f": "lib/ui/screens/wonder_details/wonders_details_screen.dart",
+   "l": 54
+  },
+  {
+   "from_widget": "PageNotFound",
+   "to": "HomeScreen",
+   "f": "lib/ui/screens/page_not_found/page_not_found.dart",
+   "l": 13
+  },
+  {
+   "from_widget": "AboutDialogContent",
+   "to": "FullscreenWebView",
+   "f": "lib/ui/screens/home_menu/about_dialog_content.dart",
+   "l": 17
+  },
+  {
+   "from_widget": "_HomeMenuState",
+   "to": "CollectionScreen",
+   "f": "lib/ui/screens/home_menu/home_menu.dart",
+   "l": 44
+  },
+  {
+   "from_widget": "_HomeMenuState",
+   "to": "TimelineScreen",
+   "f": "lib/ui/screens/home_menu/home_menu.dart",
+   "l": 46
+  },
+  {
+   "from_widget": "_ArtifactSearchScreenState",
+   "to": "ArtifactDetailsScreen",
+   "f": "lib/ui/screens/artifact/artifact_search/artifact_search_screen.dart",
+   "l": 68
+  },
+  {
+   "from_widget": "_ArtifactScreenState",
+   "to": "ArtifactSearchScreen",
+   "f": "lib/ui/screens/artifact/artifact_carousel/artifact_carousel_screen.dart",
+   "l": 43
+  },
+  {
+   "from_widget": "_ArtifactScreenState",
+   "to": "ArtifactDetailsScreen",
+   "f": "lib/ui/screens/artifact/artifact_carousel/artifact_carousel_screen.dart",
+   "l": 49
+  },
+  {
+   "from_widget": "_WonderEventsState",
+   "to": "TimelineScreen",
+   "f": "lib/ui/screens/wonder_events/wonder_events.dart",
+   "l": 40
+  },
+  {
+   "from_widget": "_TimelineBtn",
+   "to": "TimelineScreen",
+   "f": "lib/ui/screens/wonder_events/widgets/_timeline_btn.dart",
+   "l": 10
+  },
+  {
+   "from_widget": "CollectibleFoundScreen",
+   "to": "CollectionScreen",
+   "f": "lib/ui/screens/collectible_found/collectible_found_screen.dart",
+   "l": 249
+  },
+  {
+   "from_widget": "BackBtn",
+   "to": "HomeScreen",
+   "f": "lib/ui/common/controls/circle_buttons.dart",
+   "l": 137
+  },
+  {
+   "from_widget": "BackBtn",
+   "to": "HomeScreen",
+   "f": "lib/ui/common/controls/circle_buttons.dart",
+   "l": 154
+  }
+ ],
+ "api": [
+  {
+   "verb": "GET",
+   "path": "https://collectionapi.metmuseum.org/public/collection/v1/objects/{id}",
+   "f": "lib/logic/artifact_api_service.dart",
+   "l": 9
+  },
+  {
+   "verb": "GET",
+   "path": "https://www.wonderous.info/met/{id}.json",
+   "f": "lib/logic/artifact_api_service.dart",
+   "l": 14
+  },
+  {
+   "verb": "GET",
+   "path": "{collectible.imageUrlSmall}",
+   "f": "lib/logic/collectibles_logic.dart",
+   "l": 119
+  }
+ ],
+ "state": [
+  {
+   "id": "SettingsLogic",
+   "kind": "class holding ValueNotifiers",
+   "f": "lib/logic/settings_logic.dart",
+   "l": 5
+  },
+  {
+   "id": "CollectiblesLogic",
+   "kind": "class holding ValueNotifiers",
+   "f": "lib/logic/collectibles_logic.dart",
+   "l": 9
+  },
+  {
+   "id": "PanelController",
+   "kind": "ValueNotifier",
+   "f": "lib/ui/screens/artifact/artifact_search/artifact_search_screen.dart",
+   "l": 217
+  },
+  {
+   "id": "SearchVizController",
+   "kind": "ChangeNotifier",
+   "f": "lib/ui/screens/artifact/artifact_search/artifact_search_screen.dart",
+   "l": 223
+  },
+  {
+   "id": "_ScrollingViewportController",
+   "kind": "ChangeNotifier",
+   "f": "lib/ui/screens/timeline/widgets/_scrolling_viewport_controller.dart",
+   "l": 3
+  },
+  {
+   "id": "_VerticalSwipeController",
+   "kind": "class holding ValueNotifiers",
+   "f": "lib/ui/screens/home/_vertical_swipe_controller.dart",
+   "l": 3
+  }
+ ],
+ "storage": [
+  {
+   "op": "read",
+   "key": "settings.dat",
+   "f": "lib/logic/common/json_prefs_file.dart",
+   "l": 10
+  },
+  {
+   "op": "read",
+   "key": "collectibles.dat",
+   "f": "lib/logic/common/json_prefs_file.dart",
+   "l": 10
+  },
+  {
+   "op": "write",
+   "key": "settings.dat",
+   "f": "lib/logic/common/json_prefs_file.dart",
+   "l": 17
+  },
+  {
+   "op": "write",
+   "key": "collectibles.dat",
+   "f": "lib/logic/common/json_prefs_file.dart",
+   "l": 17
+  },
+  {
+   "op": "write",
+   "key": "discoveredCount",
+   "f": "lib/logic/collectibles_logic.dart",
+   "l": 59
+  },
+  {
+   "op": "write",
+   "key": "lastDiscoveredTitle",
+   "f": "lib/logic/collectibles_logic.dart",
+   "l": 107
+  },
+  {
+   "op": "write",
+   "key": "lastDiscoveredSubTitle",
+   "f": "lib/logic/collectibles_logic.dart",
+   "l": 114
+  },
+  {
+   "op": "write",
+   "key": "lastDiscoveredImageData",
+   "f": "lib/logic/collectibles_logic.dart",
+   "l": 123
+  }
+ ],
+ "dialogs": [
+  {
+   "kind": "sheet",
+   "f": "lib/ui/common/modals/app_modals.dart",
+   "l": 5
+  },
+  {
+   "kind": "dialog",
+   "f": "lib/ui/screens/home_menu/home_menu.dart",
+   "l": 30
+  }
+ ],
+ "hardcoded_text": [
+  {
+   "text": "© 2022 gskinner",
+   "f": "lib/ui/screens/home_menu/home_menu.dart",
+   "l": 34
+  },
+  {
+   "text": "Wonderous",
+   "f": "lib/ui/screens/page_not_found/page_not_found.dart",
+   "l": 24
+  },
+  {
+   "text": "Path: $url",
+   "f": "lib/ui/screens/page_not_found/page_not_found.dart",
+   "l": 33
+  },
+  {
+   "text": "Back",
+   "f": "lib/ui/screens/page_not_found/page_not_found.dart",
+   "l": 40
+  },
+  {
+   "text": "Previous",
+   "f": "lib/ui/common/previous_next_navigation.dart",
+   "l": 81
+  },
+  {
+   "text": "Next",
+   "f": "lib/ui/common/previous_next_navigation.dart",
+   "l": 88
+  },
+  {
+   "text": "Google Map Load Error: ${snapshot.error}",
+   "f": "lib/ui/screens/editorial/widgets/_scrolling_content.dart",
+   "l": 276
+  }
+ ],
+ "unsure": [
+  {
+   "what": "Image/web/video network loads: _scrolling_content.dart:174 (youtube thumbnail), unsplash_photo_data.dart:25 (used by unsplash_photo.dart:23, photo_gallery.dart:153), NetworkImage in collectible_item/_result_tile/_collectible_image/_collapsing_carousel_item/_blurred_image_bg/_artifact_image_btn, fullscreen_web_view.dart:11, fullscreen_video_viewer.dart:37",
+   "why": "HTTP traffic but media loads, not API calls; left out of api"
+  },
+  {
+   "what": "lib/logic/unsplash_service.dart:19 and :26",
+   "why": "HTTP via unsplash_client; service is never registered in get_it, only for dev tools"
+  },
+  {
+   "what": "lib/_tools/* requests, file writes, DropdownButton and UI text",
+   "why": "developer-only tools, excluded"
+  },
+  {
+   "what": "lib/logic/common/http_client.dart:22",
+   "why": "generic http.get wrapper; counted at its callers"
+  },
+  {
+   "what": "lib/logic/app_logic.dart:117",
+   "why": "generic Navigator push helper; counted at its callers"
+  },
+  {
+   "what": "lib/ui/screens/home_menu/about_dialog_content.dart:15",
+   "why": "launchUrl opens an external browser on desktop/web, not an app screen"
+  },
+  {
+   "what": "lib/ui/screens/collection/collection_screen.dart:54",
+   "why": "call site of showModal/OkCancelModal; sheet counted once at app_modals.dart:5"
+  },
+  {
+   "what": "showAboutDialog license page",
+   "why": "built-in \"View licenses\" button opens Flutter LicensePage; no app call"
+  },
+  {
+   "what": "lib/router.dart splash route \"/\"",
+   "why": "shows a plain Container, no screen class"
+  },
+  {
+   "what": "WonderEditorialScreen, PhotoGallery, ArtifactCarouselScreen, WonderEvents",
+   "why": "tabs inside WonderDetailsScreen, not opened by a route"
+  },
+  {
+   "what": "lib/logic/common/native_widget_service.dart:18",
+   "why": "generic HomeWidget save facade; writes counted at callers"
+  },
+  {
+   "what": "\"- $author\" (_large_simple_quote.dart:34), \"- ${data.pullQuote1Author}\" (_collapsing_pull_quote_image.dart:103), \"0$current\"/\"0$total\" (diagonal_text_page_indicator.dart:28,42), \"~\"/\"—\" (expanding_time_range_selector.dart:156,180)",
+   "why": "punctuation/number formatting only"
+  },
+  {
+   "what": "English titles in logic/data (collectible, highlight, search data)",
+   "why": "user-visible but defined in data files, not widgets"
+  }
+ ]
+}

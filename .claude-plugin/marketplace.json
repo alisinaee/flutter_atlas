@@ -1,0 +1,17 @@
+{
+  "name": "flutter-atlas-marketplace",
+  "owner": {
+    "name": "flutter_atlas contributors"
+  },
+  "metadata": {
+    "description": "Plugin marketplace for flutter_atlas static Flutter architecture mapping."
+  },
+  "plugins": [
+    {
+      "name": "flutter-atlas",
+      "source": "./ai",
+      "description": "Query a Flutter project map (screens, navigation, state, API calls, storage, impact, findings) with file:line evidence.",
+      "version": "0.1.0-dev.1"
+    }
+  ]
+}

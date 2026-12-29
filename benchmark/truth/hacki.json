@@ -1,0 +1,2487 @@
+{
+  "screens": [
+    {
+      "id": "CatGalleryScreen",
+      "route": "",
+      "f": "lib/screens/cat_gallery/cat_gallery_screen.dart",
+      "l": 7
+    },
+    {
+      "id": "ChangelogScreen",
+      "route": "/changelog",
+      "f": "lib/screens/changelog/changelog_screen.dart",
+      "l": 10
+    },
+    {
+      "id": "HomeScreen",
+      "route": "/",
+      "f": "lib/screens/home/home_screen.dart",
+      "l": 26
+    },
+    {
+      "id": "ItemScreen",
+      "route": "/item",
+      "f": "lib/screens/item/item_screen.dart",
+      "l": 53
+    },
+    {
+      "id": "LogsScreen",
+      "route": "/logs",
+      "f": "lib/screens/logs/logs_screen.dart",
+      "l": 10
+    },
+    {
+      "id": "PinsScreen",
+      "route": "/pins",
+      "f": "lib/screens/pins/pins_screen.dart",
+      "l": 19
+    },
+    {
+      "id": "QrCodeScannerScreen",
+      "route": "/qr-code-scanner",
+      "f": "lib/screens/profile/qr_code_scanner_screen.dart",
+      "l": 6
+    },
+    {
+      "id": "QrCodeViewScreen",
+      "route": "/qr-code-view",
+      "f": "lib/screens/profile/qr_code_view_screen.dart",
+      "l": 8
+    },
+    {
+      "id": "ItemMenuSettingsScreen",
+      "route": "",
+      "f": "lib/screens/settings/item_menu_settings_screen.dart",
+      "l": 10
+    },
+    {
+      "id": "SettingsScreen",
+      "route": "/item/settings",
+      "f": "lib/screens/settings/settings_screen.dart",
+      "l": 38
+    },
+    {
+      "id": "TabSettingsScreen",
+      "route": "",
+      "f": "lib/screens/settings/tab_settings_screen.dart",
+      "l": 13
+    },
+    {
+      "id": "ShareScreen",
+      "route": "/share",
+      "f": "lib/screens/share/share_screen.dart",
+      "l": 31
+    },
+    {
+      "id": "SubmitScreen",
+      "route": "/submit",
+      "f": "lib/screens/submit/submit_screen.dart",
+      "l": 10
+    },
+    {
+      "id": "WebViewScreen",
+      "route": "/web-view",
+      "f": "lib/screens/web_view/web_view_screen.dart",
+      "l": 7
+    },
+    {
+      "id": "OnboardingView",
+      "route": "",
+      "f": "lib/screens/widgets/onboarding_view.dart",
+      "l": 9
+    }
+  ],
+  "nav": [
+    {
+      "from_widget": "HackiApp",
+      "to": "HomeScreen",
+      "f": "lib/main.dart",
+      "l": 417
+    },
+    {
+      "from_widget": "HackiApp",
+      "to": "LogsScreen",
+      "f": "lib/main.dart",
+      "l": 451
+    },
+    {
+      "from_widget": "applyIosLaunchDeepLink",
+      "to": "ItemScreen",
+      "f": "lib/config/router.dart",
+      "l": 108
+    },
+    {
+      "from_widget": "CommentsCubit",
+      "to": "ItemScreen",
+      "f": "lib/cubits/comments/comments_cubit.dart",
+      "l": 1286
+    },
+    {
+      "from_widget": "CommentsCubit",
+      "to": "ItemScreen",
+      "f": "lib/cubits/comments/comments_cubit.dart",
+      "l": 1305
+    },
+    {
+      "from_widget": "ContextExtension",
+      "to": "ItemScreen",
+      "f": "lib/extensions/context_extension.dart",
+      "l": 48
+    },
+    {
+      "from_widget": "ContextExtension",
+      "to": "PinsScreen",
+      "f": "lib/extensions/context_extension.dart",
+      "l": 84
+    },
+    {
+      "from_widget": "ItemActionMixin",
+      "to": "ItemScreen",
+      "f": "lib/extensions/item_action_mixin.dart",
+      "l": 49
+    },
+    {
+      "from_widget": "ItemActionMixin",
+      "to": "ItemScreen",
+      "f": "lib/extensions/item_action_mixin.dart",
+      "l": 84
+    },
+    {
+      "from_widget": "ItemActionMixin",
+      "to": "ShareScreen",
+      "f": "lib/extensions/item_action_mixin.dart",
+      "l": 160
+    },
+    {
+      "from_widget": "CatGalleryScreen",
+      "to": "CatGalleryScreen",
+      "f": "lib/screens/cat_gallery/cat_gallery_screen.dart",
+      "l": 13
+    },
+    {
+      "from_widget": "ThreadFooter",
+      "to": "CatGalleryScreen",
+      "f": "lib/screens/item/widgets/thread_footer.dart",
+      "l": 39
+    },
+    {
+      "from_widget": "AboutHackiListTile",
+      "to": "CatGalleryScreen",
+      "f": "lib/screens/settings/widgets/about_hacki_list_tile.dart",
+      "l": 25
+    },
+    {
+      "from_widget": "HomeScreen",
+      "to": "PinsScreen",
+      "f": "lib/screens/home/home_screen.dart",
+      "l": 133
+    },
+    {
+      "from_widget": "HomeScreen",
+      "to": "ItemScreen",
+      "f": "lib/screens/home/home_screen.dart",
+      "l": 160
+    },
+    {
+      "from_widget": "HomeScreen",
+      "to": "ItemScreen",
+      "f": "lib/screens/home/home_screen.dart",
+      "l": 195
+    },
+    {
+      "from_widget": "HomeScreen",
+      "to": "ItemScreen",
+      "f": "lib/screens/home/home_screen.dart",
+      "l": 217
+    },
+    {
+      "from_widget": "HomeScreen",
+      "to": "ItemScreen",
+      "f": "lib/screens/home/home_screen.dart",
+      "l": 241
+    },
+    {
+      "from_widget": "HnListView",
+      "to": "ItemScreen",
+      "f": "lib/screens/home/widgets/hn_list_view.dart",
+      "l": 114
+    },
+    {
+      "from_widget": "MainView",
+      "to": "ItemScreen",
+      "f": "lib/screens/item/widgets/main_view.dart",
+      "l": 398
+    },
+    {
+      "from_widget": "ReplyBox",
+      "to": "ItemScreen",
+      "f": "lib/screens/item/widgets/reply_box.dart",
+      "l": 284
+    },
+    {
+      "from_widget": "ReplyBox",
+      "to": "ItemScreen",
+      "f": "lib/screens/item/widgets/reply_box.dart",
+      "l": 327
+    },
+    {
+      "from_widget": "SettingsButton",
+      "to": "SettingsScreen",
+      "f": "lib/screens/item/widgets/settings_button.dart",
+      "l": 46
+    },
+    {
+      "from_widget": "PinsScreen",
+      "to": "ItemScreen",
+      "f": "lib/screens/pins/pins_screen.dart",
+      "l": 140
+    },
+    {
+      "from_widget": "PinsScreen",
+      "to": "ItemScreen",
+      "f": "lib/screens/pins/pins_screen.dart",
+      "l": 150
+    },
+    {
+      "from_widget": "ProfileScreen",
+      "to": "ItemScreen",
+      "f": "lib/screens/profile/profile_screen.dart",
+      "l": 128
+    },
+    {
+      "from_widget": "ProfileScreen",
+      "to": "ItemScreen",
+      "f": "lib/screens/profile/profile_screen.dart",
+      "l": 148
+    },
+    {
+      "from_widget": "ProfileScreen",
+      "to": "ItemScreen",
+      "f": "lib/screens/profile/profile_screen.dart",
+      "l": 158
+    },
+    {
+      "from_widget": "ProfileScreen",
+      "to": "SubmitScreen",
+      "f": "lib/screens/profile/profile_screen.dart",
+      "l": 247
+    },
+    {
+      "from_widget": "ProfileScreen",
+      "to": "ItemScreen",
+      "f": "lib/screens/profile/profile_screen.dart",
+      "l": 360
+    },
+    {
+      "from_widget": "SearchScreen",
+      "to": "ItemScreen",
+      "f": "lib/screens/search/search_screen.dart",
+      "l": 413
+    },
+    {
+      "from_widget": "SearchScreen",
+      "to": "ItemScreen",
+      "f": "lib/screens/search/search_screen.dart",
+      "l": 427
+    },
+    {
+      "from_widget": "SettingsView",
+      "to": "LogsScreen",
+      "f": "lib/screens/settings/settings_screen.dart",
+      "l": 499
+    },
+    {
+      "from_widget": "SettingsView",
+      "to": "ChangelogScreen",
+      "f": "lib/screens/settings/settings_screen.dart",
+      "l": 557
+    },
+    {
+      "from_widget": "SettingsView",
+      "to": "HomeScreen",
+      "f": "lib/screens/settings/settings_screen.dart",
+      "l": 563
+    },
+    {
+      "from_widget": "SettingsView",
+      "to": "QrCodeScannerScreen",
+      "f": "lib/screens/settings/settings_screen.dart",
+      "l": 1157
+    },
+    {
+      "from_widget": "SettingsView",
+      "to": "QrCodeViewScreen",
+      "f": "lib/screens/settings/settings_screen.dart",
+      "l": 1197
+    },
+    {
+      "from_widget": "SlideActionSettings",
+      "to": "ItemMenuSettingsScreen",
+      "f": "lib/screens/settings/widgets/slide_action_settings.dart",
+      "l": 39
+    },
+    {
+      "from_widget": "TabBarSettings",
+      "to": "TabSettingsScreen",
+      "f": "lib/screens/settings/widgets/tab_bar_settings.dart",
+      "l": 17
+    },
+    {
+      "from_widget": "CountdownReminder",
+      "to": "ItemScreen",
+      "f": "lib/screens/widgets/countdown_reminder.dart",
+      "l": 107
+    },
+    {
+      "from_widget": "CustomTabBar",
+      "to": "OnboardingView",
+      "f": "lib/screens/widgets/custom_tab_bar.dart",
+      "l": 121
+    },
+    {
+      "from_widget": "ItemText",
+      "to": "ItemScreen",
+      "f": "lib/screens/widgets/item_text.dart",
+      "l": 168
+    },
+    {
+      "from_widget": "DialogProxy",
+      "to": "ChangelogScreen",
+      "f": "lib/services/dialog_proxy.dart",
+      "l": 43
+    },
+    {
+      "from_widget": "LinkUtils",
+      "to": "ItemScreen",
+      "f": "lib/utils/link_utils.dart",
+      "l": 29
+    },
+    {
+      "from_widget": "LinkUtils",
+      "to": "WebViewScreen",
+      "f": "lib/utils/link_utils.dart",
+      "l": 45
+    },
+    {
+      "from_widget": "LinkUtils",
+      "to": "ItemScreen",
+      "f": "lib/utils/link_utils.dart",
+      "l": 55
+    }
+  ],
+  "api": [
+    {
+      "verb": "POST",
+      "path": "https://news.ycombinator.com/login",
+      "f": "lib/repositories/auth_repository.dart",
+      "l": 54
+    },
+    {
+      "verb": "POST",
+      "path": "https://news.ycombinator.com/login",
+      "f": "lib/repositories/auth_repository.dart",
+      "l": 172
+    },
+    {
+      "verb": "GET",
+      "path": "https://news.ycombinator.com/item?id={id}",
+      "f": "lib/repositories/auth_repository.dart",
+      "l": 221
+    },
+    {
+      "verb": "GET",
+      "path": "https://news.ycombinator.com/flag?id={id}&auth={auth}&goto=item?id={id}",
+      "f": "lib/repositories/auth_repository.dart",
+      "l": 259
+    },
+    {
+      "verb": "POST",
+      "path": "https://news.ycombinator.com/vouch",
+      "f": "lib/repositories/auth_repository.dart",
+      "l": 286
+    },
+    {
+      "verb": "POST",
+      "path": "https://news.ycombinator.com/fave",
+      "f": "lib/repositories/auth_repository.dart",
+      "l": 300
+    },
+    {
+      "verb": "POST",
+      "path": "https://news.ycombinator.com/vote",
+      "f": "lib/repositories/auth_repository.dart",
+      "l": 314
+    },
+    {
+      "verb": "POST",
+      "path": "https://news.ycombinator.com/vote",
+      "f": "lib/repositories/auth_repository.dart",
+      "l": 328
+    },
+    {
+      "verb": "GET",
+      "path": "https://api.github.com/repos/Livinglist/Hacki/releases/tags/{tag}",
+      "f": "lib/repositories/changelog_repository.dart",
+      "l": 60
+    },
+    {
+      "verb": "GET",
+      "path": "https://hacker-news.firebaseio.com/v0/item/{id}.json",
+      "f": "lib/repositories/hacker_news_repository.dart",
+      "l": 30
+    },
+    {
+      "verb": "GET",
+      "path": "https://hacker-news.firebaseio.com/v0/item/{id}.json",
+      "f": "lib/repositories/hacker_news_repository.dart",
+      "l": 36
+    },
+    {
+      "verb": "GET",
+      "path": "https://hacker-news.firebaseio.com/v0/user/{id}.json",
+      "f": "lib/repositories/hacker_news_repository.dart",
+      "l": 86
+    },
+    {
+      "verb": "GET",
+      "path": "https://hacker-news.firebaseio.com/v0/user/{userId}.json",
+      "f": "lib/repositories/hacker_news_repository.dart",
+      "l": 102
+    },
+    {
+      "verb": "GET",
+      "path": "https://hacker-news.firebaseio.com/v0/{path}.json",
+      "f": "lib/repositories/hacker_news_repository.dart",
+      "l": 125
+    },
+    {
+      "verb": "GET",
+      "path": "https://news.ycombinator.com/{type.webPathParam}",
+      "f": "lib/repositories/hacker_news_web_repository.dart",
+      "l": 136
+    },
+    {
+      "verb": "GET",
+      "path": "https://news.ycombinator.com/favorites?id={username}&p={page}",
+      "f": "lib/repositories/hacker_news_web_repository.dart",
+      "l": 353
+    },
+    {
+      "verb": "GET",
+      "path": "https://news.ycombinator.com/item?id={itemId}&p={page}",
+      "f": "lib/repositories/hacker_news_web_repository.dart",
+      "l": 454
+    },
+    {
+      "verb": "GET",
+      "path": "{link}",
+      "f": "lib/repositories/offline_repository.dart",
+      "l": 284
+    },
+    {
+      "verb": "POST",
+      "path": "https://news.ycombinator.com/comment",
+      "f": "lib/repositories/post_repository.dart",
+      "l": 34
+    },
+    {
+      "verb": "POST",
+      "path": "https://news.ycombinator.com/submitlink",
+      "f": "lib/repositories/post_repository.dart",
+      "l": 53
+    },
+    {
+      "verb": "POST",
+      "path": "https://news.ycombinator.com/r",
+      "f": "lib/repositories/post_repository.dart",
+      "l": 79
+    },
+    {
+      "verb": "POST",
+      "path": "https://news.ycombinator.com/edit?id={id}",
+      "f": "lib/repositories/post_repository.dart",
+      "l": 95
+    },
+    {
+      "verb": "POST",
+      "path": "https://news.ycombinator.com/xedit",
+      "f": "lib/repositories/post_repository.dart",
+      "l": 120
+    },
+    {
+      "verb": "GET",
+      "path": "https://raw.githubusercontent.com/Livinglist/Hacki/master/assets/remote-config.json",
+      "f": "lib/repositories/remote_config_repository.dart",
+      "l": 17
+    },
+    {
+      "verb": "GET",
+      "path": "http://hn.algolia.com/api/v1/{filteredQuery}",
+      "f": "lib/repositories/search_repository.dart",
+      "l": 19
+    },
+    {
+      "verb": "GET",
+      "path": "{url}",
+      "f": "lib/services/web_analyzer.dart",
+      "l": 429
+    },
+    {
+      "verb": "GET",
+      "path": "{backendUrl}/v1/hn{path}{query}",
+      "f": "lib/utils/dio/adapters/hacker_news_fallback_adapter.dart",
+      "l": 137
+    }
+  ],
+  "state": [
+    {
+      "id": "AuthBloc",
+      "kind": "Bloc",
+      "f": "lib/blocs/auth/auth_bloc.dart",
+      "l": 18
+    },
+    {
+      "id": "StoriesBloc",
+      "kind": "Bloc",
+      "f": "lib/blocs/stories/stories_bloc.dart",
+      "l": 22
+    },
+    {
+      "id": "BlocklistCubit",
+      "kind": "Cubit",
+      "f": "lib/cubits/blocklist/blocklist_cubit.dart",
+      "l": 8
+    },
+    {
+      "id": "CommentsCubit",
+      "kind": "Cubit",
+      "f": "lib/cubits/comments/comments_cubit.dart",
+      "l": 35
+    },
+    {
+      "id": "EditCubit",
+      "kind": "HydratedCubit",
+      "f": "lib/cubits/edit/edit_cubit.dart",
+      "l": 12
+    },
+    {
+      "id": "FavCubit",
+      "kind": "Cubit",
+      "f": "lib/cubits/fav/fav_cubit.dart",
+      "l": 30
+    },
+    {
+      "id": "FilterCubit",
+      "kind": "Cubit",
+      "f": "lib/cubits/filter/filter_cubit.dart",
+      "l": 9
+    },
+    {
+      "id": "HideCubit",
+      "kind": "HydratedCubit",
+      "f": "lib/cubits/hide/hide_cubit.dart",
+      "l": 10
+    },
+    {
+      "id": "HistoryCubit",
+      "kind": "Cubit",
+      "f": "lib/cubits/history/history_cubit.dart",
+      "l": 12
+    },
+    {
+      "id": "HnListCubit",
+      "kind": "Cubit",
+      "f": "lib/cubits/hn_list/hn_list_cubit.dart",
+      "l": 13
+    },
+    {
+      "id": "NetworkProxyCubit",
+      "kind": "Cubit",
+      "f": "lib/cubits/network_proxy/network_proxy_cubit.dart",
+      "l": 9
+    },
+    {
+      "id": "NotificationCubit",
+      "kind": "Cubit",
+      "f": "lib/cubits/notification/notification_cubit.dart",
+      "l": 16
+    },
+    {
+      "id": "PinCubit",
+      "kind": "Cubit",
+      "f": "lib/cubits/pin/pin_cubit.dart",
+      "l": 10
+    },
+    {
+      "id": "PollCubit",
+      "kind": "Cubit",
+      "f": "lib/cubits/poll/poll_cubit.dart",
+      "l": 11
+    },
+    {
+      "id": "PostCubit",
+      "kind": "Cubit",
+      "f": "lib/cubits/post/post_cubit.dart",
+      "l": 9
+    },
+    {
+      "id": "PreferenceCubit",
+      "kind": "Cubit",
+      "f": "lib/cubits/preference/preference_cubit.dart",
+      "l": 15
+    },
+    {
+      "id": "ReminderCubit",
+      "kind": "Cubit",
+      "f": "lib/cubits/reminder/reminder_cubit.dart",
+      "l": 11
+    },
+    {
+      "id": "RemoteConfigCubit",
+      "kind": "HydratedCubit",
+      "f": "lib/cubits/remote_config/remote_config_cubit.dart",
+      "l": 10
+    },
+    {
+      "id": "ReviewRequestCubit",
+      "kind": "HydratedCubit",
+      "f": "lib/cubits/review_request/review_request_cubit.dart",
+      "l": 6
+    },
+    {
+      "id": "SearchCubit",
+      "kind": "Cubit",
+      "f": "lib/cubits/search/search_cubit.dart",
+      "l": 15
+    },
+    {
+      "id": "SplitViewCubit",
+      "kind": "HydratedCubit",
+      "f": "lib/cubits/split_view/split_view_cubit.dart",
+      "l": 12
+    },
+    {
+      "id": "SubmitCubit",
+      "kind": "Cubit",
+      "f": "lib/cubits/submit/submit_cubit.dart",
+      "l": 9
+    },
+    {
+      "id": "SubmittedCubit",
+      "kind": "Cubit",
+      "f": "lib/cubits/submitted/submitted_cubit.dart",
+      "l": 10
+    },
+    {
+      "id": "TabCubit",
+      "kind": "Cubit",
+      "f": "lib/cubits/tab/tab_cubit.dart",
+      "l": 13
+    },
+    {
+      "id": "ThreadNavigationButtonCubit",
+      "kind": "HydratedCubit",
+      "f": "lib/cubits/thread_navigation_button/thread_navigation_button_cubit.dart",
+      "l": 11
+    },
+    {
+      "id": "TimeMachineCubit",
+      "kind": "Cubit",
+      "f": "lib/cubits/time_machine/time_machine_cubit.dart",
+      "l": 9
+    },
+    {
+      "id": "TipsCubit",
+      "kind": "Cubit",
+      "f": "lib/cubits/tips/tips_cubit.dart",
+      "l": 14
+    },
+    {
+      "id": "TranslationCubit",
+      "kind": "Cubit",
+      "f": "lib/cubits/translation/translation_cubit.dart",
+      "l": 8
+    },
+    {
+      "id": "UserCubit",
+      "kind": "Cubit",
+      "f": "lib/cubits/user/user_cubit.dart",
+      "l": 9
+    },
+    {
+      "id": "VoteCubit",
+      "kind": "Cubit",
+      "f": "lib/cubits/vote/vote_cubit.dart",
+      "l": 13
+    },
+    {
+      "id": "ItemScreenWebViewController",
+      "kind": "ChangeNotifier",
+      "f": "lib/screens/item/widgets/item_screen_web_view.dart",
+      "l": 10
+    }
+  ],
+  "storage": [
+    {
+      "op": "read",
+      "key": "adaptive_theme",
+      "f": "lib/main.dart",
+      "l": 144
+    },
+    {
+      "op": "delete",
+      "key": "feature_discovery",
+      "f": "lib/screens/home/home_screen.dart",
+      "l": 248
+    },
+    {
+      "op": "delete",
+      "key": "feature_discovery",
+      "f": "lib/screens/settings/settings_screen.dart",
+      "l": 516
+    },
+    {
+      "op": "write",
+      "key": "adaptive_theme",
+      "f": "lib/screens/settings/settings_screen.dart",
+      "l": 721
+    },
+    {
+      "op": "write",
+      "key": "adaptive_theme",
+      "f": "lib/screens/settings/settings_screen.dart",
+      "l": 723
+    },
+    {
+      "op": "write",
+      "key": "adaptive_theme",
+      "f": "lib/screens/settings/settings_screen.dart",
+      "l": 726
+    },
+    {
+      "op": "delete",
+      "key": "DefaultCacheManager",
+      "f": "lib/screens/settings/settings_screen.dart",
+      "l": 820
+    },
+    {
+      "op": "read",
+      "key": "picked_file",
+      "f": "lib/screens/settings/settings_screen.dart",
+      "l": 1161
+    },
+    {
+      "op": "write",
+      "key": "item_{itemId}.png",
+      "f": "lib/screens/share/share_screen.dart",
+      "l": 294
+    },
+    {
+      "op": "delete",
+      "key": "feature_discovery",
+      "f": "lib/services/dialog_proxy.dart",
+      "l": 54
+    },
+    {
+      "op": "read",
+      "key": "{name}_tips_completed",
+      "f": "lib/cubits/tips/tips_cubit.dart",
+      "l": 28
+    },
+    {
+      "op": "write",
+      "key": "{name}_tips_completed",
+      "f": "lib/cubits/tips/tips_cubit.dart",
+      "l": 39
+    },
+    {
+      "op": "write",
+      "key": "{name}_tips_completed",
+      "f": "lib/cubits/tips/tips_cubit.dart",
+      "l": 46
+    },
+    {
+      "op": "read",
+      "key": "lastRequestTimestamp",
+      "f": "lib/services/app_review_service.dart",
+      "l": 27
+    },
+    {
+      "op": "write",
+      "key": "lastRequestTimestamp",
+      "f": "lib/services/app_review_service.dart",
+      "l": 32
+    },
+    {
+      "op": "write",
+      "key": "lastRequestTimestamp",
+      "f": "lib/services/app_review_service.dart",
+      "l": 46
+    },
+    {
+      "op": "read",
+      "key": "changelog.publishedAt.{tag}",
+      "f": "lib/repositories/changelog_repository.dart",
+      "l": 25
+    },
+    {
+      "op": "write",
+      "key": "changelog.publishedAt.{tag}",
+      "f": "lib/repositories/changelog_repository.dart",
+      "l": 41
+    },
+    {
+      "op": "delete",
+      "key": "persistedCollapseStates/{storyId}_*",
+      "f": "lib/repositories/collapse_state_cache_repository.dart",
+      "l": 59
+    },
+    {
+      "op": "write",
+      "key": "persistedCollapseStates/{storyId}_{commentId}",
+      "f": "lib/repositories/collapse_state_cache_repository.dart",
+      "l": 67
+    },
+    {
+      "op": "read",
+      "key": "persistedCollapseStates/{storyId}_{commentId}",
+      "f": "lib/repositories/collapse_state_cache_repository.dart",
+      "l": 81
+    },
+    {
+      "op": "read",
+      "key": "persistedCollapseStates/{key}",
+      "f": "lib/repositories/collapse_state_cache_repository.dart",
+      "l": 97
+    },
+    {
+      "op": "delete",
+      "key": "persistedCollapseStates/{storyId}_*",
+      "f": "lib/repositories/collapse_state_cache_repository.dart",
+      "l": 132
+    },
+    {
+      "op": "delete",
+      "key": "persistedCollapseStates",
+      "f": "lib/repositories/collapse_state_cache_repository.dart",
+      "l": 139
+    },
+    {
+      "op": "read",
+      "key": "visitedStories/stories",
+      "f": "lib/repositories/history_repository.dart",
+      "l": 35
+    },
+    {
+      "op": "write",
+      "key": "visitedStories/stories",
+      "f": "lib/repositories/history_repository.dart",
+      "l": 48
+    },
+    {
+      "op": "read",
+      "key": "readStoryIds/{storyId}",
+      "f": "lib/repositories/history_repository.dart",
+      "l": 82
+    },
+    {
+      "op": "write",
+      "key": "readStoryIds/{storyId}",
+      "f": "lib/repositories/history_repository.dart",
+      "l": 91
+    },
+    {
+      "op": "delete",
+      "key": "readStoryIds/{storyId}",
+      "f": "lib/repositories/history_repository.dart",
+      "l": 97
+    },
+    {
+      "op": "delete",
+      "key": "readStoryIds",
+      "f": "lib/repositories/history_repository.dart",
+      "l": 103
+    },
+    {
+      "op": "read",
+      "key": "readStoryIds",
+      "f": "lib/repositories/history_repository.dart",
+      "l": 108
+    },
+    {
+      "op": "delete",
+      "key": "readStoryIds/{firstHalf}",
+      "f": "lib/repositories/history_repository.dart",
+      "l": 119
+    },
+    {
+      "op": "delete",
+      "key": "readStoryIds",
+      "f": "lib/repositories/history_repository.dart",
+      "l": 125
+    },
+    {
+      "op": "read",
+      "key": "storyBox",
+      "f": "lib/repositories/offline_repository.dart",
+      "l": 39
+    },
+    {
+      "op": "delete",
+      "key": "storyIdBox",
+      "f": "lib/repositories/offline_repository.dart",
+      "l": 51
+    },
+    {
+      "op": "write",
+      "key": "storyIdBox/{type.name}",
+      "f": "lib/repositories/offline_repository.dart",
+      "l": 55
+    },
+    {
+      "op": "delete",
+      "key": "storyBox",
+      "f": "lib/repositories/offline_repository.dart",
+      "l": 65
+    },
+    {
+      "op": "write",
+      "key": "storyBox/{story.id}",
+      "f": "lib/repositories/offline_repository.dart",
+      "l": 69
+    },
+    {
+      "op": "delete",
+      "key": "webPageBox",
+      "f": "lib/repositories/offline_repository.dart",
+      "l": 79
+    },
+    {
+      "op": "write",
+      "key": "webPageBox/{url}",
+      "f": "lib/repositories/offline_repository.dart",
+      "l": 96
+    },
+    {
+      "op": "read",
+      "key": "webPageBox/{url}",
+      "f": "lib/repositories/offline_repository.dart",
+      "l": 102
+    },
+    {
+      "op": "delete",
+      "key": "webPageBox",
+      "f": "lib/repositories/offline_repository.dart",
+      "l": 105
+    },
+    {
+      "op": "read",
+      "key": "webPageBox/{url}",
+      "f": "lib/repositories/offline_repository.dart",
+      "l": 113
+    },
+    {
+      "op": "delete",
+      "key": "webPageBox",
+      "f": "lib/repositories/offline_repository.dart",
+      "l": 116
+    },
+    {
+      "op": "read",
+      "key": "storyIdBox/{type.name}",
+      "f": "lib/repositories/offline_repository.dart",
+      "l": 124
+    },
+    {
+      "op": "delete",
+      "key": "storyIdBox",
+      "f": "lib/repositories/offline_repository.dart",
+      "l": 128
+    },
+    {
+      "op": "delete",
+      "key": "storyBox",
+      "f": "lib/repositories/offline_repository.dart",
+      "l": 140
+    },
+    {
+      "op": "read",
+      "key": "storyBox/{id}",
+      "f": "lib/repositories/offline_repository.dart",
+      "l": 145
+    },
+    {
+      "op": "delete",
+      "key": "storyBox",
+      "f": "lib/repositories/offline_repository.dart",
+      "l": 165
+    },
+    {
+      "op": "read",
+      "key": "storyBox/{id}",
+      "f": "lib/repositories/offline_repository.dart",
+      "l": 169
+    },
+    {
+      "op": "delete",
+      "key": "commentBox",
+      "f": "lib/repositories/offline_repository.dart",
+      "l": 184
+    },
+    {
+      "op": "write",
+      "key": "commentBox/{comment.id}",
+      "f": "lib/repositories/offline_repository.dart",
+      "l": 188
+    },
+    {
+      "op": "read",
+      "key": "commentBox/{id}",
+      "f": "lib/repositories/offline_repository.dart",
+      "l": 194
+    },
+    {
+      "op": "delete",
+      "key": "commentBox",
+      "f": "lib/repositories/offline_repository.dart",
+      "l": 204
+    },
+    {
+      "op": "read",
+      "key": "commentBox/{id}",
+      "f": "lib/repositories/offline_repository.dart",
+      "l": 216
+    },
+    {
+      "op": "delete",
+      "key": "storyIdBox",
+      "f": "lib/repositories/offline_repository.dart",
+      "l": 232
+    },
+    {
+      "op": "delete",
+      "key": "storyIdBox",
+      "f": "lib/repositories/offline_repository.dart",
+      "l": 235
+    },
+    {
+      "op": "delete",
+      "key": "storyBox",
+      "f": "lib/repositories/offline_repository.dart",
+      "l": 243
+    },
+    {
+      "op": "delete",
+      "key": "storyBox",
+      "f": "lib/repositories/offline_repository.dart",
+      "l": 246
+    },
+    {
+      "op": "delete",
+      "key": "commentBox",
+      "f": "lib/repositories/offline_repository.dart",
+      "l": 254
+    },
+    {
+      "op": "delete",
+      "key": "commentBox",
+      "f": "lib/repositories/offline_repository.dart",
+      "l": 257
+    },
+    {
+      "op": "delete",
+      "key": "webPageBox",
+      "f": "lib/repositories/offline_repository.dart",
+      "l": 265
+    },
+    {
+      "op": "delete",
+      "key": "webPageBox",
+      "f": "lib/repositories/offline_repository.dart",
+      "l": 268
+    },
+    {
+      "op": "read",
+      "key": "{preferenceKey}",
+      "f": "lib/repositories/preference_repository.dart",
+      "l": 52
+    },
+    {
+      "op": "read",
+      "key": "*",
+      "f": "lib/repositories/preference_repository.dart",
+      "l": 55
+    },
+    {
+      "op": "write",
+      "key": "{preferenceKey}",
+      "f": "lib/repositories/preference_repository.dart",
+      "l": 56
+    },
+    {
+      "op": "read",
+      "key": "tabNames",
+      "f": "lib/repositories/preference_repository.dart",
+      "l": 72
+    },
+    {
+      "op": "read",
+      "key": "tabOrder",
+      "f": "lib/repositories/preference_repository.dart",
+      "l": 75
+    },
+    {
+      "op": "write",
+      "key": "tabNames",
+      "f": "lib/repositories/preference_repository.dart",
+      "l": 80
+    },
+    {
+      "op": "read",
+      "key": "username",
+      "f": "lib/repositories/preference_repository.dart",
+      "l": 94
+    },
+    {
+      "op": "read",
+      "key": "password",
+      "f": "lib/repositories/preference_repository.dart",
+      "l": 96
+    },
+    {
+      "op": "read",
+      "key": "{key}",
+      "f": "lib/repositories/preference_repository.dart",
+      "l": 99
+    },
+    {
+      "op": "read",
+      "key": "{key}",
+      "f": "lib/repositories/preference_repository.dart",
+      "l": 102
+    },
+    {
+      "op": "read",
+      "key": "{key}",
+      "f": "lib/repositories/preference_repository.dart",
+      "l": 105
+    },
+    {
+      "op": "read",
+      "key": "{key}",
+      "f": "lib/repositories/preference_repository.dart",
+      "l": 108
+    },
+    {
+      "op": "write",
+      "key": "{key}",
+      "f": "lib/repositories/preference_repository.dart",
+      "l": 111
+    },
+    {
+      "op": "write",
+      "key": "{key}",
+      "f": "lib/repositories/preference_repository.dart",
+      "l": 115
+    },
+    {
+      "op": "write",
+      "key": "{key}",
+      "f": "lib/repositories/preference_repository.dart",
+      "l": 118
+    },
+    {
+      "op": "write",
+      "key": "{key}",
+      "f": "lib/repositories/preference_repository.dart",
+      "l": 121
+    },
+    {
+      "op": "read",
+      "key": "openedVersions",
+      "f": "lib/repositories/preference_repository.dart",
+      "l": 130
+    },
+    {
+      "op": "read",
+      "key": "tour",
+      "f": "lib/repositories/preference_repository.dart",
+      "l": 135
+    },
+    {
+      "op": "write",
+      "key": "openedVersions",
+      "f": "lib/repositories/preference_repository.dart",
+      "l": 136
+    },
+    {
+      "op": "read",
+      "key": "openedVersions",
+      "f": "lib/repositories/preference_repository.dart",
+      "l": 155
+    },
+    {
+      "op": "write",
+      "key": "openedVersions",
+      "f": "lib/repositories/preference_repository.dart",
+      "l": 157
+    },
+    {
+      "op": "read",
+      "key": "tour",
+      "f": "lib/repositories/preference_repository.dart",
+      "l": 168
+    },
+    {
+      "op": "write",
+      "key": "tour",
+      "f": "lib/repositories/preference_repository.dart",
+      "l": 170
+    },
+    {
+      "op": "write",
+      "key": "tour",
+      "f": "lib/repositories/preference_repository.dart",
+      "l": 172
+    },
+    {
+      "op": "read",
+      "key": "pushed_{commentId}",
+      "f": "lib/repositories/preference_repository.dart",
+      "l": 176
+    },
+    {
+      "op": "read",
+      "key": "downloadTimestamp",
+      "f": "lib/repositories/preference_repository.dart",
+      "l": 185
+    },
+    {
+      "op": "write",
+      "key": "downloadTimestamp",
+      "f": "lib/repositories/preference_repository.dart",
+      "l": 191
+    },
+    {
+      "op": "delete",
+      "key": "downloadTimestamp",
+      "f": "lib/repositories/preference_repository.dart",
+      "l": 197
+    },
+    {
+      "op": "write",
+      "key": "username",
+      "f": "lib/repositories/preference_repository.dart",
+      "l": 207
+    },
+    {
+      "op": "write",
+      "key": "password",
+      "f": "lib/repositories/preference_repository.dart",
+      "l": 212
+    },
+    {
+      "op": "delete",
+      "key": "*",
+      "f": "lib/repositories/preference_repository.dart",
+      "l": 219
+    },
+    {
+      "op": "delete",
+      "key": "username",
+      "f": "lib/repositories/preference_repository.dart",
+      "l": 229
+    },
+    {
+      "op": "delete",
+      "key": "password",
+      "f": "lib/repositories/preference_repository.dart",
+      "l": 230
+    },
+    {
+      "op": "read",
+      "key": "session",
+      "f": "lib/repositories/preference_repository.dart",
+      "l": 238
+    },
+    {
+      "op": "write",
+      "key": "session",
+      "f": "lib/repositories/preference_repository.dart",
+      "l": 256
+    },
+    {
+      "op": "delete",
+      "key": "session",
+      "f": "lib/repositories/preference_repository.dart",
+      "l": 262
+    },
+    {
+      "op": "read",
+      "key": "fav_",
+      "f": "lib/repositories/preference_repository.dart",
+      "l": 270
+    },
+    {
+      "op": "read",
+      "key": "fav_{of}",
+      "f": "lib/repositories/preference_repository.dart",
+      "l": 271
+    },
+    {
+      "op": "delete",
+      "key": "fav_",
+      "f": "lib/repositories/preference_repository.dart",
+      "l": 281
+    },
+    {
+      "op": "delete",
+      "key": "fav_{of}",
+      "f": "lib/repositories/preference_repository.dart",
+      "l": 282
+    },
+    {
+      "op": "read",
+      "key": "fav_",
+      "f": "lib/repositories/preference_repository.dart",
+      "l": 285
+    },
+    {
+      "op": "read",
+      "key": "fav_{of}",
+      "f": "lib/repositories/preference_repository.dart",
+      "l": 288
+    },
+    {
+      "op": "read",
+      "key": "fav_",
+      "f": "lib/repositories/preference_repository.dart",
+      "l": 295
+    },
+    {
+      "op": "read",
+      "key": "fav_{of}",
+      "f": "lib/repositories/preference_repository.dart",
+      "l": 296
+    },
+    {
+      "op": "read",
+      "key": "fav_{username}",
+      "f": "lib/repositories/preference_repository.dart",
+      "l": 309
+    },
+    {
+      "op": "write",
+      "key": "fav_{username}",
+      "f": "lib/repositories/preference_repository.dart",
+      "l": 313
+    },
+    {
+      "op": "read",
+      "key": "fav_{username}",
+      "f": "lib/repositories/preference_repository.dart",
+      "l": 320
+    },
+    {
+      "op": "write",
+      "key": "fav_{username}",
+      "f": "lib/repositories/preference_repository.dart",
+      "l": 324
+    },
+    {
+      "op": "write",
+      "key": "fav_{username}",
+      "f": "lib/repositories/preference_repository.dart",
+      "l": 341
+    },
+    {
+      "op": "write",
+      "key": "fav_{username}",
+      "f": "lib/repositories/preference_repository.dart",
+      "l": 345
+    },
+    {
+      "op": "read",
+      "key": "fav_{username}",
+      "f": "lib/repositories/preference_repository.dart",
+      "l": 354
+    },
+    {
+      "op": "write",
+      "key": "fav_{username}",
+      "f": "lib/repositories/preference_repository.dart",
+      "l": 357
+    },
+    {
+      "op": "read",
+      "key": "fav_{username}",
+      "f": "lib/repositories/preference_repository.dart",
+      "l": 364
+    },
+    {
+      "op": "write",
+      "key": "fav_{username}",
+      "f": "lib/repositories/preference_repository.dart",
+      "l": 367
+    },
+    {
+      "op": "write",
+      "key": "fav_{username}",
+      "f": "lib/repositories/preference_repository.dart",
+      "l": 378
+    },
+    {
+      "op": "write",
+      "key": "fav_{username}",
+      "f": "lib/repositories/preference_repository.dart",
+      "l": 381
+    },
+    {
+      "op": "read",
+      "key": "vote_{from}-{submittedTo}",
+      "f": "lib/repositories/preference_repository.dart",
+      "l": 394
+    },
+    {
+      "op": "write",
+      "key": "vote_{username}-{id}",
+      "f": "lib/repositories/preference_repository.dart",
+      "l": 405
+    },
+    {
+      "op": "delete",
+      "key": "vote_{username}-{id}",
+      "f": "lib/repositories/preference_repository.dart",
+      "l": 411
+    },
+    {
+      "op": "read",
+      "key": "flags_{username}",
+      "f": "lib/repositories/preference_repository.dart",
+      "l": 423
+    },
+    {
+      "op": "write",
+      "key": "flags_{username}",
+      "f": "lib/repositories/preference_repository.dart",
+      "l": 429
+    },
+    {
+      "op": "read",
+      "key": "blocklist",
+      "f": "lib/repositories/preference_repository.dart",
+      "l": 439
+    },
+    {
+      "op": "write",
+      "key": "blocklist",
+      "f": "lib/repositories/preference_repository.dart",
+      "l": 444
+    },
+    {
+      "op": "read",
+      "key": "filterKeywords",
+      "f": "lib/repositories/preference_repository.dart",
+      "l": 453
+    },
+    {
+      "op": "write",
+      "key": "filterKeywords",
+      "f": "lib/repositories/preference_repository.dart",
+      "l": 458
+    },
+    {
+      "op": "read",
+      "key": "filterDomains",
+      "f": "lib/repositories/preference_repository.dart",
+      "l": 463
+    },
+    {
+      "op": "write",
+      "key": "filterDomains",
+      "f": "lib/repositories/preference_repository.dart",
+      "l": 468
+    },
+    {
+      "op": "read",
+      "key": "pinnedStoriesIds",
+      "f": "lib/repositories/preference_repository.dart",
+      "l": 477
+    },
+    {
+      "op": "read",
+      "key": "pinnedStoriesIds",
+      "f": "lib/repositories/preference_repository.dart",
+      "l": 484
+    },
+    {
+      "op": "write",
+      "key": "pinnedStoriesIds",
+      "f": "lib/repositories/preference_repository.dart",
+      "l": 492
+    },
+    {
+      "op": "write",
+      "key": "pinnedStoriesIds",
+      "f": "lib/repositories/preference_repository.dart",
+      "l": 498
+    },
+    {
+      "op": "read",
+      "key": "unreadCommentsIds",
+      "f": "lib/repositories/preference_repository.dart",
+      "l": 511
+    },
+    {
+      "op": "write",
+      "key": "unreadCommentsIds",
+      "f": "lib/repositories/preference_repository.dart",
+      "l": 517
+    },
+    {
+      "op": "read",
+      "key": "lastReadStoryId",
+      "f": "lib/repositories/preference_repository.dart",
+      "l": 529
+    },
+    {
+      "op": "write",
+      "key": "lastReadStoryId",
+      "f": "lib/repositories/preference_repository.dart",
+      "l": 538
+    },
+    {
+      "op": "read",
+      "key": "proxyEnabled",
+      "f": "lib/repositories/preference_repository.dart",
+      "l": 552
+    },
+    {
+      "op": "read",
+      "key": "proxyHost",
+      "f": "lib/repositories/preference_repository.dart",
+      "l": 553
+    },
+    {
+      "op": "read",
+      "key": "proxyPort",
+      "f": "lib/repositories/preference_repository.dart",
+      "l": 554
+    },
+    {
+      "op": "write",
+      "key": "proxyEnabled",
+      "f": "lib/repositories/preference_repository.dart",
+      "l": 561
+    },
+    {
+      "op": "write",
+      "key": "proxyHost",
+      "f": "lib/repositories/preference_repository.dart",
+      "l": 562
+    },
+    {
+      "op": "delete",
+      "key": "proxyPort",
+      "f": "lib/repositories/preference_repository.dart",
+      "l": 564
+    },
+    {
+      "op": "write",
+      "key": "proxyPort",
+      "f": "lib/repositories/preference_repository.dart",
+      "l": 566
+    },
+    {
+      "op": "write",
+      "key": "pushed_{commentId}",
+      "f": "lib/repositories/preference_repository.dart",
+      "l": 574
+    },
+    {
+      "op": "write",
+      "key": "cachedComments/{comment.id}",
+      "f": "lib/repositories/sembast_repository.dart",
+      "l": 75
+    },
+    {
+      "op": "read",
+      "key": "cachedComments/{id}",
+      "f": "lib/repositories/sembast_repository.dart",
+      "l": 85
+    },
+    {
+      "op": "write",
+      "key": "cachedComments/{item.id}",
+      "f": "lib/repositories/sembast_repository.dart",
+      "l": 99
+    },
+    {
+      "op": "read",
+      "key": "cachedComments/{id}",
+      "f": "lib/repositories/sembast_repository.dart",
+      "l": 109
+    },
+    {
+      "op": "delete",
+      "key": "cachedComments",
+      "f": "lib/repositories/sembast_repository.dart",
+      "l": 129
+    },
+    {
+      "op": "write",
+      "key": "comments/{comment.id}",
+      "f": "lib/repositories/sembast_repository.dart",
+      "l": 140
+    },
+    {
+      "op": "write",
+      "key": "comments/{cmt.id}",
+      "f": "lib/repositories/sembast_repository.dart",
+      "l": 151
+    },
+    {
+      "op": "read",
+      "key": "idsOfCommentsRepliedToMe",
+      "f": "lib/repositories/sembast_repository.dart",
+      "l": 161
+    },
+    {
+      "op": "read",
+      "key": "idsOfCommentsRepliedToMe",
+      "f": "lib/repositories/sembast_repository.dart",
+      "l": 176
+    },
+    {
+      "op": "write",
+      "key": "idsOfCommentsRepliedToMe",
+      "f": "lib/repositories/sembast_repository.dart",
+      "l": 189
+    },
+    {
+      "op": "read",
+      "key": "comments/{id}",
+      "f": "lib/repositories/sembast_repository.dart",
+      "l": 199
+    },
+    {
+      "op": "read",
+      "key": "comments/{id}",
+      "f": "lib/repositories/sembast_repository.dart",
+      "l": 219
+    },
+    {
+      "op": "write",
+      "key": "main/{id}",
+      "f": "lib/repositories/sembast_repository.dart",
+      "l": 237
+    },
+    {
+      "op": "read",
+      "key": "main/{itemId}",
+      "f": "lib/repositories/sembast_repository.dart",
+      "l": 247
+    },
+    {
+      "op": "write",
+      "key": "metadata/{key}",
+      "f": "lib/repositories/sembast_repository.dart",
+      "l": 264
+    },
+    {
+      "op": "read",
+      "key": "metadata/{key}",
+      "f": "lib/repositories/sembast_repository.dart",
+      "l": 274
+    },
+    {
+      "op": "delete",
+      "key": "hacki.db",
+      "f": "lib/repositories/sembast_repository.dart",
+      "l": 291
+    },
+    {
+      "op": "delete",
+      "key": "hacki_cache.db",
+      "f": "lib/repositories/sembast_repository.dart",
+      "l": 301
+    },
+    {
+      "op": "read",
+      "key": "commentTranslations/{commentId}_{language}",
+      "f": "lib/repositories/translation_cache_repository.dart",
+      "l": 37
+    },
+    {
+      "op": "write",
+      "key": "commentTranslations/{commentId}_{language}",
+      "f": "lib/repositories/translation_cache_repository.dart",
+      "l": 66
+    },
+    {
+      "op": "delete",
+      "key": "commentTranslations",
+      "f": "lib/repositories/translation_cache_repository.dart",
+      "l": 75
+    },
+    {
+      "op": "write",
+      "key": "old_hacki_log.txt",
+      "f": "lib/utils/log_utils.dart",
+      "l": 27
+    },
+    {
+      "op": "read",
+      "key": "hacki_log.txt",
+      "f": "lib/utils/log_utils.dart",
+      "l": 40
+    },
+    {
+      "op": "write",
+      "key": "old_hacki_log.txt",
+      "f": "lib/utils/log_utils.dart",
+      "l": 41
+    },
+    {
+      "op": "write",
+      "key": "old_hacki_log.txt",
+      "f": "lib/utils/log_utils.dart",
+      "l": 45
+    },
+    {
+      "op": "read",
+      "key": "hacki_log.txt|old_hacki_log.txt",
+      "f": "lib/utils/log_utils.dart",
+      "l": 58
+    },
+    {
+      "op": "write",
+      "key": "hacki_log.txt",
+      "f": "lib/utils/logger/file_output.dart",
+      "l": 24
+    },
+    {
+      "op": "read",
+      "key": "/proc/meminfo",
+      "f": "lib/utils/widget_utils.dart",
+      "l": 43
+    }
+  ],
+  "dialogs": [
+    {
+      "kind": "dialog",
+      "f": "lib/extensions/item_action_mixin.dart",
+      "l": 226
+    },
+    {
+      "kind": "dialog",
+      "f": "lib/extensions/item_action_mixin.dart",
+      "l": 286
+    },
+    {
+      "kind": "dialog",
+      "f": "lib/extensions/item_action_mixin.dart",
+      "l": 331
+    },
+    {
+      "kind": "dialog",
+      "f": "lib/extensions/item_action_mixin.dart",
+      "l": 379
+    },
+    {
+      "kind": "dialog",
+      "f": "lib/screens/item/widgets/main_view.dart",
+      "l": 276
+    },
+    {
+      "kind": "dialog",
+      "f": "lib/screens/item/widgets/main_view.dart",
+      "l": 322
+    },
+    {
+      "kind": "dialog",
+      "f": "lib/screens/item/widgets/main_view.dart",
+      "l": 421
+    },
+    {
+      "kind": "dialog",
+      "f": "lib/screens/item/widgets/more_popup_menu.dart",
+      "l": 112
+    },
+    {
+      "kind": "dialog",
+      "f": "lib/screens/item/widgets/reply_box.dart",
+      "l": 176
+    },
+    {
+      "kind": "dialog",
+      "f": "lib/screens/item/widgets/reply_box.dart",
+      "l": 289
+    },
+    {
+      "kind": "dialog",
+      "f": "lib/screens/pins/pins_screen.dart",
+      "l": 50
+    },
+    {
+      "kind": "dialog",
+      "f": "lib/screens/search/widgets/number_of_comments_filter_chip.dart",
+      "l": 42
+    },
+    {
+      "kind": "dialog",
+      "f": "lib/screens/search/widgets/points_filter_chip.dart",
+      "l": 40
+    },
+    {
+      "kind": "dialog",
+      "f": "lib/screens/search/widgets/posted_by_filter_chip.dart",
+      "l": 42
+    },
+    {
+      "kind": "dialog",
+      "f": "lib/screens/settings/settings_screen.dart",
+      "l": 587
+    },
+    {
+      "kind": "dialog",
+      "f": "lib/screens/settings/settings_screen.dart",
+      "l": 644
+    },
+    {
+      "kind": "dialog",
+      "f": "lib/screens/settings/settings_screen.dart",
+      "l": 687
+    },
+    {
+      "kind": "dialog",
+      "f": "lib/screens/settings/settings_screen.dart",
+      "l": 746
+    },
+    {
+      "kind": "dialog",
+      "f": "lib/screens/settings/settings_screen.dart",
+      "l": 772
+    },
+    {
+      "kind": "dialog",
+      "f": "lib/screens/settings/settings_screen.dart",
+      "l": 804
+    },
+    {
+      "kind": "dialog",
+      "f": "lib/screens/settings/settings_screen.dart",
+      "l": 847
+    },
+    {
+      "kind": "dialog",
+      "f": "lib/screens/settings/settings_screen.dart",
+      "l": 932
+    },
+    {
+      "kind": "dialog",
+      "f": "lib/screens/settings/settings_screen.dart",
+      "l": 1010
+    },
+    {
+      "kind": "dialog",
+      "f": "lib/screens/settings/settings_screen.dart",
+      "l": 1020
+    },
+    {
+      "kind": "dialog",
+      "f": "lib/screens/settings/settings_screen.dart",
+      "l": 1077
+    },
+    {
+      "kind": "dialog",
+      "f": "lib/screens/settings/settings_screen.dart",
+      "l": 1214
+    },
+    {
+      "kind": "dialog",
+      "f": "lib/screens/settings/tab_settings_screen.dart",
+      "l": 92
+    },
+    {
+      "kind": "dialog",
+      "f": "lib/screens/settings/widgets/filter_domains_dialog.dart",
+      "l": 54
+    },
+    {
+      "kind": "dialog",
+      "f": "lib/screens/settings/widgets/offline_list_tile.dart",
+      "l": 163
+    },
+    {
+      "kind": "dialog",
+      "f": "lib/screens/settings/widgets/proxy_list_tile.dart",
+      "l": 17
+    },
+    {
+      "kind": "dialog",
+      "f": "lib/screens/submit/submit_screen.dart",
+      "l": 65
+    },
+    {
+      "kind": "dialog",
+      "f": "lib/screens/submit/submit_screen.dart",
+      "l": 120
+    },
+    {
+      "kind": "dialog",
+      "f": "lib/screens/widgets/offline_banner.dart",
+      "l": 41
+    },
+    {
+      "kind": "dialog",
+      "f": "lib/services/dialog_proxy.dart",
+      "l": 38
+    },
+    {
+      "kind": "dialog",
+      "f": "lib/services/dialog_proxy.dart",
+      "l": 59
+    },
+    {
+      "kind": "dialog",
+      "f": "lib/services/dialog_proxy.dart",
+      "l": 192
+    },
+    {
+      "kind": "dialog",
+      "f": "lib/services/dialog_proxy.dart",
+      "l": 228
+    },
+    {
+      "kind": "bottom_sheet",
+      "f": "lib/extensions/item_action_mixin.dart",
+      "l": 73
+    },
+    {
+      "kind": "bottom_sheet",
+      "f": "lib/extensions/item_action_mixin.dart",
+      "l": 131
+    },
+    {
+      "kind": "bottom_sheet",
+      "f": "lib/screens/item/widgets/more_popup_menu.dart",
+      "l": 329
+    },
+    {
+      "kind": "bottom_sheet",
+      "f": "lib/screens/settings/item_menu_settings_screen.dart",
+      "l": 18
+    },
+    {
+      "kind": "bottom_sheet",
+      "f": "lib/screens/settings/settings_screen.dart",
+      "l": 1103
+    },
+    {
+      "kind": "bottom_sheet",
+      "f": "lib/screens/settings/settings_screen.dart",
+      "l": 1128
+    },
+    {
+      "kind": "bottom_sheet",
+      "f": "lib/screens/settings/widgets/offline_list_tile.dart",
+      "l": 118
+    },
+    {
+      "kind": "bottom_sheet",
+      "f": "lib/screens/settings/widgets/slide_action_settings.dart",
+      "l": 26
+    },
+    {
+      "kind": "bottom_sheet",
+      "f": "lib/services/dialog_proxy.dart",
+      "l": 97
+    },
+    {
+      "kind": "bottom_sheet",
+      "f": "lib/services/dialog_proxy.dart",
+      "l": 106
+    },
+    {
+      "kind": "bottom_sheet",
+      "f": "lib/services/dialog_proxy.dart",
+      "l": 125
+    },
+    {
+      "kind": "bottom_sheet",
+      "f": "lib/services/dialog_proxy.dart",
+      "l": 159
+    },
+    {
+      "kind": "menu",
+      "f": "lib/screens/item/item_screen.dart",
+      "l": 593
+    },
+    {
+      "kind": "menu",
+      "f": "lib/screens/item/widgets/main_view.dart",
+      "l": 811
+    },
+    {
+      "kind": "menu",
+      "f": "lib/screens/item/widgets/main_view.dart",
+      "l": 817
+    },
+    {
+      "kind": "menu",
+      "f": "lib/screens/settings/settings_screen.dart",
+      "l": 132
+    },
+    {
+      "kind": "menu",
+      "f": "lib/screens/settings/settings_screen.dart",
+      "l": 164
+    },
+    {
+      "kind": "menu",
+      "f": "lib/screens/settings/settings_screen.dart",
+      "l": 201
+    },
+    {
+      "kind": "menu",
+      "f": "lib/screens/settings/settings_screen.dart",
+      "l": 241
+    },
+    {
+      "kind": "menu",
+      "f": "lib/screens/settings/settings_screen.dart",
+      "l": 417
+    },
+    {
+      "kind": "menu",
+      "f": "lib/screens/settings/widgets/language_settings.dart",
+      "l": 35
+    },
+    {
+      "kind": "menu",
+      "f": "lib/screens/settings/widgets/slide_action_settings.dart",
+      "l": 198
+    },
+    {
+      "kind": "menu",
+      "f": "lib/screens/settings/widgets/translation_language_settings.dart",
+      "l": 88
+    },
+    {
+      "kind": "menu",
+      "f": "lib/screens/widgets/custom_dropdown_menu.dart",
+      "l": 18
+    },
+    {
+      "kind": "picker",
+      "f": "lib/screens/search/widgets/date_time_range_filter_chip.dart",
+      "l": 27
+    },
+    {
+      "kind": "picker",
+      "f": "lib/screens/settings/settings_screen.dart",
+      "l": 1159
+    },
+    {
+      "kind": "snackbar",
+      "f": "lib/cubits/comments/comments_cubit.dart",
+      "l": 2372
+    },
+    {
+      "kind": "snackbar",
+      "f": "lib/extensions/context_extension.dart",
+      "l": 100
+    },
+    {
+      "kind": "snackbar",
+      "f": "lib/extensions/context_extension.dart",
+      "l": 123
+    },
+    {
+      "kind": "snackbar",
+      "f": "lib/extensions/item_action_mixin.dart",
+      "l": 120
+    },
+    {
+      "kind": "snackbar",
+      "f": "lib/extensions/item_action_mixin.dart",
+      "l": 124
+    },
+    {
+      "kind": "snackbar",
+      "f": "lib/extensions/item_action_mixin.dart",
+      "l": 175
+    },
+    {
+      "kind": "snackbar",
+      "f": "lib/extensions/item_action_mixin.dart",
+      "l": 202
+    },
+    {
+      "kind": "snackbar",
+      "f": "lib/extensions/item_action_mixin.dart",
+      "l": 212
+    },
+    {
+      "kind": "snackbar",
+      "f": "lib/extensions/item_action_mixin.dart",
+      "l": 267
+    },
+    {
+      "kind": "snackbar",
+      "f": "lib/extensions/item_action_mixin.dart",
+      "l": 278
+    },
+    {
+      "kind": "snackbar",
+      "f": "lib/extensions/item_action_mixin.dart",
+      "l": 317
+    },
+    {
+      "kind": "snackbar",
+      "f": "lib/extensions/item_action_mixin.dart",
+      "l": 320
+    },
+    {
+      "kind": "snackbar",
+      "f": "lib/extensions/item_action_mixin.dart",
+      "l": 370
+    },
+    {
+      "kind": "snackbar",
+      "f": "lib/screens/home/home_screen.dart",
+      "l": 213
+    },
+    {
+      "kind": "snackbar",
+      "f": "lib/screens/home/home_screen.dart",
+      "l": 237
+    },
+    {
+      "kind": "snackbar",
+      "f": "lib/screens/home/widgets/pinned_stories.dart",
+      "l": 41
+    },
+    {
+      "kind": "snackbar",
+      "f": "lib/screens/item/item_screen.dart",
+      "l": 96
+    },
+    {
+      "kind": "snackbar",
+      "f": "lib/screens/item/item_screen.dart",
+      "l": 149
+    },
+    {
+      "kind": "snackbar",
+      "f": "lib/screens/item/item_screen.dart",
+      "l": 279
+    },
+    {
+      "kind": "snackbar",
+      "f": "lib/screens/item/item_screen.dart",
+      "l": 297
+    },
+    {
+      "kind": "snackbar",
+      "f": "lib/screens/item/item_screen.dart",
+      "l": 322
+    },
+    {
+      "kind": "snackbar",
+      "f": "lib/screens/item/widgets/floating_skip_buttons.dart",
+      "l": 132
+    },
+    {
+      "kind": "snackbar",
+      "f": "lib/screens/item/widgets/login_dialog.dart",
+      "l": 29
+    },
+    {
+      "kind": "snackbar",
+      "f": "lib/screens/item/widgets/main_view.dart",
+      "l": 78
+    },
+    {
+      "kind": "snackbar",
+      "f": "lib/screens/item/widgets/main_view.dart",
+      "l": 268
+    },
+    {
+      "kind": "snackbar",
+      "f": "lib/screens/item/widgets/main_view.dart",
+      "l": 272
+    },
+    {
+      "kind": "snackbar",
+      "f": "lib/screens/item/widgets/main_view.dart",
+      "l": 301
+    },
+    {
+      "kind": "snackbar",
+      "f": "lib/screens/item/widgets/main_view.dart",
+      "l": 303
+    },
+    {
+      "kind": "snackbar",
+      "f": "lib/screens/item/widgets/main_view.dart",
+      "l": 305
+    },
+    {
+      "kind": "snackbar",
+      "f": "lib/screens/item/widgets/main_view.dart",
+      "l": 307
+    },
+    {
+      "kind": "snackbar",
+      "f": "lib/screens/item/widgets/main_view.dart",
+      "l": 318
+    },
+    {
+      "kind": "snackbar",
+      "f": "lib/screens/item/widgets/main_view.dart",
+      "l": 412
+    },
+    {
+      "kind": "snackbar",
+      "f": "lib/screens/item/widgets/main_view.dart",
+      "l": 415
+    },
+    {
+      "kind": "snackbar",
+      "f": "lib/screens/item/widgets/main_view.dart",
+      "l": 627
+    },
+    {
+      "kind": "snackbar",
+      "f": "lib/screens/item/widgets/more_popup_menu.dart",
+      "l": 49
+    },
+    {
+      "kind": "snackbar",
+      "f": "lib/screens/item/widgets/more_popup_menu.dart",
+      "l": 51
+    },
+    {
+      "kind": "snackbar",
+      "f": "lib/screens/item/widgets/more_popup_menu.dart",
+      "l": 53
+    },
+    {
+      "kind": "snackbar",
+      "f": "lib/screens/item/widgets/more_popup_menu.dart",
+      "l": 56
+    },
+    {
+      "kind": "snackbar",
+      "f": "lib/screens/item/widgets/more_popup_menu.dart",
+      "l": 58
+    },
+    {
+      "kind": "snackbar",
+      "f": "lib/screens/item/widgets/more_popup_menu.dart",
+      "l": 65
+    },
+    {
+      "kind": "snackbar",
+      "f": "lib/screens/item/widgets/pin_icon_button.dart",
+      "l": 46
+    },
+    {
+      "kind": "snackbar",
+      "f": "lib/screens/item/widgets/pin_icon_button.dart",
+      "l": 51
+    },
+    {
+      "kind": "snackbar",
+      "f": "lib/screens/item/widgets/poll_view.dart",
+      "l": 57
+    },
+    {
+      "kind": "snackbar",
+      "f": "lib/screens/item/widgets/poll_view.dart",
+      "l": 59
+    },
+    {
+      "kind": "snackbar",
+      "f": "lib/screens/item/widgets/poll_view.dart",
+      "l": 61
+    },
+    {
+      "kind": "snackbar",
+      "f": "lib/screens/item/widgets/poll_view.dart",
+      "l": 64
+    },
+    {
+      "kind": "snackbar",
+      "f": "lib/screens/item/widgets/poll_view.dart",
+      "l": 67
+    },
+    {
+      "kind": "snackbar",
+      "f": "lib/screens/item/widgets/poll_view.dart",
+      "l": 75
+    },
+    {
+      "kind": "snackbar",
+      "f": "lib/screens/logs/logs_screen.dart",
+      "l": 41
+    },
+    {
+      "kind": "snackbar",
+      "f": "lib/screens/profile/profile_screen.dart",
+      "l": 249
+    },
+    {
+      "kind": "snackbar",
+      "f": "lib/screens/profile/widgets/favorites_screen.dart",
+      "l": 53
+    },
+    {
+      "kind": "snackbar",
+      "f": "lib/screens/profile/widgets/favorites_screen.dart",
+      "l": 55
+    },
+    {
+      "kind": "snackbar",
+      "f": "lib/screens/settings/settings_screen.dart",
+      "l": 87
+    },
+    {
+      "kind": "snackbar",
+      "f": "lib/screens/settings/settings_screen.dart",
+      "l": 570
+    },
+    {
+      "kind": "snackbar",
+      "f": "lib/screens/settings/settings_screen.dart",
+      "l": 572
+    },
+    {
+      "kind": "snackbar",
+      "f": "lib/screens/settings/settings_screen.dart",
+      "l": 627
+    },
+    {
+      "kind": "snackbar",
+      "f": "lib/screens/settings/settings_screen.dart",
+      "l": 790
+    },
+    {
+      "kind": "snackbar",
+      "f": "lib/screens/settings/settings_screen.dart",
+      "l": 829
+    },
+    {
+      "kind": "snackbar",
+      "f": "lib/screens/settings/settings_screen.dart",
+      "l": 1164
+    },
+    {
+      "kind": "snackbar",
+      "f": "lib/screens/settings/settings_screen.dart",
+      "l": 1181
+    },
+    {
+      "kind": "snackbar",
+      "f": "lib/screens/settings/settings_screen.dart",
+      "l": 1190
+    },
+    {
+      "kind": "snackbar",
+      "f": "lib/screens/settings/settings_screen.dart",
+      "l": 1204
+    },
+    {
+      "kind": "snackbar",
+      "f": "lib/screens/settings/settings_screen.dart",
+      "l": 1234
+    },
+    {
+      "kind": "snackbar",
+      "f": "lib/screens/settings/widgets/enter_offline_mode_list_tile.dart",
+      "l": 26
+    },
+    {
+      "kind": "snackbar",
+      "f": "lib/screens/settings/widgets/enter_offline_mode_list_tile.dart",
+      "l": 28
+    },
+    {
+      "kind": "snackbar",
+      "f": "lib/screens/settings/widgets/proxy_settings_dialog.dart",
+      "l": 160
+    },
+    {
+      "kind": "snackbar",
+      "f": "lib/screens/share/share_screen.dart",
+      "l": 273
+    },
+    {
+      "kind": "snackbar",
+      "f": "lib/screens/share/share_screen.dart",
+      "l": 275
+    },
+    {
+      "kind": "snackbar",
+      "f": "lib/screens/submit/submit_screen.dart",
+      "l": 41
+    },
+    {
+      "kind": "snackbar",
+      "f": "lib/screens/submit/submit_screen.dart",
+      "l": 43
+    },
+    {
+      "kind": "snackbar",
+      "f": "lib/screens/widgets/countdown_reminder.dart",
+      "l": 101
+    },
+    {
+      "kind": "snackbar",
+      "f": "lib/screens/widgets/custom_linkify/custom_linkify.dart",
+      "l": 355
+    },
+    {
+      "kind": "snackbar",
+      "f": "lib/screens/widgets/stories_list_view.dart",
+      "l": 362
+    },
+    {
+      "kind": "snackbar",
+      "f": "lib/screens/widgets/stories_list_view.dart",
+      "l": 392
+    }
+  ],
+  "hardcoded_text": [],
+  "unsure": [
+    {
+      "what": "lib/screens/item/widgets/in_thread_search_icon_button.dart:24 & :66 \u2014 OpenContainer pushes an internal route displaying private _InThreadSearchView (full Scaffold); ambiguous whether it counts as a screen/nav entry."
+    },
+    {
+      "what": "lib/screens/widgets/tips/item_screen_tips.dart:40 & lib/screens/widgets/tips/share_screen_tips.dart:16 \u2014 OpenContainer transitions to inline Scaffold pages without dedicated screen widget classes."
+    },
+    {
+      "what": "lib/screens/widgets/onboarding_view.dart:9 & lib/screens/widgets/custom_tab_bar.dart:121 \u2014 OnboardingView is pushed via MaterialPageRoute(fullscreenDialog: true); included in screens/nav as a pushed full-page Scaffold, though fullscreenDialog: true blurs screen vs dialog."
+    },
+    {
+      "what": "lib/screens/profile/profile_screen.dart:18, lib/screens/profile/widgets/favorites_screen.dart:15, lib/screens/search/search_screen.dart:16, lib/screens/home/widgets/mobile_home_screen.dart:5, lib/screens/home/widgets/tablet_home_screen.dart:12 \u2014 Named *Screen but never routed or pushed (tabs, subviews, or bottom-sheet content), so omitted from screens."
+    },
+    {
+      "what": "lib/screens/settings/settings_screen.dart:746 & :752 \u2014 showColorPicker uses showDialog wrapping MaterialColorPicker; recorded as dialog at :746 rather than a separate picker entry."
+    },
+    {
+      "what": "lib/screens/widgets/web_view_bottom_sheet.dart:142 & lib/screens/widgets/offline_banner.dart:22 \u2014 Inline DraggableScrollableSheet and MaterialBanner embedded in widget trees rather than imperative modal/snackbar calls, so omitted from dialogs."
+    },
+    {
+      "what": "lib/cubits/preference/preference_cubit.dart:99-142 & HydratedCubit subclasses (EditCubit, HideCubit, RemoteConfigCubit, ReviewRequestCubit, SplitViewCubit, ThreadNavigationButtonCubit) initialized via HydratedStorage.build at lib/main.dart:68 \u2014 dynamic/framework-managed persistence delegating to PreferenceRepository or HydratedStorage."
+    },
+    {
+      "what": "lib/main.dart:41 & :45 \u2014 Top-level BehaviorSubject globals (selectNotificationSubject, siriSuggestionSubject) are reactive stream holders rather than state holder classes, so omitted from state."
+    },
+    {
+      "what": "lib/config/constants.dart:165 (Google favicon URL used by CachedNetworkImage in lib/screens/widgets/story_tile.dart:298 & lib/screens/widgets/link_preview/link_preview.dart:159,170,178), lib/services/image_ratio_provider.dart:11 (NetworkImage), and lib/screens/widgets/web_view_bottom_sheet.dart:77,117 (WebViewController.loadRequest) \u2014 image/webview loads rather than direct HTTP API requests, so omitted from api."
+    }
+  ]
+}

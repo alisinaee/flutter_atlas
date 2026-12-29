@@ -1,0 +1,356 @@
+{
+  "screens": [
+    {
+      "id": "LoginScreen",
+      "route": "/login",
+      "f": "lib/ui/auth/login/widgets/login_screen.dart",
+      "l": 14
+    },
+    {
+      "id": "HomeScreen",
+      "route": "/",
+      "f": "lib/ui/home/widgets/home_screen.dart",
+      "l": 21
+    },
+    {
+      "id": "SearchFormScreen",
+      "route": "/search",
+      "f": "lib/ui/search_form/widgets/search_form_screen.dart",
+      "l": 23
+    },
+    {
+      "id": "ResultsScreen",
+      "route": "/results",
+      "f": "lib/ui/results/widgets/results_screen.dart",
+      "l": 16
+    },
+    {
+      "id": "ActivitiesScreen",
+      "route": "/activities",
+      "f": "lib/ui/activities/widgets/activities_screen.dart",
+      "l": 20
+    },
+    {
+      "id": "BookingScreen",
+      "route": "/booking",
+      "f": "lib/ui/booking/widgets/booking_screen.dart",
+      "l": 14
+    }
+  ],
+  "nav": [
+    {
+      "from_widget": "GoRouter",
+      "to": "HomeScreen",
+      "f": "lib/routing/router.dart",
+      "l": 29
+    },
+    {
+      "from_widget": "_redirect",
+      "to": "LoginScreen",
+      "f": "lib/routing/router.dart",
+      "l": 130
+    },
+    {
+      "from_widget": "_redirect",
+      "to": "HomeScreen",
+      "f": "lib/routing/router.dart",
+      "l": 136
+    },
+    {
+      "from_widget": "ActivitiesHeader",
+      "to": "ResultsScreen",
+      "f": "lib/ui/activities/widgets/activities_header.dart",
+      "l": 35
+    },
+    {
+      "from_widget": "ActivitiesScreen",
+      "to": "ResultsScreen",
+      "f": "lib/ui/activities/widgets/activities_screen.dart",
+      "l": 54
+    },
+    {
+      "from_widget": "ActivitiesScreen",
+      "to": "BookingScreen",
+      "f": "lib/ui/activities/widgets/activities_screen.dart",
+      "l": 125
+    },
+    {
+      "from_widget": "LoginScreen",
+      "to": "HomeScreen",
+      "f": "lib/ui/auth/login/widgets/login_screen.dart",
+      "l": 96
+    },
+    {
+      "from_widget": "BookingScreen",
+      "to": "HomeScreen",
+      "f": "lib/ui/booking/widgets/booking_screen.dart",
+      "l": 42
+    },
+    {
+      "from_widget": "BookingScreen",
+      "to": "HomeScreen",
+      "f": "lib/ui/booking/widgets/booking_screen.dart",
+      "l": 86
+    },
+    {
+      "from_widget": "HomeButton",
+      "to": "HomeScreen",
+      "f": "lib/ui/core/ui/home_button.dart",
+      "l": 42
+    },
+    {
+      "from_widget": "HomeScreen",
+      "to": "SearchFormScreen",
+      "f": "lib/ui/home/widgets/home_screen.dart",
+      "l": 62
+    },
+    {
+      "from_widget": "HomeScreen",
+      "to": "BookingScreen",
+      "f": "lib/ui/home/widgets/home_screen.dart",
+      "l": 108
+    },
+    {
+      "from_widget": "ResultsScreen",
+      "to": "SearchFormScreen",
+      "f": "lib/ui/results/widgets/results_screen.dart",
+      "l": 50
+    },
+    {
+      "from_widget": "ResultsScreen",
+      "to": "ActivitiesScreen",
+      "f": "lib/ui/results/widgets/results_screen.dart",
+      "l": 102
+    },
+    {
+      "from_widget": "SearchFormScreen",
+      "to": "HomeScreen",
+      "f": "lib/ui/search_form/widgets/search_form_screen.dart",
+      "l": 33
+    },
+    {
+      "from_widget": "SearchFormSubmit",
+      "to": "ResultsScreen",
+      "f": "lib/ui/search_form/widgets/search_form_submit.dart",
+      "l": 81
+    }
+  ],
+  "api": [
+    {
+      "verb": "GET",
+      "path": "/continent",
+      "f": "lib/data/services/api/api_client.dart",
+      "l": 44
+    },
+    {
+      "verb": "GET",
+      "path": "/destination",
+      "f": "lib/data/services/api/api_client.dart",
+      "l": 66
+    },
+    {
+      "verb": "GET",
+      "path": "/destination/$ref/activity",
+      "f": "lib/data/services/api/api_client.dart",
+      "l": 88
+    },
+    {
+      "verb": "GET",
+      "path": "/booking",
+      "f": "lib/data/services/api/api_client.dart",
+      "l": 115
+    },
+    {
+      "verb": "GET",
+      "path": "/booking/$id",
+      "f": "lib/data/services/api/api_client.dart",
+      "l": 138
+    },
+    {
+      "verb": "POST",
+      "path": "/booking",
+      "f": "lib/data/services/api/api_client.dart",
+      "l": 158
+    },
+    {
+      "verb": "GET",
+      "path": "/user",
+      "f": "lib/data/services/api/api_client.dart",
+      "l": 179
+    },
+    {
+      "verb": "DELETE",
+      "path": "/booking/$id",
+      "f": "lib/data/services/api/api_client.dart",
+      "l": 199
+    },
+    {
+      "verb": "POST",
+      "path": "/login",
+      "f": "lib/data/services/api/auth_api_client.dart",
+      "l": 25
+    }
+  ],
+  "state": [
+    {
+      "id": "AuthRepository",
+      "kind": "ChangeNotifier",
+      "f": "lib/data/repositories/auth/auth_repository.dart",
+      "l": 9
+    },
+    {
+      "id": "AuthRepositoryDev",
+      "kind": "ChangeNotifier",
+      "f": "lib/data/repositories/auth/auth_repository_dev.dart",
+      "l": 8
+    },
+    {
+      "id": "AuthRepositoryRemote",
+      "kind": "ChangeNotifier",
+      "f": "lib/data/repositories/auth/auth_repository_remote.dart",
+      "l": 15
+    },
+    {
+      "id": "ActivitiesViewModel",
+      "kind": "ChangeNotifier",
+      "f": "lib/ui/activities/view_models/activities_viewmodel.dart",
+      "l": 15
+    },
+    {
+      "id": "BookingViewModel",
+      "kind": "ChangeNotifier",
+      "f": "lib/ui/booking/view_models/booking_viewmodel.dart",
+      "l": 17
+    },
+    {
+      "id": "HomeViewModel",
+      "kind": "ChangeNotifier",
+      "f": "lib/ui/home/view_models/home_viewmodel.dart",
+      "l": 17
+    },
+    {
+      "id": "ResultsViewModel",
+      "kind": "ChangeNotifier",
+      "f": "lib/ui/results/view_models/results_viewmodel.dart",
+      "l": 17
+    },
+    {
+      "id": "SearchFormViewModel",
+      "kind": "ChangeNotifier",
+      "f": "lib/ui/search_form/view_models/search_form_viewmodel.dart",
+      "l": 19
+    },
+    {
+      "id": "Command",
+      "kind": "ChangeNotifier",
+      "f": "lib/utils/command.dart",
+      "l": 27
+    },
+    {
+      "id": "Command0",
+      "kind": "ChangeNotifier",
+      "f": "lib/utils/command.dart",
+      "l": 75
+    },
+    {
+      "id": "Command1",
+      "kind": "ChangeNotifier",
+      "f": "lib/utils/command.dart",
+      "l": 88
+    }
+  ],
+  "storage": [
+    {
+      "op": "read",
+      "key": "TOKEN",
+      "f": "lib/data/services/shared_preferences_service.dart",
+      "l": 20
+    },
+    {
+      "op": "delete",
+      "key": "TOKEN",
+      "f": "lib/data/services/shared_preferences_service.dart",
+      "l": 34
+    },
+    {
+      "op": "write",
+      "key": "TOKEN",
+      "f": "lib/data/services/shared_preferences_service.dart",
+      "l": 38
+    }
+  ],
+  "dialogs": [
+    {
+      "kind": "snackbar",
+      "f": "lib/ui/activities/widgets/activities_screen.dart",
+      "l": 130
+    },
+    {
+      "kind": "snackbar",
+      "f": "lib/ui/auth/login/widgets/login_screen.dart",
+      "l": 101
+    },
+    {
+      "kind": "snackbar",
+      "f": "lib/ui/auth/logout/widgets/logout_button.dart",
+      "l": 74
+    },
+    {
+      "kind": "snackbar",
+      "f": "lib/ui/booking/widgets/booking_screen.dart",
+      "l": 101
+    },
+    {
+      "kind": "snackbar",
+      "f": "lib/ui/home/widgets/home_screen.dart",
+      "l": 141
+    },
+    {
+      "kind": "snackbar",
+      "f": "lib/ui/home/widgets/home_screen.dart",
+      "l": 148
+    },
+    {
+      "kind": "snackbar",
+      "f": "lib/ui/results/widgets/results_screen.dart",
+      "l": 107
+    },
+    {
+      "kind": "picker",
+      "f": "lib/ui/search_form/widgets/search_form_date.dart",
+      "l": 32
+    },
+    {
+      "kind": "snackbar",
+      "f": "lib/ui/search_form/widgets/search_form_submit.dart",
+      "l": 86
+    }
+  ],
+  "hardcoded_text": [],
+  "unsure": [
+    {
+      "what": "lib/ui/home/widgets/home_screen_container.dart:10 — HomeScreenContainer is the direct GoRoute builder target for '/' (lib/routing/router.dart:49); it owns HomeViewModel lifecycle and builds HomeScreen (line 33) rather than defining its own Scaffold."
+    },
+    {
+      "what": "lib/routing/router.dart:99 — Secondary child GoRoute '/booking/:id' also builds BookingScreen (lib/ui/booking/widgets/booking_screen.dart:14)."
+    },
+    {
+      "what": "lib/ui/core/ui/back_button.dart:43 — CustomBackButton calls context.pop() when onTap is null; the target screen depends on the runtime navigation stack (all current callers pass onTap)."
+    },
+    {
+      "what": "lib/ui/results/widgets/results_screen.dart:135 — _AppSearchBar calls context.pop() on tap (comment at line 134 says 'Navigate to SearchFormScreen and edit search'), whose target depends on the runtime navigation stack."
+    },
+    {
+      "what": "lib/ui/auth/login/view_models/login_viewmodel.dart:11 — LoginViewModel is a plain class without ChangeNotifier; it exposes a Command1 (ChangeNotifier) field."
+    },
+    {
+      "what": "lib/ui/auth/logout/view_models/logout_viewmodel.dart:11 — LogoutViewModel is a plain class without ChangeNotifier; it exposes a Command0 (ChangeNotifier) field."
+    },
+    {
+      "what": "lib/data/services/local/local_data_service.dart:60 — rootBundle.loadString(asset) reads read-only bundled asset files (assets/activities.json at line 49, assets/destinations.json at line 54) rather than mutable device storage."
+    },
+    {
+      "what": "lib/domain/use_cases/booking/booking_share_use_case.dart:21 — Share.share (invoked at line 39) triggers the native OS share sheet rather than a Flutter dialog or bottom sheet."
+    }
+  ]
+}

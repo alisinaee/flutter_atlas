@@ -1,0 +1,879 @@
+{
+  "screens": [
+    {
+      "id": "SplashPage",
+      "route": "SplashPage",
+      "f": "lib/ui/page/common/splash.dart",
+      "l": 18
+    },
+    {
+      "id": "UpdateApp",
+      "route": "",
+      "f": "lib/ui/page/common/updateApp.dart",
+      "l": 8
+    },
+    {
+      "id": "HomePage",
+      "route": "",
+      "f": "lib/ui/page/homePage.dart",
+      "l": 30
+    },
+    {
+      "id": "WelcomePage",
+      "route": "/WelcomePage",
+      "f": "lib/ui/page/Auth/selectAuthMethod.dart",
+      "l": 12
+    },
+    {
+      "id": "SignIn",
+      "route": "/SignIn",
+      "f": "lib/ui/page/Auth/signin.dart",
+      "l": 11
+    },
+    {
+      "id": "Signup",
+      "route": "/SignUp",
+      "f": "lib/ui/page/Auth/signup.dart",
+      "l": 16
+    },
+    {
+      "id": "ForgetPasswordPage",
+      "route": "/ForgetPasswordPage",
+      "f": "lib/ui/page/Auth/forgetPasswordPage.dart",
+      "l": 9
+    },
+    {
+      "id": "VerifyEmailPage",
+      "route": "/VerifyEmailPage",
+      "f": "lib/ui/page/Auth/verifyEmail.dart",
+      "l": 9
+    },
+    {
+      "id": "BookmarkPage",
+      "route": "",
+      "f": "lib/ui/page/bookmark/bookmarkPage.dart",
+      "l": 11
+    },
+    {
+      "id": "UsersListPage",
+      "route": "",
+      "f": "lib/ui/page/common/usersListPage.dart",
+      "l": 11
+    },
+    {
+      "id": "ComposeTweetPage",
+      "route": "/ComposeTweetPage",
+      "f": "lib/ui/page/feed/composeTweet/composeTweet.dart",
+      "l": 24
+    },
+    {
+      "id": "FeedPostDetail",
+      "route": "/FeedPostDetail",
+      "f": "lib/ui/page/feed/feedPostDetail.dart",
+      "l": 13
+    },
+    {
+      "id": "ImageViewPge",
+      "route": "/ImageViewPge",
+      "f": "lib/ui/page/feed/imageViewPage.dart",
+      "l": 12
+    },
+    {
+      "id": "SuggestedUsers",
+      "route": "",
+      "f": "lib/ui/page/feed/suggestedUsers.dart",
+      "l": 13
+    },
+    {
+      "id": "ChatScreenPage",
+      "route": "/ChatScreenPage",
+      "f": "lib/ui/page/message/chatScreenPage.dart",
+      "l": 11
+    },
+    {
+      "id": "ConversationInformation",
+      "route": "/ConversationInformation",
+      "f": "lib/ui/page/message/conversationInformation/conversationInformation.dart",
+      "l": 15
+    },
+    {
+      "id": "NewMessagePage",
+      "route": "/NewMessagePage",
+      "f": "lib/ui/page/message/newMessagePage.dart",
+      "l": 12
+    },
+    {
+      "id": "EditProfilePage",
+      "route": "",
+      "f": "lib/ui/page/profile/EditProfilePage.dart",
+      "l": 14
+    },
+    {
+      "id": "FollowerListPage",
+      "route": "/FollowerListPage",
+      "f": "lib/ui/page/profile/follow/followerListPage.dart",
+      "l": 9
+    },
+    {
+      "id": "FollowingListPage",
+      "route": "",
+      "f": "lib/ui/page/profile/follow/followingListPage.dart",
+      "l": 9
+    },
+    {
+      "id": "ProfileImageView",
+      "route": "",
+      "f": "lib/ui/page/profile/profileImageView.dart",
+      "l": 8
+    },
+    {
+      "id": "ProfilePage",
+      "route": "/ProfilePage",
+      "f": "lib/ui/page/profile/profilePage.dart",
+      "l": 28
+    },
+    {
+      "id": "ScanScreen",
+      "route": "",
+      "f": "lib/ui/page/profile/qrCode/scanner.dart",
+      "l": 18
+    },
+    {
+      "id": "SearchPage",
+      "route": "/SearchPage",
+      "f": "lib/ui/page/search/SearchPage.dart",
+      "l": 14
+    },
+    {
+      "id": "SettingsAndPrivacyPage",
+      "route": "/SettingsAndPrivacyPage",
+      "f": "lib/ui/page/settings/settingsAndPrivacyPage.dart",
+      "l": 12
+    },
+    {
+      "id": "AccountSettingsPage",
+      "route": "/AccountSettingsPage",
+      "f": "lib/ui/page/settings/accountSettings/accountSettingsPage.dart",
+      "l": 10
+    },
+    {
+      "id": "PrivacyAndSaftyPage",
+      "route": "/PrivacyAndSaftyPage",
+      "f": "lib/ui/page/settings/accountSettings/privacyAndSafety/privacyAndSafetyPage.dart",
+      "l": 10
+    },
+    {
+      "id": "NotificationPage",
+      "route": "/NotificationPage",
+      "f": "lib/ui/page/settings/accountSettings/notifications/notificationPage.dart",
+      "l": 10
+    },
+    {
+      "id": "ContentPrefrencePage",
+      "route": "/ContentPrefrencePage",
+      "f": "lib/ui/page/settings/accountSettings/contentPrefrences/contentPreference.dart",
+      "l": 10
+    },
+    {
+      "id": "DisplayAndSoundPage",
+      "route": "/DisplayAndSoundPage",
+      "f": "lib/ui/page/settings/accountSettings/displaySettings/displayAndSoundPage.dart",
+      "l": 9
+    },
+    {
+      "id": "DirectMessagesPage",
+      "route": "/DirectMessagesPage",
+      "f": "lib/ui/page/settings/accountSettings/privacyAndSafety/directMessage/directMessage.dart",
+      "l": 10
+    },
+    {
+      "id": "TrendsPage",
+      "route": "/TrendsPage",
+      "f": "lib/ui/page/settings/accountSettings/contentPrefrences/trends/trendsPage.dart",
+      "l": 11
+    },
+    {
+      "id": "DataUsagePage",
+      "route": "/DataUsagePage",
+      "f": "lib/ui/page/settings/accountSettings/dataUsage/dataUsagePage.dart",
+      "l": 9
+    },
+    {
+      "id": "AccessibilityPage",
+      "route": "/AccessibilityPage",
+      "f": "lib/ui/page/settings/accountSettings/accessibility/accessibility.dart",
+      "l": 9
+    },
+    {
+      "id": "ProxyPage",
+      "route": "/ProxyPage",
+      "f": "lib/ui/page/settings/accountSettings/proxy/proxyPage.dart",
+      "l": 7
+    },
+    {
+      "id": "AboutPage",
+      "route": "/AboutPage",
+      "f": "lib/ui/page/settings/accountSettings/about/aboutTwitter.dart",
+      "l": 9
+    },
+    {
+      "id": "ShareWidget",
+      "route": "",
+      "f": "lib/widgets/share_widget.dart",
+      "l": 11
+    }
+  ],
+  "nav": [
+    {
+      "from_widget": "MyApp",
+      "to": "SplashPage",
+      "f": "lib/main.dart",
+      "l": 53
+    },
+    {
+      "from_widget": "WelcomePage",
+      "to": "Signup",
+      "f": "lib/ui/page/Auth/selectAuthMethod.dart",
+      "l": 28
+    },
+    {
+      "from_widget": "WelcomePage",
+      "to": "SignIn",
+      "f": "lib/ui/page/Auth/selectAuthMethod.dart",
+      "l": 76
+    },
+    {
+      "from_widget": "SignIn",
+      "to": "ForgetPasswordPage",
+      "f": "lib/ui/page/Auth/signin.dart",
+      "l": 54
+    },
+    {
+      "from_widget": "SidebarMenu",
+      "to": "ProfilePage",
+      "f": "lib/ui/page/common/sidebar.dart",
+      "l": 62
+    },
+    {
+      "from_widget": "SidebarMenu",
+      "to": "FollowerListPage",
+      "f": "lib/ui/page/common/sidebar.dart",
+      "l": 129
+    },
+    {
+      "from_widget": "SidebarMenu",
+      "to": "FollowingListPage",
+      "f": "lib/ui/page/common/sidebar.dart",
+      "l": 139
+    },
+    {
+      "from_widget": "SidebarMenu",
+      "to": "ScanScreen",
+      "f": "lib/ui/page/common/sidebar.dart",
+      "l": 215
+    },
+    {
+      "from_widget": "SidebarMenu",
+      "to": "ProfilePage",
+      "f": "lib/ui/page/common/sidebar.dart",
+      "l": 265
+    },
+    {
+      "from_widget": "SidebarMenu",
+      "to": "BookmarkPage",
+      "f": "lib/ui/page/common/sidebar.dart",
+      "l": 273
+    },
+    {
+      "from_widget": "SidebarMenu",
+      "to": "SettingsAndPrivacyPage",
+      "f": "lib/ui/page/common/sidebar.dart",
+      "l": 281
+    },
+    {
+      "from_widget": "SplashPage",
+      "to": "UpdateApp",
+      "f": "lib/ui/page/common/splash.dart",
+      "l": 72
+    },
+    {
+      "from_widget": "UpdateApp",
+      "to": "SplashPage",
+      "f": "lib/ui/page/common/updateApp.dart",
+      "l": 37
+    },
+    {
+      "from_widget": "UserTile",
+      "to": "ProfilePage",
+      "f": "lib/ui/page/common/widget/userListWidget.dart",
+      "l": 111
+    },
+    {
+      "from_widget": "UserTile",
+      "to": "ProfilePage",
+      "f": "lib/ui/page/common/widget/userListWidget.dart",
+      "l": 116
+    },
+    {
+      "from_widget": "FeedPage",
+      "to": "ComposeTweetPage",
+      "f": "lib/ui/page/feed/feedPage.dart",
+      "l": 26
+    },
+    {
+      "from_widget": "FeedPostDetail",
+      "to": "ComposeTweetPage",
+      "f": "lib/ui/page/feed/feedPostDetail.dart",
+      "l": 43
+    },
+    {
+      "from_widget": "FeedPostDetail",
+      "to": "ImageViewPge",
+      "f": "lib/ui/page/feed/feedPostDetail.dart",
+      "l": 76
+    },
+    {
+      "from_widget": "HomePage",
+      "to": "ChatScreenPage",
+      "f": "lib/ui/page/homePage.dart",
+      "l": 113
+    },
+    {
+      "from_widget": "HomePage",
+      "to": "FeedPostDetail",
+      "f": "lib/ui/page/homePage.dart",
+      "l": 127
+    },
+    {
+      "from_widget": "HomePage",
+      "to": "ProfilePage",
+      "f": "lib/ui/page/homePage.dart",
+      "l": 174
+    },
+    {
+      "from_widget": "HomePage",
+      "to": "FeedPostDetail",
+      "f": "lib/ui/page/homePage.dart",
+      "l": 178
+    },
+    {
+      "from_widget": "ChatListPage",
+      "to": "ChatScreenPage",
+      "f": "lib/ui/page/message/chatListPage.dart",
+      "l": 92
+    },
+    {
+      "from_widget": "ChatListPage",
+      "to": "ProfilePage",
+      "f": "lib/ui/page/message/chatListPage.dart",
+      "l": 96
+    },
+    {
+      "from_widget": "ChatListPage",
+      "to": "NewMessagePage",
+      "f": "lib/ui/page/message/chatListPage.dart",
+      "l": 143
+    },
+    {
+      "from_widget": "ChatListPage",
+      "to": "DirectMessagesPage",
+      "f": "lib/ui/page/message/chatListPage.dart",
+      "l": 156
+    },
+    {
+      "from_widget": "ChatScreenPage",
+      "to": "ConversationInformation",
+      "f": "lib/ui/page/message/chatScreenPage.dart",
+      "l": 260
+    },
+    {
+      "from_widget": "ConversationInformation",
+      "to": "ProfilePage",
+      "f": "lib/ui/page/message/conversationInformation/conversationInformation.dart",
+      "l": 30
+    },
+    {
+      "from_widget": "NewMessagePage",
+      "to": "ChatScreenPage",
+      "f": "lib/ui/page/message/newMessagePage.dart",
+      "l": 35
+    },
+    {
+      "from_widget": "NotificationPage",
+      "to": "NotificationPage",
+      "f": "lib/ui/page/notification/notificationPage.dart",
+      "l": 38
+    },
+    {
+      "from_widget": "_UserCard",
+      "to": "ProfilePage",
+      "f": "lib/ui/page/notification/widget/follow_notification_tile.dart",
+      "l": 116
+    },
+    {
+      "from_widget": "PostLikeTile",
+      "to": "ProfilePage",
+      "f": "lib/ui/page/notification/widget/post_like_tile.dart",
+      "l": 79
+    },
+    {
+      "from_widget": "PostLikeTile",
+      "to": "FeedPostDetail",
+      "f": "lib/ui/page/notification/widget/post_like_tile.dart",
+      "l": 110
+    },
+    {
+      "from_widget": "ProfilePage",
+      "to": "ScanScreen",
+      "f": "lib/ui/page/profile/profilePage.dart",
+      "l": 89
+    },
+    {
+      "from_widget": "ProfilePage",
+      "to": "ProfileImageView",
+      "f": "lib/ui/page/profile/profilePage.dart",
+      "l": 154
+    },
+    {
+      "from_widget": "ProfilePage",
+      "to": "ChatScreenPage",
+      "f": "lib/ui/page/profile/profilePage.dart",
+      "l": 180
+    },
+    {
+      "from_widget": "ProfilePage",
+      "to": "EditProfilePage",
+      "f": "lib/ui/page/profile/profilePage.dart",
+      "l": 215
+    },
+    {
+      "from_widget": "ProfilePage",
+      "to": "ComposeTweetPage",
+      "f": "lib/ui/page/profile/profilePage.dart",
+      "l": 276
+    },
+    {
+      "from_widget": "UserNameRowWidget",
+      "to": "FollowerListPage",
+      "f": "lib/ui/page/profile/profilePage.dart",
+      "l": 614
+    },
+    {
+      "from_widget": "UserNameRowWidget",
+      "to": "FollowingListPage",
+      "f": "lib/ui/page/profile/profilePage.dart",
+      "l": 625
+    },
+    {
+      "from_widget": "ScanScreen",
+      "to": "ProfilePage",
+      "f": "lib/ui/page/profile/qrCode/scanner.dart",
+      "l": 180
+    },
+    {
+      "from_widget": "SearchPage",
+      "to": "TrendsPage",
+      "f": "lib/ui/page/search/SearchPage.dart",
+      "l": 34
+    },
+    {
+      "from_widget": "_UserTile",
+      "to": "ProfilePage",
+      "f": "lib/ui/page/search/SearchPage.dart",
+      "l": 80
+    },
+    {
+      "from_widget": "SettingsAndPrivacyPage",
+      "to": "AccountSettingsPage",
+      "f": "lib/ui/page/settings/settingsAndPrivacyPage.dart",
+      "l": 29
+    },
+    {
+      "from_widget": "SettingsAndPrivacyPage",
+      "to": "PrivacyAndSaftyPage",
+      "f": "lib/ui/page/settings/settingsAndPrivacyPage.dart",
+      "l": 34
+    },
+    {
+      "from_widget": "SettingsAndPrivacyPage",
+      "to": "NotificationPage",
+      "f": "lib/ui/page/settings/settingsAndPrivacyPage.dart",
+      "l": 36
+    },
+    {
+      "from_widget": "SettingsAndPrivacyPage",
+      "to": "ContentPrefrencePage",
+      "f": "lib/ui/page/settings/settingsAndPrivacyPage.dart",
+      "l": 38
+    },
+    {
+      "from_widget": "SettingsAndPrivacyPage",
+      "to": "DisplayAndSoundPage",
+      "f": "lib/ui/page/settings/settingsAndPrivacyPage.dart",
+      "l": 44
+    },
+    {
+      "from_widget": "SettingsAndPrivacyPage",
+      "to": "DataUsagePage",
+      "f": "lib/ui/page/settings/settingsAndPrivacyPage.dart",
+      "l": 46
+    },
+    {
+      "from_widget": "SettingsAndPrivacyPage",
+      "to": "AccessibilityPage",
+      "f": "lib/ui/page/settings/settingsAndPrivacyPage.dart",
+      "l": 47
+    },
+    {
+      "from_widget": "SettingsAndPrivacyPage",
+      "to": "ProxyPage",
+      "f": "lib/ui/page/settings/settingsAndPrivacyPage.dart",
+      "l": 49
+    },
+    {
+      "from_widget": "SettingsAndPrivacyPage",
+      "to": "AboutPage",
+      "f": "lib/ui/page/settings/settingsAndPrivacyPage.dart",
+      "l": 50
+    },
+    {
+      "from_widget": "AccountSettingsPage",
+      "to": "VerifyEmailPage",
+      "f": "lib/ui/page/settings/accountSettings/accountSettingsPage.dart",
+      "l": 34
+    },
+    {
+      "from_widget": "ContentPrefrencePage",
+      "to": "TrendsPage",
+      "f": "lib/ui/page/settings/accountSettings/contentPrefrences/contentPreference.dart",
+      "l": 26
+    },
+    {
+      "from_widget": "PrivacyAndSaftyPage",
+      "to": "DirectMessagesPage",
+      "f": "lib/ui/page/settings/accountSettings/privacyAndSafety/privacyAndSafetyPage.dart",
+      "l": 42
+    },
+    {
+      "from_widget": "AboutPage",
+      "to": "LicensePage",
+      "f": "lib/ui/page/settings/accountSettings/about/aboutTwitter.dart",
+      "l": 55
+    },
+    {
+      "from_widget": "Tweet",
+      "to": "FeedPostDetail",
+      "f": "lib/widgets/tweet/tweet.dart",
+      "l": 54
+    },
+    {
+      "from_widget": "_TweetBody",
+      "to": "ProfilePage",
+      "f": "lib/widgets/tweet/tweet.dart",
+      "l": 191
+    },
+    {
+      "from_widget": "_TweetDetailBody",
+      "to": "ProfilePage",
+      "f": "lib/widgets/tweet/tweet.dart",
+      "l": 332
+    },
+    {
+      "from_widget": "ParentTweetWidget",
+      "to": "FeedPostDetail",
+      "f": "lib/widgets/tweet/widgets/parentTweet.dart",
+      "l": 25
+    },
+    {
+      "from_widget": "RetweetWidget",
+      "to": "FeedPostDetail",
+      "f": "lib/widgets/tweet/widgets/retweetWidget.dart",
+      "l": 130
+    },
+    {
+      "from_widget": "TweetBottomSheet",
+      "to": "ComposeTweetPage",
+      "f": "lib/widgets/tweet/widgets/tweetBottomSheet.dart",
+      "l": 467
+    },
+    {
+      "from_widget": "TweetBottomSheet",
+      "to": "ShareWidget",
+      "f": "lib/widgets/tweet/widgets/tweetBottomSheet.dart",
+      "l": 559
+    },
+    {
+      "from_widget": "TweetIconsRow",
+      "to": "ComposeTweetPage",
+      "f": "lib/widgets/tweet/widgets/tweetIconsRow.dart",
+      "l": 54
+    },
+    {
+      "from_widget": "TweetIconsRow",
+      "to": "UsersListPage",
+      "f": "lib/widgets/tweet/widgets/tweetIconsRow.dart",
+      "l": 246
+    },
+    {
+      "from_widget": "TweetImage",
+      "to": "ImageViewPge",
+      "f": "lib/widgets/tweet/widgets/tweetImage.dart",
+      "l": 38
+    }
+  ],
+  "api": [
+    {
+      "verb": "POST",
+      "path": "https://fcm.googleapis.com/fcm/send",
+      "f": "lib/state/chats/chatState.dart",
+      "l": 317
+    },
+    {
+      "verb": "POST",
+      "path": "https://fcm.googleapis.com/fcm/send",
+      "f": "lib/ui/page/feed/composeTweet/state/composeTweetState.dart",
+      "l": 192
+    },
+    {
+      "verb": "GET",
+      "path": "https://noembed.com/embed?url=",
+      "f": "lib/widgets/url_text/custom_link_media_info.dart",
+      "l": 35
+    }
+  ],
+  "state": [
+    {
+      "id": "AppState",
+      "kind": "ChangeNotifier",
+      "f": "lib/state/appState.dart",
+      "l": 3
+    },
+    {
+      "id": "AuthState",
+      "kind": "ChangeNotifier",
+      "f": "lib/state/authState.dart",
+      "l": 21
+    },
+    {
+      "id": "TweetBaseState",
+      "kind": "ChangeNotifier",
+      "f": "lib/state/base/tweetBaseState.dart",
+      "l": 10
+    },
+    {
+      "id": "BookmarkState",
+      "kind": "ChangeNotifier",
+      "f": "lib/state/bookmarkState.dart",
+      "l": 11
+    },
+    {
+      "id": "ChatState",
+      "kind": "ChangeNotifier",
+      "f": "lib/state/chats/chatState.dart",
+      "l": 12
+    },
+    {
+      "id": "FeedState",
+      "kind": "ChangeNotifier",
+      "f": "lib/state/feedState.dart",
+      "l": 18
+    },
+    {
+      "id": "NotificationState",
+      "kind": "ChangeNotifier",
+      "f": "lib/state/notificationState.dart",
+      "l": 17
+    },
+    {
+      "id": "ProfileState",
+      "kind": "ChangeNotifier",
+      "f": "lib/state/profile_state.dart",
+      "l": 11
+    },
+    {
+      "id": "SearchState",
+      "kind": "ChangeNotifier",
+      "f": "lib/state/searchState.dart",
+      "l": 7
+    },
+    {
+      "id": "SuggestionsState",
+      "kind": "ChangeNotifier",
+      "f": "lib/state/suggestionUserState.dart",
+      "l": 5
+    },
+    {
+      "id": "ComposeTweetState",
+      "kind": "ChangeNotifier",
+      "f": "lib/ui/page/feed/composeTweet/state/composeTweetState.dart",
+      "l": 11
+    },
+    {
+      "id": "FollowListState",
+      "kind": "ChangeNotifier",
+      "f": "lib/ui/page/profile/follow/followListState.dart",
+      "l": 10
+    }
+  ],
+  "storage": [
+    {
+      "op": "read",
+      "key": "UserPreferenceKey.UserName",
+      "f": "lib/helper/shared_prefrence_helper.dart",
+      "l": 17
+    },
+    {
+      "op": "delete",
+      "key": "*",
+      "f": "lib/helper/shared_prefrence_helper.dart",
+      "l": 21
+    },
+    {
+      "op": "write",
+      "key": "UserPreferenceKey.UserProfile",
+      "f": "lib/helper/shared_prefrence_helper.dart",
+      "l": 25
+    },
+    {
+      "op": "read",
+      "key": "UserPreferenceKey.UserProfile",
+      "f": "lib/helper/shared_prefrence_helper.dart",
+      "l": 31
+    },
+    {
+      "op": "write",
+      "key": "key",
+      "f": "lib/helper/shared_prefrence_helper.dart",
+      "l": 38
+    },
+    {
+      "op": "read",
+      "key": "key",
+      "f": "lib/helper/shared_prefrence_helper.dart",
+      "l": 43
+    },
+    {
+      "op": "write",
+      "key": "path",
+      "f": "lib/ui/page/profile/qrCode/scanner.dart",
+      "l": 85
+    },
+    {
+      "op": "write",
+      "key": "path",
+      "f": "lib/widgets/share_widget.dart",
+      "l": 71
+    }
+  ],
+  "dialogs": [
+    {
+      "kind": "snackbar",
+      "f": "lib/helper/utility.dart",
+      "l": 236
+    },
+    {
+      "kind": "picker",
+      "f": "lib/ui/page/feed/composeTweet/widget/composeBottomIconWidget.dart",
+      "l": 115
+    },
+    {
+      "kind": "picker",
+      "f": "lib/ui/page/profile/EditProfilePage.dart",
+      "l": 184
+    },
+    {
+      "kind": "bottom_sheet",
+      "f": "lib/ui/page/profile/EditProfilePage.dart",
+      "l": 250
+    },
+    {
+      "kind": "picker",
+      "f": "lib/ui/page/profile/EditProfilePage.dart",
+      "l": 297
+    },
+    {
+      "kind": "menu",
+      "f": "lib/ui/page/profile/profileImageView.dart",
+      "l": 30
+    },
+    {
+      "kind": "menu",
+      "f": "lib/ui/page/profile/profilePage.dart",
+      "l": 84
+    },
+    {
+      "kind": "bottom_sheet",
+      "f": "lib/ui/page/settings/accountSettings/accessibility/accessibility.dart",
+      "l": 17
+    },
+    {
+      "kind": "bottom_sheet",
+      "f": "lib/ui/page/settings/accountSettings/contentPrefrences/trends/trendsPage.dart",
+      "l": 16
+    },
+    {
+      "kind": "bottom_sheet",
+      "f": "lib/ui/page/settings/accountSettings/dataUsage/dataUsagePage.dart",
+      "l": 17
+    },
+    {
+      "kind": "bottom_sheet",
+      "f": "lib/ui/page/settings/accountSettings/displaySettings/displayAndSoundPage.dart",
+      "l": 17
+    },
+    {
+      "kind": "bottom_sheet",
+      "f": "lib/widgets/tweet/widgets/tweetBottomSheet.dart",
+      "l": 45
+    },
+    {
+      "kind": "dialog",
+      "f": "lib/widgets/tweet/widgets/tweetBottomSheet.dart",
+      "l": 120
+    },
+    {
+      "kind": "dialog",
+      "f": "lib/widgets/tweet/widgets/tweetBottomSheet.dart",
+      "l": 248
+    },
+    {
+      "kind": "bottom_sheet",
+      "f": "lib/widgets/tweet/widgets/tweetBottomSheet.dart",
+      "l": 389
+    },
+    {
+      "kind": "bottom_sheet",
+      "f": "lib/widgets/tweet/widgets/tweetBottomSheet.dart",
+      "l": 476
+    },
+    {
+      "kind": "snackbar",
+      "f": "lib/widgets/tweet/widgets/tweetBottomSheet.dart",
+      "l": 524
+    }
+  ],
+  "hardcoded_text": [],
+  "unsure": [
+    {
+      "what": "lib/ui/page/common/splash.dart:155-157: SplashPage.build swaps inline between WelcomePage and HomePage based on AuthState.authStatus without a Navigator call."
+    },
+    {
+      "what": "lib/ui/page/Auth/selectAuthMethod.dart:111: WelcomePage.build swaps inline to HomePage when logged in without a Navigator call."
+    },
+    {
+      "what": "lib/ui/page/homePage.dart:213: HomePage.build returns SuggestedUsers inline when SuggestionsState.displaySuggestions is true without a Navigator call."
+    },
+    {
+      "what": "lib/ui/page/settings/widgets/settingsRowWidget.dart:42: SettingRowWidget calls Navigator.pushNamed(context, '/$navigateTo') with a runtime parameter; all static callers with non-null navigateTo are recorded in nav."
+    },
+    {
+      "what": "lib/ui/page/common/sidebar.dart:244: SidebarMenu._navigateTo calls Navigator.of(context).pushNamed('/$path') with a runtime parameter; its single static caller (line 281 -> SettingsAndPrivacyPage) is recorded in nav."
+    },
+    {
+      "what": "lib/ui/page/feed/composeTweet/composeTweet.dart:181 and lib/widgets/tweet/widgets/tweetTranslation.dart:43: GoogleTranslator().translate(...) makes external HTTP requests inside the translator package rather than direct HTTP calls in lib/."
+    },
+    {
+      "what": "lib/helper/utility.dart:224: Utility.customSnackBar wraps ScaffoldMessenger.of(context).showSnackBar (recorded at line 236) and is called from 20 sites across utility.dart, authState.dart, forgetPasswordPage.dart, signup.dart, and EditProfilePage.dart."
+    }
+  ]
+}

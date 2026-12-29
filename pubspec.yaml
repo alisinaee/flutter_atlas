@@ -1,0 +1,19 @@
+name: flutter_atlas
+description: Scans a Flutter project and maps its screens, navigation, state, API calls, storage and files, with the source line for every fact.
+version: 0.1.0-dev.1
+environment:
+  sdk: ^3.9.0
+executables:
+  flutter_atlas:
+dependencies:
+  analyzer: ^14.5.0
+  args: ^2.7.0
+  crypto: ^3.0.6
+  dart_mcp: ^0.5.2
+  glob: ^2.1.3
+  path: ^1.9.0
+  xml: ^7.0.0
+  yaml: ^3.1.3
+dev_dependencies:
+  lints: ^6.0.0
+  test: ^1.25.0

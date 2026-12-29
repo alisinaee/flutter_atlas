@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "flutter-atlas": {
+      "command": "flutter_atlas",
+      "args": [
+        "mcp"
+      ]
+    }
+  }
+}

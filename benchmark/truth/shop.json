@@ -1,0 +1,1793 @@
+{
+ "screens": [
+  {
+   "id": "MainView",
+   "route": "/"
+  },
+  {
+   "id": "HomeView",
+   "route": "tab 0"
+  },
+  {
+   "id": "CategoryView",
+   "route": "tab 1"
+  },
+  {
+   "id": "CartView",
+   "route": "tab 2"
+  },
+  {
+   "id": "OtherView",
+   "route": "tab 3"
+  },
+  {
+   "id": "SignInView",
+   "route": "/sign-in"
+  },
+  {
+   "id": "SignUpScreen",
+   "route": "/sign-up"
+  },
+  {
+   "id": "ProductDetailsView",
+   "route": "/product-details"
+  },
+  {
+   "id": "UserProfileScreen",
+   "route": "/user-profile"
+  },
+  {
+   "id": "OrderCheckoutView",
+   "route": "/order-checkout"
+  },
+  {
+   "id": "DeliveryInfoView",
+   "route": "/delivery-details"
+  },
+  {
+   "id": "OrderView",
+   "route": "/orders"
+  },
+  {
+   "id": "SettingsView",
+   "route": "/settings"
+  },
+  {
+   "id": "NotificationView",
+   "route": "/notifications"
+  },
+  {
+   "id": "AboutView",
+   "route": "/about"
+  },
+  {
+   "id": "FilterView",
+   "route": "/filter"
+  }
+ ],
+ "nav": [
+  {
+   "from_widget": "HomeView",
+   "to": "UserProfileScreen",
+   "f": "lib/features/home/presentation/views/home_view.dart",
+   "l": 70
+  },
+  {
+   "from_widget": "HomeView",
+   "to": "UserProfileScreen",
+   "f": "lib/features/home/presentation/views/home_view.dart",
+   "l": 84
+  },
+  {
+   "from_widget": "HomeView",
+   "to": "SignInView",
+   "f": "lib/features/home/presentation/views/home_view.dart",
+   "l": 135
+  },
+  {
+   "from_widget": "HomeView",
+   "to": "FilterView",
+   "f": "lib/features/home/presentation/views/home_view.dart",
+   "l": 246
+  },
+  {
+   "from_widget": "OtherView",
+   "to": "UserProfileScreen",
+   "f": "lib/features/account/presentation/views/other/other_view.dart",
+   "l": 31
+  },
+  {
+   "from_widget": "OtherView",
+   "to": "SignInView",
+   "f": "lib/features/account/presentation/views/other/other_view.dart",
+   "l": 69
+  },
+  {
+   "from_widget": "OtherView",
+   "to": "UserProfileScreen",
+   "f": "lib/features/account/presentation/views/other/other_view.dart",
+   "l": 102
+  },
+  {
+   "from_widget": "OtherView",
+   "to": "SignInView",
+   "f": "lib/features/account/presentation/views/other/other_view.dart",
+   "l": 107
+  },
+  {
+   "from_widget": "OtherView",
+   "to": "OrderView",
+   "f": "lib/features/account/presentation/views/other/other_view.dart",
+   "l": 121
+  },
+  {
+   "from_widget": "OtherView",
+   "to": "DeliveryInfoView",
+   "f": "lib/features/account/presentation/views/other/other_view.dart",
+   "l": 138
+  },
+  {
+   "from_widget": "OtherView",
+   "to": "SettingsView",
+   "f": "lib/features/account/presentation/views/other/other_view.dart",
+   "l": 152
+  },
+  {
+   "from_widget": "OtherView",
+   "to": "NotificationView",
+   "f": "lib/features/account/presentation/views/other/other_view.dart",
+   "l": 159
+  },
+  {
+   "from_widget": "OtherView",
+   "to": "AboutView",
+   "f": "lib/features/account/presentation/views/other/other_view.dart",
+   "l": 166
+  },
+  {
+   "from_widget": "SignInView",
+   "to": "MainView",
+   "f": "lib/features/auth/presentation/views/authentication/signin_view.dart",
+   "l": 42
+  },
+  {
+   "from_widget": "SignInView",
+   "to": "SignUpScreen",
+   "f": "lib/features/auth/presentation/views/authentication/signin_view.dart",
+   "l": 155
+  },
+  {
+   "from_widget": "SignUpScreen",
+   "to": "MainView",
+   "f": "lib/features/auth/presentation/views/authentication/signup_view.dart",
+   "l": 42
+  },
+  {
+   "from_widget": "ProductDetailsView",
+   "to": "OrderCheckoutView",
+   "f": "lib/features/products/presentation/views/product_details_view.dart",
+   "l": 230
+  },
+  {
+   "from_widget": "ProductCard",
+   "to": "ProductDetailsView",
+   "f": "lib/features/products/presentation/widgets/product_card.dart",
+   "l": 34
+  },
+  {
+   "from_widget": "CartItemCard",
+   "to": "ProductDetailsView",
+   "f": "lib/features/cart/presentation/widgets/cart_item_card.dart",
+   "l": 41
+  },
+  {
+   "from_widget": "CartView",
+   "to": "OrderCheckoutView",
+   "f": "lib/features/cart/presentation/views/cart_view.dart",
+   "l": 151
+  },
+  {
+   "from_widget": "OrderCheckoutView",
+   "to": "DeliveryInfoView",
+   "f": "lib/features/orders/presentation/views/order_checkout_view.dart",
+   "l": 108
+  }
+ ],
+ "api": [
+  {
+   "verb": "POST",
+   "path": "/authentication/local/sign-in",
+   "f": "lib/features/auth/data/data_sources/remote/user_remote_data_source.dart",
+   "l": 24
+  },
+  {
+   "verb": "POST",
+   "path": "/authentication/local/sign-up",
+   "f": "lib/features/auth/data/data_sources/remote/user_remote_data_source.dart",
+   "l": 44
+  },
+  {
+   "verb": "POST",
+   "path": "/carts",
+   "f": "lib/features/cart/data/data_sources/remote/cart_remote_data_source.dart",
+   "l": 23
+  },
+  {
+   "verb": "POST",
+   "path": "/carts/sync",
+   "f": "lib/features/cart/data/data_sources/remote/cart_remote_data_source.dart",
+   "l": 40
+  },
+  {
+   "verb": "GET",
+   "path": "/categories",
+   "f": "lib/features/categories/data/data_sources/remote/category_remote_data_source.dart",
+   "l": 20
+  },
+  {
+   "verb": "GET",
+   "path": "/delivery-info",
+   "f": "lib/features/delivery_info/data/data_sources/remote/delivery_info_remote_data_source.dart",
+   "l": 25
+  },
+  {
+   "verb": "POST",
+   "path": "/users/delivery-info",
+   "f": "lib/features/delivery_info/data/data_sources/remote/delivery_info_remote_data_source.dart",
+   "l": 41
+  },
+  {
+   "verb": "PUT",
+   "path": "/users/delivery-info",
+   "f": "lib/features/delivery_info/data/data_sources/remote/delivery_info_remote_data_source.dart",
+   "l": 61
+  },
+  {
+   "verb": "POST",
+   "path": "/orders",
+   "f": "lib/features/orders/data/data_sources/remote/order_remote_data_source.dart",
+   "l": 19
+  },
+  {
+   "verb": "GET",
+   "path": "/orders",
+   "f": "lib/features/orders/data/data_sources/remote/order_remote_data_source.dart",
+   "l": 36
+  },
+  {
+   "verb": "GET",
+   "path": "/products",
+   "f": "lib/features/products/data/data_sources/remote/product_remote_data_source.dart",
+   "l": 23
+  }
+ ],
+ "state": [
+  {
+   "id": "UserBloc",
+   "kind": "Bloc",
+   "transitions": [
+    [
+     "SignInUser",
+     "UserLoading"
+    ],
+    [
+     "SignInUser",
+     "UserLogged"
+    ],
+    [
+     "SignInUser",
+     "UserLoggedFail"
+    ],
+    [
+     "SignUpUser",
+     "UserLoading"
+    ],
+    [
+     "SignUpUser",
+     "UserLogged"
+    ],
+    [
+     "SignUpUser",
+     "UserLoggedFail"
+    ],
+    [
+     "CheckUser",
+     "UserLoading"
+    ],
+    [
+     "CheckUser",
+     "UserLogged"
+    ],
+    [
+     "CheckUser",
+     "UserLoggedFail"
+    ],
+    [
+     "SignOutUser",
+     "UserLoading"
+    ],
+    [
+     "SignOutUser",
+     "UserLoggedOut"
+    ],
+    [
+     "SignOutUser",
+     "UserLoggedFail"
+    ]
+   ]
+  },
+  {
+   "id": "CartBloc",
+   "kind": "Bloc",
+   "transitions": [
+    [
+     "GetCart",
+     "CartLoading"
+    ],
+    [
+     "GetCart",
+     "CartLoaded"
+    ],
+    [
+     "GetCart",
+     "CartError"
+    ],
+    [
+     "AddProduct",
+     "CartLoading"
+    ],
+    [
+     "AddProduct",
+     "CartLoaded"
+    ],
+    [
+     "AddProduct",
+     "CartError"
+    ],
+    [
+     "ClearCart",
+     "CartLoading"
+    ],
+    [
+     "ClearCart",
+     "CartLoaded"
+    ],
+    [
+     "ClearCart",
+     "CartError"
+    ]
+   ]
+  },
+  {
+   "id": "CategoryBloc",
+   "kind": "Bloc",
+   "transitions": [
+    [
+     "GetCategories",
+     "CategoryLoading"
+    ],
+    [
+     "GetCategories",
+     "CategoryCacheLoaded"
+    ],
+    [
+     "GetCategories",
+     "CategoryLoaded"
+    ],
+    [
+     "GetCategories",
+     "CategoryError"
+    ],
+    [
+     "FilterCategories",
+     "CategoryLoading"
+    ],
+    [
+     "FilterCategories",
+     "CategoryCacheLoaded"
+    ],
+    [
+     "FilterCategories",
+     "CategoryError"
+    ]
+   ]
+  },
+  {
+   "id": "ProductBloc",
+   "kind": "Bloc",
+   "transitions": [
+    [
+     "GetProducts",
+     "ProductLoading"
+    ],
+    [
+     "GetProducts",
+     "ProductError"
+    ],
+    [
+     "GetProducts",
+     "ProductLoaded"
+    ],
+    [
+     "GetMoreProducts",
+     "ProductLoading"
+    ],
+    [
+     "GetMoreProducts",
+     "ProductError"
+    ],
+    [
+     "GetMoreProducts",
+     "ProductLoaded"
+    ]
+   ]
+  },
+  {
+   "id": "FilterCubit",
+   "kind": "Cubit",
+   "transitions": [
+    [
+     "update",
+     "FilterProductParams"
+    ],
+    [
+     "updateCategory",
+     "FilterProductParams"
+    ],
+    [
+     "updateRange",
+     "FilterProductParams"
+    ],
+    [
+     "reset",
+     "FilterProductParams"
+    ]
+   ]
+  },
+  {
+   "id": "NavbarCubit",
+   "kind": "Cubit",
+   "transitions": [
+    [
+     "update",
+     "int"
+    ]
+   ]
+  },
+  {
+   "id": "DeliveryInfoActionCubit",
+   "kind": "Cubit",
+   "transitions": [
+    [
+     "addDeliveryInfo",
+     "DeliveryInfoActionLoading"
+    ],
+    [
+     "addDeliveryInfo",
+     "DeliveryInfoAddActionSuccess"
+    ],
+    [
+     "addDeliveryInfo",
+     "DeliveryInfoActionFail"
+    ],
+    [
+     "editDeliveryInfo",
+     "DeliveryInfoActionLoading"
+    ],
+    [
+     "editDeliveryInfo",
+     "DeliveryInfoEditActionSuccess"
+    ],
+    [
+     "editDeliveryInfo",
+     "DeliveryInfoActionFail"
+    ],
+    [
+     "selectDeliveryInfo",
+     "DeliveryInfoActionLoading"
+    ],
+    [
+     "selectDeliveryInfo",
+     "DeliveryInfoSelectActionSuccess"
+    ],
+    [
+     "selectDeliveryInfo",
+     "DeliveryInfoActionFail"
+    ]
+   ]
+  },
+  {
+   "id": "DeliveryInfoFetchCubit",
+   "kind": "Cubit",
+   "transitions": [
+    [
+     "fetchDeliveryInfo",
+     "DeliveryInfoFetchLoading"
+    ],
+    [
+     "fetchDeliveryInfo",
+     "DeliveryInfoFetchSuccess"
+    ],
+    [
+     "fetchDeliveryInfo",
+     "DeliveryInfoFetchFail"
+    ],
+    [
+     "addDeliveryInfo",
+     "DeliveryInfoFetchLoading"
+    ],
+    [
+     "addDeliveryInfo",
+     "DeliveryInfoFetchSuccess"
+    ],
+    [
+     "addDeliveryInfo",
+     "DeliveryInfoFetchFail"
+    ],
+    [
+     "editDeliveryInfo",
+     "DeliveryInfoFetchLoading"
+    ],
+    [
+     "editDeliveryInfo",
+     "DeliveryInfoFetchSuccess"
+    ],
+    [
+     "editDeliveryInfo",
+     "DeliveryInfoFetchFail"
+    ],
+    [
+     "selectDeliveryInfo",
+     "DeliveryInfoFetchLoading"
+    ],
+    [
+     "selectDeliveryInfo",
+     "DeliveryInfoFetchSuccess"
+    ],
+    [
+     "selectDeliveryInfo",
+     "DeliveryInfoFetchFail"
+    ],
+    [
+     "clearLocalDeliveryInfo",
+     "DeliveryInfoFetchLoading"
+    ],
+    [
+     "clearLocalDeliveryInfo",
+     "DeliveryInfoFetchInitial"
+    ],
+    [
+     "clearLocalDeliveryInfo",
+     "DeliveryInfoFetchFail"
+    ]
+   ]
+  },
+  {
+   "id": "OrderAddCubit",
+   "kind": "Cubit",
+   "transitions": [
+    [
+     "addOrder",
+     "OrderAddLoading"
+    ],
+    [
+     "addOrder",
+     "OrderAddSuccess"
+    ],
+    [
+     "addOrder",
+     "OrderAddFail"
+    ]
+   ]
+  },
+  {
+   "id": "OrderFetchCubit",
+   "kind": "Cubit",
+   "transitions": [
+    [
+     "getOrders",
+     "OrderFetchLoading"
+    ],
+    [
+     "getOrders",
+     "OrderFetchSuccess"
+    ],
+    [
+     "getOrders",
+     "OrderFetchFail"
+    ],
+    [
+     "clearLocalOrders",
+     "OrderFetchLoading"
+    ],
+    [
+     "clearLocalOrders",
+     "OrderFetchInitial"
+    ],
+    [
+     "clearLocalOrders",
+     "OrderFetchFail"
+    ]
+   ]
+  }
+ ],
+ "storage": [
+  {
+   "op": "read",
+   "key": "TOKEN",
+   "f": "lib/features/auth/data/data_sources/local/user_local_data_source.dart",
+   "l": 33
+  },
+  {
+   "op": "write",
+   "key": "TOKEN",
+   "f": "lib/features/auth/data/data_sources/local/user_local_data_source.dart",
+   "l": 43
+  },
+  {
+   "op": "read",
+   "key": "first_run",
+   "f": "lib/features/auth/data/data_sources/local/user_local_data_source.dart",
+   "l": 48
+  },
+  {
+   "op": "delete",
+   "key": "*",
+   "f": "lib/features/auth/data/data_sources/local/user_local_data_source.dart",
+   "l": 49
+  },
+  {
+   "op": "write",
+   "key": "first_run",
+   "f": "lib/features/auth/data/data_sources/local/user_local_data_source.dart",
+   "l": 50
+  },
+  {
+   "op": "read",
+   "key": "USER",
+   "f": "lib/features/auth/data/data_sources/local/user_local_data_source.dart",
+   "l": 52
+  },
+  {
+   "op": "write",
+   "key": "USER",
+   "f": "lib/features/auth/data/data_sources/local/user_local_data_source.dart",
+   "l": 62
+  },
+  {
+   "op": "read",
+   "key": "TOKEN",
+   "f": "lib/features/auth/data/data_sources/local/user_local_data_source.dart",
+   "l": 70
+  },
+  {
+   "op": "delete",
+   "key": "*",
+   "f": "lib/features/auth/data/data_sources/local/user_local_data_source.dart",
+   "l": 76
+  },
+  {
+   "op": "delete",
+   "key": "CACHED_CART",
+   "f": "lib/features/auth/data/data_sources/local/user_local_data_source.dart",
+   "l": 77
+  },
+  {
+   "op": "delete",
+   "key": "USER",
+   "f": "lib/features/auth/data/data_sources/local/user_local_data_source.dart",
+   "l": 78
+  },
+  {
+   "op": "write",
+   "key": "CACHED_CART",
+   "f": "lib/features/cart/data/data_sources/local/cart_local_data_source.dart",
+   "l": 22
+  },
+  {
+   "op": "read",
+   "key": "CACHED_CART",
+   "f": "lib/features/cart/data/data_sources/local/cart_local_data_source.dart",
+   "l": 30
+  },
+  {
+   "op": "write",
+   "key": "CACHED_CART",
+   "f": "lib/features/cart/data/data_sources/local/cart_local_data_source.dart",
+   "l": 40
+  },
+  {
+   "op": "read",
+   "key": "CACHED_CART",
+   "f": "lib/features/cart/data/data_sources/local/cart_local_data_source.dart",
+   "l": 48
+  },
+  {
+   "op": "delete",
+   "key": "CACHED_CART",
+   "f": "lib/features/cart/data/data_sources/local/cart_local_data_source.dart",
+   "l": 58
+  },
+  {
+   "op": "read",
+   "key": "CACHED_CART",
+   "f": "lib/features/cart/data/data_sources/local/cart_local_data_source.dart",
+   "l": 63
+  },
+  {
+   "op": "write",
+   "key": "CACHED_CART",
+   "f": "lib/features/cart/data/data_sources/local/cart_local_data_source.dart",
+   "l": 70
+  },
+  {
+   "op": "read",
+   "key": "CACHED_CATEGORIES",
+   "f": "lib/features/categories/data/data_sources/local/category_local_data_source.dart",
+   "l": 19
+  },
+  {
+   "op": "write",
+   "key": "CACHED_CATEGORIES",
+   "f": "lib/features/categories/data/data_sources/local/category_local_data_source.dart",
+   "l": 29
+  },
+  {
+   "op": "read",
+   "key": "CACHED_DELIVERY_INFO",
+   "f": "lib/features/delivery_info/data/data_sources/local/delivery_info_local_data_source.dart",
+   "l": 24
+  },
+  {
+   "op": "write",
+   "key": "CACHED_DELIVERY_INFO",
+   "f": "lib/features/delivery_info/data/data_sources/local/delivery_info_local_data_source.dart",
+   "l": 34
+  },
+  {
+   "op": "read",
+   "key": "CACHED_DELIVERY_INFO",
+   "f": "lib/features/delivery_info/data/data_sources/local/delivery_info_local_data_source.dart",
+   "l": 42
+  },
+  {
+   "op": "write",
+   "key": "CACHED_DELIVERY_INFO",
+   "f": "lib/features/delivery_info/data/data_sources/local/delivery_info_local_data_source.dart",
+   "l": 55
+  },
+  {
+   "op": "write",
+   "key": "CACHED_SELECTED_DELIVERY_INFO",
+   "f": "lib/features/delivery_info/data/data_sources/local/delivery_info_local_data_source.dart",
+   "l": 63
+  },
+  {
+   "op": "read",
+   "key": "CACHED_SELECTED_DELIVERY_INFO",
+   "f": "lib/features/delivery_info/data/data_sources/local/delivery_info_local_data_source.dart",
+   "l": 71
+  },
+  {
+   "op": "delete",
+   "key": "CACHED_DELIVERY_INFO",
+   "f": "lib/features/delivery_info/data/data_sources/local/delivery_info_local_data_source.dart",
+   "l": 81
+  },
+  {
+   "op": "delete",
+   "key": "CACHED_SELECTED_DELIVERY_INFO",
+   "f": "lib/features/delivery_info/data/data_sources/local/delivery_info_local_data_source.dart",
+   "l": 82
+  },
+  {
+   "op": "read",
+   "key": "CACHED_ORDERS",
+   "f": "lib/features/orders/data/data_sources/local/order_local_data_source.dart",
+   "l": 20
+  },
+  {
+   "op": "write",
+   "key": "CACHED_ORDERS",
+   "f": "lib/features/orders/data/data_sources/local/order_local_data_source.dart",
+   "l": 30
+  },
+  {
+   "op": "delete",
+   "key": "CACHED_ORDERS",
+   "f": "lib/features/orders/data/data_sources/local/order_local_data_source.dart",
+   "l": 38
+  },
+  {
+   "op": "read",
+   "key": "CACHED_PRODUCTS",
+   "f": "lib/features/products/data/data_sources/local/product_local_data_source.dart",
+   "l": 21
+  },
+  {
+   "op": "write",
+   "key": "CACHED_PRODUCTS",
+   "f": "lib/features/products/data/data_sources/local/product_local_data_source.dart",
+   "l": 31
+  }
+ ],
+ "dialogs": [
+  {
+   "kind": "loading",
+   "f": "lib/features/auth/presentation/views/authentication/signin_view.dart",
+   "l": 36
+  },
+  {
+   "kind": "error_toast",
+   "f": "lib/features/auth/presentation/views/authentication/signin_view.dart",
+   "l": 48
+  },
+  {
+   "kind": "error_toast",
+   "f": "lib/features/auth/presentation/views/authentication/signin_view.dart",
+   "l": 50
+  },
+  {
+   "kind": "loading",
+   "f": "lib/features/auth/presentation/views/authentication/signup_view.dart",
+   "l": 39
+  },
+  {
+   "kind": "error_toast",
+   "f": "lib/features/auth/presentation/views/authentication/signup_view.dart",
+   "l": 53
+  },
+  {
+   "kind": "error_toast",
+   "f": "lib/features/auth/presentation/views/authentication/signup_view.dart",
+   "l": 172
+  },
+  {
+   "kind": "loading",
+   "f": "lib/features/delivery_info/presentation/views/delivery_info.dart",
+   "l": 28
+  },
+  {
+   "kind": "error_toast",
+   "f": "lib/features/delivery_info/presentation/views/delivery_info.dart",
+   "l": 34
+  },
+  {
+   "kind": "bottom_sheet",
+   "f": "lib/features/delivery_info/presentation/views/delivery_info.dart",
+   "l": 79
+  },
+  {
+   "kind": "loading",
+   "f": "lib/features/delivery_info/presentation/views/delivery_info.dart",
+   "l": 146
+  },
+  {
+   "kind": "success_toast",
+   "f": "lib/features/delivery_info/presentation/views/delivery_info.dart",
+   "l": 152
+  },
+  {
+   "kind": "success_toast",
+   "f": "lib/features/delivery_info/presentation/views/delivery_info.dart",
+   "l": 158
+  },
+  {
+   "kind": "error_toast",
+   "f": "lib/features/delivery_info/presentation/views/delivery_info.dart",
+   "l": 160
+  },
+  {
+   "kind": "bottom_sheet",
+   "f": "lib/features/delivery_info/presentation/widgets/delivery_info_card.dart",
+   "l": 60
+  },
+  {
+   "kind": "loading",
+   "f": "lib/features/orders/presentation/views/order_checkout_view.dart",
+   "l": 31
+  },
+  {
+   "kind": "success_toast",
+   "f": "lib/features/orders/presentation/views/order_checkout_view.dart",
+   "l": 37
+  },
+  {
+   "kind": "error_toast",
+   "f": "lib/features/orders/presentation/views/order_checkout_view.dart",
+   "l": 39
+  },
+  {
+   "kind": "error_toast",
+   "f": "lib/features/orders/presentation/views/order_checkout_view.dart",
+   "l": 235
+  },
+  {
+   "kind": "error_toast",
+   "f": "lib/features/categories/presentation/bloc/category/category_bloc.dart",
+   "l": 56
+  }
+ ],
+ "hardcoded_text": [
+  {
+   "text": "Home",
+   "f": "lib/features/home/presentation/views/main_view.dart",
+   "l": 94
+  },
+  {
+   "text": "Category",
+   "f": "lib/features/home/presentation/views/main_view.dart",
+   "l": 109
+  },
+  {
+   "text": "Cart",
+   "f": "lib/features/home/presentation/views/main_view.dart",
+   "l": 123
+  },
+  {
+   "text": "Other",
+   "f": "lib/features/home/presentation/views/main_view.dart",
+   "l": 137
+  },
+  {
+   "text": "Loading...",
+   "f": "lib/features/auth/presentation/views/authentication/signin_view.dart",
+   "l": 36
+  },
+  {
+   "text": "Username/Password Wrong!",
+   "f": "lib/features/auth/presentation/views/authentication/signin_view.dart",
+   "l": 48
+  },
+  {
+   "text": "Error",
+   "f": "lib/features/auth/presentation/views/authentication/signin_view.dart",
+   "l": 50
+  },
+  {
+   "text": "Please enter your e-mail address and password to sign-in",
+   "f": "lib/features/auth/presentation/views/authentication/signin_view.dart",
+   "l": 77
+  },
+  {
+   "text": "Email",
+   "f": "lib/features/auth/presentation/views/authentication/signin_view.dart",
+   "l": 90
+  },
+  {
+   "text": "Email",
+   "f": "lib/features/auth/presentation/views/authentication/signin_view.dart",
+   "l": 92
+  },
+  {
+   "text": "Password",
+   "f": "lib/features/auth/presentation/views/authentication/signin_view.dart",
+   "l": 100
+  },
+  {
+   "text": "Password",
+   "f": "lib/features/auth/presentation/views/authentication/signin_view.dart",
+   "l": 103
+  },
+  {
+   "text": "Forgot Password?",
+   "f": "lib/features/auth/presentation/views/authentication/signin_view.dart",
+   "l": 116
+  },
+  {
+   "text": "Sign In",
+   "f": "lib/features/auth/presentation/views/authentication/signin_view.dart",
+   "l": 129
+  },
+  {
+   "text": "Back",
+   "f": "lib/features/auth/presentation/views/authentication/signin_view.dart",
+   "l": 139
+  },
+  {
+   "text": "Don't have an account! ",
+   "f": "lib/features/auth/presentation/views/authentication/signin_view.dart",
+   "l": 148
+  },
+  {
+   "text": "Register",
+   "f": "lib/features/auth/presentation/views/authentication/signin_view.dart",
+   "l": 158
+  },
+  {
+   "text": "Loading...",
+   "f": "lib/features/auth/presentation/views/authentication/signup_view.dart",
+   "l": 39
+  },
+  {
+   "text": "An error occurred. Please try again.",
+   "f": "lib/features/auth/presentation/views/authentication/signup_view.dart",
+   "l": 47
+  },
+  {
+   "text": "Incorrect username or password.",
+   "f": "lib/features/auth/presentation/views/authentication/signup_view.dart",
+   "l": 49
+  },
+  {
+   "text": "Network error. Check your connection.",
+   "f": "lib/features/auth/presentation/views/authentication/signup_view.dart",
+   "l": 51
+  },
+  {
+   "text": "Please use your e-mail address to crate a new account",
+   "f": "lib/features/auth/presentation/views/authentication/signup_view.dart",
+   "l": 80
+  },
+  {
+   "text": "First Name",
+   "f": "lib/features/auth/presentation/views/authentication/signup_view.dart",
+   "l": 89
+  },
+  {
+   "text": "First name",
+   "f": "lib/features/auth/presentation/views/authentication/signup_view.dart",
+   "l": 92
+  },
+  {
+   "text": "Last Name",
+   "f": "lib/features/auth/presentation/views/authentication/signup_view.dart",
+   "l": 99
+  },
+  {
+   "text": "Last name",
+   "f": "lib/features/auth/presentation/views/authentication/signup_view.dart",
+   "l": 102
+  },
+  {
+   "text": "Email",
+   "f": "lib/features/auth/presentation/views/authentication/signup_view.dart",
+   "l": 109
+  },
+  {
+   "text": "Password",
+   "f": "lib/features/auth/presentation/views/authentication/signup_view.dart",
+   "l": 118
+  },
+  {
+   "text": "Password",
+   "f": "lib/features/auth/presentation/views/authentication/signup_view.dart",
+   "l": 122
+  },
+  {
+   "text": "Confirm Password",
+   "f": "lib/features/auth/presentation/views/authentication/signup_view.dart",
+   "l": 129
+  },
+  {
+   "text": "Sign Up",
+   "f": "lib/features/auth/presentation/views/authentication/signup_view.dart",
+   "l": 145
+  },
+  {
+   "text": "Back",
+   "f": "lib/features/auth/presentation/views/authentication/signup_view.dart",
+   "l": 155
+  },
+  {
+   "text": "Passwords do not match!",
+   "f": "lib/features/auth/presentation/views/authentication/signup_view.dart",
+   "l": 172
+  },
+  {
+   "text": "${state.user.firstName} ${state.user.lastName}",
+   "f": "lib/features/home/presentation/views/home_view.dart",
+   "l": 74
+  },
+  {
+   "text": "Welcome,",
+   "f": "lib/features/home/presentation/views/home_view.dart",
+   "l": 118
+  },
+  {
+   "text": "E-Shop mobile store",
+   "f": "lib/features/home/presentation/views/home_view.dart",
+   "l": 125
+  },
+  {
+   "text": "Search Product",
+   "f": "lib/features/home/presentation/views/home_view.dart",
+   "l": 203
+  },
+  {
+   "text": "Products not found!",
+   "f": "lib/features/home/presentation/views/home_view.dart",
+   "l": 272
+  },
+  {
+   "text": "Network failure\nTry again!",
+   "f": "lib/features/home/presentation/views/home_view.dart",
+   "l": 280
+  },
+  {
+   "text": "Products not found!",
+   "f": "lib/features/home/presentation/views/home_view.dart",
+   "l": 307
+  },
+  {
+   "text": "${state.user.firstName} ${state.user.lastName}",
+   "f": "lib/features/account/presentation/views/other/other_view.dart",
+   "l": 57
+  },
+  {
+   "text": "Login in your account",
+   "f": "lib/features/account/presentation/views/other/other_view.dart",
+   "l": 83
+  },
+  {
+   "text": "Profile",
+   "f": "lib/features/account/presentation/views/other/other_view.dart",
+   "l": 110
+  },
+  {
+   "text": "Orders",
+   "f": "lib/features/account/presentation/views/other/other_view.dart",
+   "l": 123
+  },
+  {
+   "text": "Delivery Info",
+   "f": "lib/features/account/presentation/views/other/other_view.dart",
+   "l": 141
+  },
+  {
+   "text": "Settings",
+   "f": "lib/features/account/presentation/views/other/other_view.dart",
+   "l": 154
+  },
+  {
+   "text": "Notifications",
+   "f": "lib/features/account/presentation/views/other/other_view.dart",
+   "l": 161
+  },
+  {
+   "text": "About",
+   "f": "lib/features/account/presentation/views/other/other_view.dart",
+   "l": 168
+  },
+  {
+   "text": "Sign Out",
+   "f": "lib/features/account/presentation/views/other/other_view.dart",
+   "l": 183
+  },
+  {
+   "text": "Loading...",
+   "f": "lib/features/delivery_info/presentation/views/delivery_info.dart",
+   "l": 28
+  },
+  {
+   "text": "Error",
+   "f": "lib/features/delivery_info/presentation/views/delivery_info.dart",
+   "l": 34
+  },
+  {
+   "text": "Delivery Details",
+   "f": "lib/features/delivery_info/presentation/views/delivery_info.dart",
+   "l": 39
+  },
+  {
+   "text": "Delivery information are Empty!",
+   "f": "lib/features/delivery_info/presentation/views/delivery_info.dart",
+   "l": 48
+  },
+  {
+   "text": "Increment",
+   "f": "lib/features/delivery_info/presentation/views/delivery_info.dart",
+   "l": 90
+  },
+  {
+   "text": "Loading...",
+   "f": "lib/features/delivery_info/presentation/views/delivery_info.dart",
+   "l": 146
+  },
+  {
+   "text": "Delivery info successfully added!",
+   "f": "lib/features/delivery_info/presentation/views/delivery_info.dart",
+   "l": 152
+  },
+  {
+   "text": "Delivery info successfully edited!",
+   "f": "lib/features/delivery_info/presentation/views/delivery_info.dart",
+   "l": 158
+  },
+  {
+   "text": "Error",
+   "f": "lib/features/delivery_info/presentation/views/delivery_info.dart",
+   "l": 160
+  },
+  {
+   "text": "First name",
+   "f": "lib/features/delivery_info/presentation/views/delivery_info.dart",
+   "l": 178
+  },
+  {
+   "text": "Last name",
+   "f": "lib/features/delivery_info/presentation/views/delivery_info.dart",
+   "l": 192
+  },
+  {
+   "text": "Address line one",
+   "f": "lib/features/delivery_info/presentation/views/delivery_info.dart",
+   "l": 206
+  },
+  {
+   "text": "Address line two",
+   "f": "lib/features/delivery_info/presentation/views/delivery_info.dart",
+   "l": 220
+  },
+  {
+   "text": "City",
+   "f": "lib/features/delivery_info/presentation/views/delivery_info.dart",
+   "l": 234
+  },
+  {
+   "text": "Zip code",
+   "f": "lib/features/delivery_info/presentation/views/delivery_info.dart",
+   "l": 248
+  },
+  {
+   "text": "Contact number",
+   "f": "lib/features/delivery_info/presentation/views/delivery_info.dart",
+   "l": 262
+  },
+  {
+   "text": "This field can't be empty",
+   "f": "lib/features/delivery_info/presentation/views/delivery_info.dart",
+   "l": 182
+  },
+  {
+   "text": "This field can't be empty",
+   "f": "lib/features/delivery_info/presentation/views/delivery_info.dart",
+   "l": 196
+  },
+  {
+   "text": "This field can't be empty",
+   "f": "lib/features/delivery_info/presentation/views/delivery_info.dart",
+   "l": 210
+  },
+  {
+   "text": "This field can't be empty",
+   "f": "lib/features/delivery_info/presentation/views/delivery_info.dart",
+   "l": 224
+  },
+  {
+   "text": "This field can't be empty",
+   "f": "lib/features/delivery_info/presentation/views/delivery_info.dart",
+   "l": 238
+  },
+  {
+   "text": "This field can't be empty",
+   "f": "lib/features/delivery_info/presentation/views/delivery_info.dart",
+   "l": 252
+  },
+  {
+   "text": "This field can't be empty",
+   "f": "lib/features/delivery_info/presentation/views/delivery_info.dart",
+   "l": 266
+  },
+  {
+   "text": "Save",
+   "f": "lib/features/delivery_info/presentation/views/delivery_info.dart",
+   "l": 307
+  },
+  {
+   "text": "Update",
+   "f": "lib/features/delivery_info/presentation/views/delivery_info.dart",
+   "l": 307
+  },
+  {
+   "text": "Cancel",
+   "f": "lib/features/delivery_info/presentation/views/delivery_info.dart",
+   "l": 317
+  },
+  {
+   "text": "${firstName} ${lastName}, ${contactNumber}",
+   "f": "lib/features/delivery_info/presentation/widgets/delivery_info_card.dart",
+   "l": 46
+  },
+  {
+   "text": "${addressLineOne}, ${addressLineTwo}, ${city}, ${zipCode}",
+   "f": "lib/features/delivery_info/presentation/widgets/delivery_info_card.dart",
+   "l": 52
+  },
+  {
+   "text": "Edit",
+   "f": "lib/features/delivery_info/presentation/widgets/delivery_info_card.dart",
+   "l": 74
+  },
+  {
+   "text": "Loading...",
+   "f": "lib/features/orders/presentation/views/order_checkout_view.dart",
+   "l": 31
+  },
+  {
+   "text": "Order Placed Successfully",
+   "f": "lib/features/orders/presentation/views/order_checkout_view.dart",
+   "l": 37
+  },
+  {
+   "text": "Error",
+   "f": "lib/features/orders/presentation/views/order_checkout_view.dart",
+   "l": 39
+  },
+  {
+   "text": "Order Checkout",
+   "f": "lib/features/orders/presentation/views/order_checkout_view.dart",
+   "l": 45
+  },
+  {
+   "text": "Delivery Details",
+   "f": "lib/features/orders/presentation/views/order_checkout_view.dart",
+   "l": 60
+  },
+  {
+   "text": "Please select delivery information",
+   "f": "lib/features/orders/presentation/views/order_checkout_view.dart",
+   "l": 95
+  },
+  {
+   "text": "Selected Products",
+   "f": "lib/features/orders/presentation/views/order_checkout_view.dart",
+   "l": 123
+  },
+  {
+   "text": "$${price}",
+   "f": "lib/features/orders/presentation/views/order_checkout_view.dart",
+   "l": 167
+  },
+  {
+   "text": "Order Summery",
+   "f": "lib/features/orders/presentation/views/order_checkout_view.dart",
+   "l": 182
+  },
+  {
+   "text": "Total Number of Items",
+   "f": "lib/features/orders/presentation/views/order_checkout_view.dart",
+   "l": 192
+  },
+  {
+   "text": "x${items.length}",
+   "f": "lib/features/orders/presentation/views/order_checkout_view.dart",
+   "l": 193
+  },
+  {
+   "text": "Total Price",
+   "f": "lib/features/orders/presentation/views/order_checkout_view.dart",
+   "l": 199
+  },
+  {
+   "text": "$${total}",
+   "f": "lib/features/orders/presentation/views/order_checkout_view.dart",
+   "l": 201
+  },
+  {
+   "text": "Delivery Charge",
+   "f": "lib/features/orders/presentation/views/order_checkout_view.dart",
+   "l": 206
+  },
+  {
+   "text": "$4.99",
+   "f": "lib/features/orders/presentation/views/order_checkout_view.dart",
+   "l": 206
+  },
+  {
+   "text": "Total",
+   "f": "lib/features/orders/presentation/views/order_checkout_view.dart",
+   "l": 211
+  },
+  {
+   "text": "$${total+4.99}",
+   "f": "lib/features/orders/presentation/views/order_checkout_view.dart",
+   "l": 213
+  },
+  {
+   "text": "Error \nPlease select delivery add your delivery information",
+   "f": "lib/features/orders/presentation/views/order_checkout_view.dart",
+   "l": 235
+  },
+  {
+   "text": "Confirm",
+   "f": "lib/features/orders/presentation/views/order_checkout_view.dart",
+   "l": 255
+  },
+  {
+   "text": "Orders",
+   "f": "lib/features/orders/presentation/views/order_view.dart",
+   "l": 15
+  },
+  {
+   "text": "Orders are Empty!",
+   "f": "lib/features/orders/presentation/views/order_view.dart",
+   "l": 24
+  },
+  {
+   "text": "Order ID : ${id}",
+   "f": "lib/features/orders/presentation/widgets/order_info_card.dart",
+   "l": 31
+  },
+  {
+   "text": "Order Items : ${count}",
+   "f": "lib/features/orders/presentation/widgets/order_info_card.dart",
+   "l": 37
+  },
+  {
+   "text": "Order Price : ${price}",
+   "f": "lib/features/orders/presentation/widgets/order_info_card.dart",
+   "l": 43
+  },
+  {
+   "text": "Discount : ${discount}",
+   "f": "lib/features/orders/presentation/widgets/order_info_card.dart",
+   "l": 49
+  },
+  {
+   "text": "$${price}",
+   "f": "lib/features/orders/presentation/widgets/order_info_card.dart",
+   "l": 98
+  },
+  {
+   "text": "Cart is Empty!",
+   "f": "lib/features/cart/presentation/views/cart_view.dart",
+   "l": 45
+  },
+  {
+   "text": "Cart is Empty!",
+   "f": "lib/features/cart/presentation/views/cart_view.dart",
+   "l": 58
+  },
+  {
+   "text": "Total (${state.cart.length} items)",
+   "f": "lib/features/cart/presentation/views/cart_view.dart",
+   "l": 132
+  },
+  {
+   "text": "$${total}",
+   "f": "lib/features/cart/presentation/views/cart_view.dart",
+   "l": 136
+  },
+  {
+   "text": "Checkout",
+   "f": "lib/features/cart/presentation/views/cart_view.dart",
+   "l": 156
+  },
+  {
+   "text": "Filter",
+   "f": "lib/features/products/presentation/views/filter_view.dart",
+   "l": 17
+  },
+  {
+   "text": "Categories",
+   "f": "lib/features/products/presentation/views/filter_view.dart",
+   "l": 35
+  },
+  {
+   "text": "Price Range",
+   "f": "lib/features/products/presentation/views/filter_view.dart",
+   "l": 82
+  },
+  {
+   "text": "Continue",
+   "f": "lib/features/products/presentation/views/filter_view.dart",
+   "l": 113
+  },
+  {
+   "text": "Total",
+   "f": "lib/features/products/presentation/views/product_details_view.dart",
+   "l": 196
+  },
+  {
+   "text": "$${_selectedPriceTag.price}",
+   "f": "lib/features/products/presentation/views/product_details_view.dart",
+   "l": 200
+  },
+  {
+   "text": "Add to Cart",
+   "f": "lib/features/products/presentation/views/product_details_view.dart",
+   "l": 220
+  },
+  {
+   "text": "Buy",
+   "f": "lib/features/products/presentation/views/product_details_view.dart",
+   "l": 238
+  },
+  {
+   "text": "Search Category",
+   "f": "lib/features/categories/presentation/views/category_view.dart",
+   "l": 60
+  },
+  {
+   "text": "Settings",
+   "f": "lib/features/account/presentation/views/other/settings/settings_view.dart",
+   "l": 10
+  },
+  {
+   "text": "About",
+   "f": "lib/features/account/presentation/views/other/about/about_view.dart",
+   "l": 10
+  },
+  {
+   "text": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.",
+   "f": "lib/features/account/presentation/views/other/about/about_view.dart",
+   "l": 15
+  },
+  {
+   "text": "Notifications",
+   "f": "lib/features/account/presentation/views/other/notification/notification_view.dart",
+   "l": 11
+  },
+  {
+   "text": "Notification Title",
+   "f": "lib/features/account/presentation/views/other/notification/widgets/notification_card.dart",
+   "l": 14
+  },
+  {
+   "text": "This is the notification message.",
+   "f": "lib/features/account/presentation/views/other/notification/widgets/notification_card.dart",
+   "l": 15
+  },
+  {
+   "text": "Profile",
+   "f": "lib/features/account/presentation/views/other/profile/profile_screen.dart",
+   "l": 34
+  },
+  {
+   "text": "First Name",
+   "f": "lib/features/account/presentation/views/other/profile/profile_screen.dart",
+   "l": 53
+  },
+  {
+   "text": "Last Name",
+   "f": "lib/features/account/presentation/views/other/profile/profile_screen.dart",
+   "l": 60
+  },
+  {
+   "text": "Email Address",
+   "f": "lib/features/account/presentation/views/other/profile/profile_screen.dart",
+   "l": 68
+  },
+  {
+   "text": "Update",
+   "f": "lib/features/account/presentation/views/other/profile/profile_screen.dart",
+   "l": 85
+  }
+ ],
+ "permissions": {
+  "android_main": [],
+  "android_debug": [
+   "android.permission.INTERNET"
+  ],
+  "ios": []
+ },
+ "flows": [
+  {
+   "trigger": "sign in: SignInView \"Sign In\" button (also password field submit, line 104)",
+   "f": "lib/features/auth/presentation/views/authentication/signin_view.dart",
+   "l": 128,
+   "chain": [
+    "UserBloc._onSignIn",
+    "SignInUseCase.call",
+    "UserRepositoryImpl.signIn",
+    "UserRemoteDataSourceImpl.signIn",
+    "POST /authentication/local/sign-in",
+    "UserLocalDataSourceImpl.saveToken",
+    "UserLocalDataSourceImpl.saveUser"
+   ],
+   "states": [
+    "UserLoading",
+    "UserLogged",
+    "UserLoggedFail"
+   ],
+   "followups": [
+    "CartBloc GetCart",
+    "DeliveryInfoFetchCubit.fetchDeliveryInfo",
+    "OrderFetchCubit.getOrders",
+    "NavbarCubit.update(0)",
+    "pushNamedAndRemoveUntil /"
+   ]
+  },
+  {
+   "trigger": "sign up: SignUpScreen \"Sign Up\" button (also confirm field submit, line 137)",
+   "f": "lib/features/auth/presentation/views/authentication/signup_view.dart",
+   "l": 144,
+   "chain": [
+    "UserBloc._onSignUp",
+    "SignUpUseCase.call",
+    "UserRepositoryImpl.signUp",
+    "UserRemoteDataSourceImpl.signUp",
+    "POST /authentication/local/sign-up",
+    "UserLocalDataSourceImpl.saveToken",
+    "UserLocalDataSourceImpl.saveUser"
+   ],
+   "states": [
+    "UserLoading",
+    "UserLogged",
+    "UserLoggedFail"
+   ],
+   "followups": [
+    "CartBloc GetCart",
+    "pushNamedAndRemoveUntil /"
+   ]
+  },
+  {
+   "trigger": "sign out: OtherView \"Sign Out\" card",
+   "f": "lib/features/account/presentation/views/other/other_view.dart",
+   "l": 175,
+   "chain": [
+    "UserBloc._onSignOut",
+    "SignOutUseCase.call",
+    "UserRepositoryImpl.signOut",
+    "UserLocalDataSourceImpl.clearCache"
+   ],
+   "states": [
+    "UserLoading",
+    "UserLoggedOut",
+    "UserLoggedFail"
+   ],
+   "followups": [
+    "CartBloc ClearCart -> DeleteCartUseCase.call -> CartRepositoryImpl.deleteCart",
+    "DeliveryInfoFetchCubit.clearLocalDeliveryInfo -> DeleteLocalDeliveryInfoUseCase.call -> DeliveryInfoRepositoryImpl.deleteLocalDeliveryInfo -> DeliveryInfoLocalDataSourceImpl.clearDeliveryInfo",
+    "OrderFetchCubit.clearLocalOrders -> DeleteLocalOrdersUseCase.call -> OrderRepositoryImpl.deleteLocalOrders -> OrderLocalDataSourceImpl.clearOrder"
+   ]
+  },
+  {
+   "trigger": "add to cart: ProductDetailsView \"Add to Cart\" button",
+   "f": "lib/features/products/presentation/views/product_details_view.dart",
+   "l": 212,
+   "chain": [
+    "CartBloc._onAddToCart",
+    "AddCartUseCase.call",
+    "CartRepositoryImpl.addCartItem",
+    "UserLocalDataSourceImpl.getToken",
+    "CartRemoteDataSourceSourceImpl.addToCart",
+    "POST /carts",
+    "CartLocalDataSourceImpl.saveCartItem"
+   ],
+   "states": [
+    "CartLoading",
+    "CartLoaded",
+    "CartError"
+   ]
+  },
+  {
+   "trigger": "load products: app start, MyApp BlocProvider adds GetProducts (also search submit, refresh, filter Continue, category tap)",
+   "f": "lib/main.dart",
+   "l": 45,
+   "chain": [
+    "ProductBloc._onLoadProducts",
+    "GetProductUseCase.call",
+    "ProductRepositoryImpl.getRemoteProducts",
+    "ProductRemoteDataSourceImpl.getProducts",
+    "GET /products",
+    "ProductLocalDataSourceImpl.saveProducts"
+   ],
+   "states": [
+    "ProductLoading",
+    "ProductLoaded",
+    "ProductError"
+   ]
+  },
+  {
+   "trigger": "confirm order: OrderCheckoutView \"Confirm\" button",
+   "f": "lib/features/orders/presentation/views/order_checkout_view.dart",
+   "l": 229,
+   "chain": [
+    "OrderAddCubit.addOrder",
+    "AddOrderUseCase.call",
+    "OrderRepositoryImpl.addOrder",
+    "UserLocalDataSourceImpl.getToken",
+    "OrderRemoteDataSourceSourceImpl.addOrder",
+    "POST /orders"
+   ],
+   "states": [
+    "OrderAddLoading",
+    "OrderAddSuccess",
+    "OrderAddFail"
+   ],
+   "followups": [
+    "NavbarCubit.update(0)",
+    "CartBloc ClearCart",
+    "pop"
+   ]
+  },
+  {
+   "trigger": "add delivery address: DeliveryInfoForm \"Save\" button",
+   "f": "lib/features/delivery_info/presentation/views/delivery_info.dart",
+   "l": 276,
+   "chain": [
+    "DeliveryInfoActionCubit.addDeliveryInfo",
+    "AddDeliveryInfoUseCase.call",
+    "DeliveryInfoRepositoryImpl.addDeliveryInfo",
+    "UserLocalDataSourceImpl.getToken",
+    "DeliveryInfoRemoteDataSourceImpl.addDeliveryInfo",
+    "POST /users/delivery-info",
+    "DeliveryInfoLocalDataSourceImpl.updateDeliveryInfo"
+   ],
+   "states": [
+    "DeliveryInfoActionLoading",
+    "DeliveryInfoAddActionSuccess",
+    "DeliveryInfoActionFail"
+   ],
+   "followups": [
+    "DeliveryInfoFetchCubit.addDeliveryInfo",
+    "pop sheet"
+   ]
+  },
+  {
+   "trigger": "edit delivery address: DeliveryInfoForm \"Update\" button",
+   "f": "lib/features/delivery_info/presentation/views/delivery_info.dart",
+   "l": 276,
+   "chain": [
+    "DeliveryInfoActionCubit.editDeliveryInfo",
+    "EditDeliveryInfoUseCase.call",
+    "DeliveryInfoRepositoryImpl.editDeliveryInfo",
+    "UserLocalDataSourceImpl.getToken",
+    "DeliveryInfoRemoteDataSourceImpl.editDeliveryInfo",
+    "PUT /users/delivery-info",
+    "DeliveryInfoLocalDataSourceImpl.updateDeliveryInfo"
+   ],
+   "states": [
+    "DeliveryInfoActionLoading",
+    "DeliveryInfoEditActionSuccess",
+    "DeliveryInfoActionFail"
+   ],
+   "followups": [
+    "DeliveryInfoFetchCubit.editDeliveryInfo",
+    "pop sheet"
+   ]
+  }
+ ],
+ "unsure": [
+  {
+   "what": "Tab switches: main_view.dart:74 animateToPage, category_card.dart:20 (to HomeView), order_checkout_view.dart:34 jumpToPage(0); NavbarCubit.update(0) in signin_view.dart:41",
+   "why": "switch visible tab rather than open a route; left out of nav"
+  },
+  {
+   "what": "DeliveryInfoForm bottom sheets (delivery_info.dart:79, delivery_info_card.dart:60)",
+   "why": "could count as screen/nav; listed only as dialogs"
+  },
+  {
+   "what": "HomeView pushes /user-profile without arguments (home_view.dart:70,84)",
+   "why": "router casts arguments to User, so it would fail at runtime; still listed as nav"
+  },
+  {
+   "what": "CartBloc ClearCart: CartRepositoryImpl.deleteCart online with token calls deleteCart remote which throws UnimplementedError (cart_remote_data_source.dart:70)",
+   "why": "CartError follows CartLoaded and local cart is kept; offline/empty-token path only clears local. No HTTP call"
+  },
+  {
+   "what": "CartRepositoryImpl.deleteCartItem",
+   "why": "no caller found; remote deleteCartItem is unimplemented"
+  },
+  {
+   "what": "Sign-out events are dispatched without awaiting",
+   "why": "clearCache may remove TOKEN before deleteCart reads it, so CartBloc outcome depends on timing"
+  },
+  {
+   "what": "Add to cart while signed out",
+   "why": "getToken throws CacheException, so the token.isEmpty local-save branch is unreachable and CartError is emitted"
+  },
+  {
+   "what": "Validator messages in lib/core/constant/validators.dart (lines 4,11,15,23); app title EShop (strings.dart:2)",
+   "why": "user-visible but not literals inside widgets; excluded from hardcoded_text"
+  },
+  {
+   "what": "Currency \"$\" prefixes at cart_item_card.dart:153, product_card.dart:127; empty Text at other_view.dart:86",
+   "why": "symbol-only or empty literals; excluded"
+  },
+  {
+   "what": "Interpolated strings in hardcoded_text",
+   "why": "expressions are abbreviated in several entries"
+  },
+  {
+   "what": "EasyLoading.dismiss calls; category_bloc.dart:56 toast",
+   "why": "dismiss excluded; the toast is raised from a Bloc, included"
+  },
+  {
+   "what": "Profile/debug manifests: INTERNET",
+   "why": "debug has INTERNET (profile too); main manifest declares none"
+  }
+ ]
+}

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:;">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>__ATLAS_TITLE__</title>
+<script>try{var t=localStorage.getItem('flutter_atlas_theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(_){}</script>
+<style>/*__ATLAS_CSS__*/</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="topbar">
+  <button type="button" class="icon-btn" id="menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="side"></button>
+  <b id="top-title"></b>
+  <button type="button" class="icon-btn" id="top-search" aria-label="Search"></button>
+</div>
+<aside class="side" id="side">
+  <div class="brand">
+    <h1 id="project-title">Flutter project map</h1>
+    <p id="project-meta"></p>
+  </div>
+  <button type="button" class="find-btn" id="find-btn"></button>
+  <nav id="nav" aria-label="Map views"></nav>
+  <div class="side-foot">
+    <label for="editor-sel">Open code in</label>
+    <select id="editor-sel"></select>
+    <div class="themes" id="themes" role="group" aria-label="Theme"></div>
+  </div>
+</aside>
+<div class="scrim" id="scrim" hidden></div>
+<main id="main" tabindex="-1"><p>Loading the project data…</p></main>
+<dialog id="palette" aria-label="Search">
+  <input type="search" id="q" placeholder="Search screens, files, classes, API calls…" autocomplete="off" role="combobox" aria-expanded="true" aria-controls="res" aria-label="Search">
+  <div class="res" id="res" role="listbox" aria-label="Search results"></div>
+</dialog>
+<script id="atlas-data" type="application/json">/*__ATLAS_DATA__*/</script>
+<script>/*__ATLAS_JS__*/</script>
+</body>
+</html>
