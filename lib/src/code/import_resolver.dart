@@ -1,6 +1,8 @@
 /// Resolves Dart package and relative import, export, and part URIs.
 library;
 
+import 'package:analyzer/dart/ast/ast.dart';
+import 'package:analyzer/source/line_info.dart';
 import 'package:path/path.dart' as p;
 
 final RegExp _packageUriRx = RegExp(r'^package:(\w+)');
@@ -57,6 +59,18 @@ Set<String> resolveFileImports({
   }
   return resolved;
 }
+
+/// The `import` and `export` directives of [unit] that name a URI, each with
+/// its 1-based line.
+List<({String uri, int line})> importDirectives(
+  CompilationUnit unit,
+  LineInfo lines,
+) => [
+  for (final directive in unit.directives)
+    if (directive is NamespaceDirective)
+      if (directive.uri.stringValue case final uri?)
+        (uri: uri, line: lines.getLocation(directive.offset).lineNumber),
+];
 
 /// Extracts the package name from a `package:<name>/...` URI, if any.
 String? extractPackageName(String uri) {

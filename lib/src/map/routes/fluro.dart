@@ -15,13 +15,15 @@ void readFluro(RouteTable table) {
     final path = call.at(0);
     if (handler == null || path == null) continue;
     final value = analysis.evaluator.text(path).text;
-    table.add(RouteEntry(
-      screens: table.finder.find(handler).screens,
-      system: 'fluro',
-      at: call.node,
-      path: value,
-      name: value,
-    ));
+    table.add(
+      RouteEntry(
+        screens: table.finder.find(handler).screens,
+        system: 'fluro',
+        at: call.node,
+        path: value,
+        name: value,
+      ),
+    );
   }
   for (final unit in analysis.project.units) {
     if (unit.importsPackage('fluro')) unit.unit.accept(_NotFound(table));
@@ -36,11 +38,13 @@ class _NotFound extends RecursiveAstVisitor<void> {
   @override
   void visitAssignmentExpression(AssignmentExpression node) {
     if (node.leftHandSide.toSource().endsWith('notFoundHandler')) {
-      table.add(RouteEntry(
-        screens: table.finder.find(node.rightHandSide).screens,
-        system: 'fluro not found',
-        at: node,
-      ));
+      table.add(
+        RouteEntry(
+          screens: table.finder.find(node.rightHandSide).screens,
+          system: 'fluro not found',
+          at: node,
+        ),
+      );
     }
     super.visitAssignmentExpression(node);
   }

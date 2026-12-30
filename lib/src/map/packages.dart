@@ -50,7 +50,8 @@ List<PackageEntry> analyzePackages({
 
   final deps = [
     for (final name in _extractSection(pubspec, 'dependencies')) (false, name),
-    for (final name in _extractSection(pubspec, 'dev_dependencies')) (true, name),
+    for (final name in _extractSection(pubspec, 'dev_dependencies'))
+      (true, name),
   ];
 
   final result = <PackageEntry>[];
@@ -62,13 +63,15 @@ List<PackageEntry> analyzePackages({
     );
     final version = versionPattern.firstMatch(lockfile)?.group(1) ?? '?';
     final category = isDev ? 'Tools' : _categorize(name);
-    result.add(PackageEntry(
-      name: name,
-      version: version,
-      isDev: isDev,
-      importCount: importCounts[name] ?? 0,
-      category: category,
-    ));
+    result.add(
+      PackageEntry(
+        name: name,
+        version: version,
+        isDev: isDev,
+        importCount: importCounts[name] ?? 0,
+        category: category,
+      ),
+    );
   }
 
   return result;
@@ -82,9 +85,7 @@ List<String> _extractSection(String pubspec, String sectionName) {
   final match = sectionPattern.firstMatch(pubspec);
   if (match == null) return const [];
   final body = match.group(1)!;
-  return [
-    for (final m in _depNamePattern.allMatches(body)) m.group(1)!,
-  ];
+  return [for (final m in _depNamePattern.allMatches(body)) m.group(1)!];
 }
 
 String _categorize(String name) {
@@ -100,7 +101,9 @@ String _readNormalized(String filePath) {
   try {
     return file.readAsStringSync().replaceAll('\r\n', '\n');
   } catch (_) {
-    return String.fromCharCodes(file.readAsBytesSync()).replaceAll('\r\n', '\n');
+    return String.fromCharCodes(
+      file.readAsBytesSync(),
+    ).replaceAll('\r\n', '\n');
   }
 }
 
@@ -122,7 +125,9 @@ final List<(String, RegExp)> _categoryPatterns = [
   ),
   (
     'Network',
-    RegExp(r'http|dio|socket|connect|app_links|internet|unsplash|oauth|appauth'),
+    RegExp(
+      r'http|dio|socket|connect|app_links|internet|unsplash|oauth|appauth',
+    ),
   ),
   (
     'Storage',

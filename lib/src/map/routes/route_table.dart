@@ -6,11 +6,14 @@ import 'package:analyzer/dart/ast/ast.dart';
 import '../../types/analysis.dart';
 import 'app_widgets.dart';
 import 'auto_route.dart';
+import 'beamer.dart';
 import 'fluro.dart';
 import 'generate_route.dart';
 import 'getx.dart';
 import 'go_router.dart';
 import 'navigator_pages.dart';
+import 'qlevar.dart';
+import 'routemaster.dart';
 import 'screen_finder.dart';
 
 /// One declared route.
@@ -67,6 +70,9 @@ class RouteTable {
     readGoRouter(table);
     readFluro(table);
     readGetX(table);
+    readBeamer(table);
+    readRoutemaster(table);
+    readQlevar(table);
     readGeneratedRoutes(table);
     readNavigatorPages(table);
     readAppWidgets(table);
@@ -111,9 +117,10 @@ class RouteTable {
       .split('/')
       .where((s) => s.isNotEmpty)
       // `collection$query`: what follows the name is not part of it.
-      .map((s) => s.length > 2 && s.endsWith('{}')
-          ? s.substring(0, s.length - 2)
-          : s)
+      .map(
+        (s) =>
+            s.length > 2 && s.endsWith('{}') ? s.substring(0, s.length - 2) : s,
+      )
       .toList();
 
   static bool _isParameter(String segment) =>
@@ -192,8 +199,9 @@ class RouteTable {
 
   /// The type that a builder casts the route arguments to.
   static String? argumentType(AstNode builder) {
-    final match = RegExp(r'(?:arguments|\bextra)!? as (\w+(?:<[\w, ]+>)?)')
-        .firstMatch(builder.toSource());
+    final match = RegExp(
+      r'(?:arguments|\bextra)!? as (\w+(?:<[\w, ]+>)?)',
+    ).firstMatch(builder.toSource());
     return match?[1];
   }
 }

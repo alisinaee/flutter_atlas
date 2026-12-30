@@ -5,3 +5,5 @@ analyzer:
   exclude:
     - .reference/**
     - build/**
+    # Sample apps that are scanned, never compiled.
+    - test/fixtures/**

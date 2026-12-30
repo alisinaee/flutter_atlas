@@ -38,17 +38,17 @@ void main() => runApp(GetMaterialApp(home: HomeScreen()));
 ''';
 
 Map<String, Object?> _build(String flow) => mapOfProject({
-      'lib/main.dart': _app,
-      'lib/screens.dart': '''
+  'lib/main.dart': _app,
+  'lib/screens.dart': '''
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'flow.dart';
 $_screens''',
-      'lib/flow.dart': '''
+  'lib/flow.dart': '''
 import 'package:get/get.dart';
 import 'screens.dart';
 $flow''',
-    });
+});
 
 List<String> _opens(Map<String, Object?> map) {
   final hub = (map['hubs']! as List).single as Map;
@@ -86,13 +86,10 @@ class FlowController extends GetxController {
     expect(hub['n'], 'FlowController.next');
     expect(hub['on'], 'state');
     expect(hub['from'], ['HomeScreen']);
-    expect(
-      [
-        for (final key in ['ext', 'edges'])
-          for (final e in map[key] as List? ?? []) (e as Map)['b'],
-      ],
-      isNot(contains('AmountScreen')),
-    );
+    expect([
+      for (final key in ['ext', 'edges'])
+        for (final e in map[key] as List? ?? []) (e as Map)['b'],
+    ], isNot(contains('AmountScreen')));
   });
 
   test('an if chain on a menu item id is a hub', () {
@@ -167,8 +164,9 @@ class FlowController extends GetxController {
   }
 }
 ''');
-    expect((map['hubs']! as List).map((h) => (h as Map)['n']),
-        ['FlowController.next']);
+    expect((map['hubs']! as List).map((h) => (h as Map)['n']), [
+      'FlowController.next',
+    ]);
   });
 
   test('two branches are not a hub', () {

@@ -1,12 +1,15 @@
 /// Every place that moves the user to another screen: Navigator, go_router,
-/// auto_route, Fluro, GetX, `pages:` lists, and the project's own helpers.
+/// auto_route, Fluro, GetX, Beamer, Routemaster, Qlevar, `pages:` lists, and
+/// the project's own helpers.
 library;
 
 import 'package:analyzer/dart/ast/ast.dart';
 
 import '../types/analysis.dart';
+import 'adapter_match.dart';
 import 'lifting.dart';
 import 'routes/navigator_pages.dart';
+import 'routes/package_navigation.dart';
 import 'routes/route_table.dart';
 import 'screen_like.dart';
 
@@ -82,6 +85,7 @@ final RegExp _navigationName = RegExp(
 );
 
 const Set<String> _nameVerbs = {
+  'toName', 'replaceAllWithName', 'replaceLastName', 'popUntilOrPushName', //
   'go', 'goNamed', 'navigateTo', 'navigateNamed', 'pushPath', 'replacePath', //
   'navigateToPath',
 };
@@ -92,18 +96,42 @@ final RegExp _helperName = RegExp(r'^(show|push|open|go|navigate)[A-Z]');
 typedef _Value = ({Set<ClassInfo> screens, Set<AstNode> needs, bool fixed});
 
 /// Finds all navigation in the project.
-NavCalls findNavigation(Analysis analysis, RouteTable table) {
+NavCalls findNavigation(
+  Analysis analysis,
+  RouteTable table, [
+  AdapterMatcher? adapters,
+]) {
+  final matcher = adapters ?? AdapterMatcher(analysis);
+  // What an adapted helper does inside is told by its callers.
+  bool adaptedBody(NavSite site) => matcher.inNavigationHelper(site.at);
   final result = NavCalls();
   for (final call in analysis.calls.calls) {
     if (call.constructed != null) {
       _declarative(analysis, table, call, result);
       continue;
     }
+    // Before `_destination`, which leaves project helpers to their bodies.
+    final adapter = matcher.navigation(call);
+    if (adapter != null) {
+      _adapted(analysis, table, call, adapter, matcher, result);
+      continue;
+    }
+    final routed = packageNavigation(analysis, call);
+    if (routed != null) {
+      final to = routed.destination;
+      if (to == null) {
+        result.sites.add(_unreadSite(call, call.name));
+      } else {
+        _navigate(analysis, table, call, to, result, matcher);
+      }
+      continue;
+    }
     final destination = _destination(analysis, table, call);
     if (destination != null) {
-      _navigate(analysis, table, call, destination, result);
+      _navigate(analysis, table, call, destination, result, matcher);
     }
   }
+  result.sites.removeWhere(adaptedBody);
   _presenterCalls(analysis, table, result);
   _helperCalls(analysis, result);
   _dropPopups(analysis, result);
@@ -113,7 +141,45 @@ NavCalls findNavigation(Analysis analysis, RouteTable table) {
   _throughMiddleware(analysis, result);
   _pathConstants(analysis, table, result);
   _unreadRouters(analysis, result);
+  result.sites.removeWhere(adaptedBody);
   return result;
+}
+
+/// A call of a configured navigation helper.
+void _adapted(
+  Analysis analysis,
+  RouteTable table,
+  Call call,
+  NavAdapter adapter,
+  AdapterMatcher matcher,
+  NavCalls result,
+) {
+  if (matcher.inNavigationHelper(call.node)) return;
+  final destination = matcher.argument(call, adapter.target);
+  if (destination == null) {
+    result.sites.add(_unreadSite(call, adapter.routeKind));
+    return;
+  }
+  _navigate(
+    analysis,
+    table,
+    call,
+    destination,
+    result,
+    matcher,
+    how: adapter.routeKind,
+  );
+}
+
+/// A navigation whose destination cannot be read.
+NavSite _unreadSite(Call call, String how) {
+  final source = call.node.toSource();
+  return NavSite(
+    at: call.node,
+    targets: const {},
+    how: how,
+    expression: source.length > 80 ? source.substring(0, 80) : source,
+  );
 }
 
 final RegExp _presents = RegExp(
@@ -141,10 +207,9 @@ void _presenterCalls(Analysis analysis, RouteTable table, NavCalls result) {
         if (!_widgetType.hasMatch(parameter.toSource())) continue;
         final value = env.argument(parameter, function.node).argument;
         if (value == null) continue;
-        screens.addAll(table.finder
-            .find(value)
-            .screens
-            .where((c) => isPageLike(project, c)));
+        screens.addAll(
+          table.finder.find(value).screens.where((c) => isPageLike(project, c)),
+        );
       }
       if (screens.isEmpty) continue;
       result.sites.add(
@@ -191,10 +256,9 @@ void _shellTabs(Analysis analysis, RouteTable table, NavCalls result) {
         !(starts.contains(widget) && _tabStrip.hasMatch(source))) {
       continue;
     }
-    result.tabs.addAll(table.finder
-        .find(children)
-        .screens
-        .where((c) => isPageLike(project, c)));
+    result.tabs.addAll(
+      table.finder.find(children).screens.where((c) => isPageLike(project, c)),
+    );
   }
 }
 
@@ -244,13 +308,15 @@ void _helperCalls(Analysis analysis, NavCalls result) {
         if (analysis.project.enclosingFunction(at)?.node == function.node) {
           continue;
         }
-        next.add(NavSite(
-          at: at,
-          targets: site.targets,
-          how: function.name,
-          argument: site.argument,
-          expression: function.name,
-        ));
+        next.add(
+          NavSite(
+            at: at,
+            targets: site.targets,
+            how: function.name,
+            argument: site.argument,
+            expression: function.name,
+          ),
+        );
       }
     }
     result.sites.addAll(next);
@@ -284,7 +350,8 @@ Expression? _destination(Analysis analysis, RouteTable table, Call call) {
   // A typed route navigates itself: `const HomeRoute().go(context)`.
   if (target != null) {
     final type = analysis.resolver.typeOf(target)?.name;
-    final typed = table.finder.routeClasses.containsKey(type) &&
+    final typed =
+        table.finder.routeClasses.containsKey(type) &&
         analysis.project.isA(type, 'GoRouteData');
     if (typed || analysis.project.isA(type, 'GoRouteData')) return target;
   }
@@ -297,7 +364,8 @@ Expression? _destination(Analysis analysis, RouteTable table, Call call) {
   }
   if (target != null) {
     final type = analysis.resolver.typeOf(target)?.name;
-    final known = type != null &&
+    final known =
+        type != null &&
         (_navigationTypes.contains(type) ||
             analysis.project.isA(type, 'RootStackRouter'));
     if (!known && !_navigationName.hasMatch(targetName!)) return null;
@@ -309,7 +377,8 @@ Expression? _destination(Analysis analysis, RouteTable table, Call call) {
     final on = node is ExtensionDeclaration
         ? TypeRef.of(node.onClause?.extendedType)?.name
         : null;
-    final inside = on == 'BuildContext' ||
+    final inside =
+        on == 'BuildContext' ||
         on == 'NavigatorState' ||
         analysis.project.isA(cls?.name, 'NavigatorState');
     final cascade = call.node.parent is CascadeExpression;
@@ -359,7 +428,9 @@ void _navigate(
   Call call,
   Expression destination,
   NavCalls result,
-) {
+  AdapterMatcher matcher, {
+  String? how,
+}) {
   final project = analysis.project;
   bool inWidget(AstNode at) {
     final cls = project.enclosingClass(at);
@@ -378,6 +449,7 @@ void _navigate(
         v.screens.isNotEmpty &&
         (v.needs.isEmpty || v.fixed && inWidget(destination)),
     preferCallers: true,
+    opaque: matcher.inNavigationHelper,
   );
   for (final use in lifted) {
     final direct = identical(use.site, call.node);
@@ -388,31 +460,29 @@ void _navigate(
         result.helpers.add(helper);
       }
     }
-    final arguments = site?.arguments.arguments
+    final arguments =
+        site?.arguments.arguments
             .map((a) => a.toSource())
             .join(direct ? ' ' : ', ') ??
         '';
     final label = direct ? arguments : '${site?.label}($arguments)';
-    result.sites.add(NavSite(
-      at: use.site,
-      targets: use.value.screens,
-      how: direct ? call.name : site?.label ?? call.name,
-      argument: call.named('arguments')?.toSource() ??
-          call.named('extra')?.toSource(),
-      expression: label.length > 80 ? label.substring(0, 80) : label,
-    ));
+    result.sites.add(
+      NavSite(
+        at: use.site,
+        targets: use.value.screens,
+        how: direct ? how ?? call.name : site?.label ?? call.name,
+        argument:
+            call.named('arguments')?.toSource() ??
+            call.named('extra')?.toSource(),
+        expression: label.length > 80 ? label.substring(0, 80) : label,
+      ),
+    );
   }
   // Followed to callers that all say nothing: list the call itself as well.
   if (lifted.every(
     (use) => use.value.screens.isEmpty && !identical(use.site, call.node),
   )) {
-    final source = call.node.toSource();
-    result.sites.add(NavSite(
-      at: call.node,
-      targets: const {},
-      how: call.name,
-      expression: source.length > 80 ? source.substring(0, 80) : source,
-    ));
+    result.sites.add(_unreadSite(call, how ?? call.name));
   }
 }
 
@@ -466,13 +536,15 @@ void _throughEvents(Analysis analysis, NavCalls result) {
     // The bloc's own line stays: it is where the screen changes.
     sites.add(site);
     for (final add in adds) {
-      sites.add(NavSite(
-        at: add.node,
-        targets: site.targets,
-        how: 'add $event',
-        argument: site.argument,
-        expression: 'add($event)',
-      ));
+      sites.add(
+        NavSite(
+          at: add.node,
+          targets: site.targets,
+          how: 'add $event',
+          argument: site.argument,
+          expression: 'add($event)',
+        ),
+      );
     }
   }
   result.sites
@@ -502,8 +574,9 @@ String? _eventAt(AstNode at, ClassInfo bloc) {
     }
   }
   if (method == null) return null;
-  return RegExp('\\bon<(\\w+)>\\(\\s*$method\\b')
-      .firstMatch(bloc.node.toSource())?[1];
+  return RegExp(
+    '\\bon<(\\w+)>\\(\\s*$method\\b',
+  ).firstMatch(bloc.node.toSource())?[1];
 }
 
 /// Whether [call] is `bloc.add(Event(..))` for this event.
@@ -515,8 +588,7 @@ bool _adds(Analysis analysis, Call call, ClassInfo bloc, String event) {
   final name = made == null
       ? null
       : made.constructed ?? made.target?.toSource();
-  return name == event &&
-      analysis.resolver.typeOf(target)?.name == bloc.name;
+  return name == event && analysis.resolver.typeOf(target)?.name == bloc.name;
 }
 
 /// A redux middleware bound to an action type navigates for whoever
@@ -546,14 +618,16 @@ void _throughMiddleware(Analysis analysis, NavCalls result) {
     // An unknown target is listed where the navigation is written too.
     if (dispatches.isEmpty || site.targets.isEmpty) sites.add(site);
     for (final dispatch in dispatches) {
-      sites.add(NavSite(
-        at: dispatch.node,
-        targets: site.targets,
-        how: 'dispatch $action',
-        argument: site.argument,
-        expression: 'dispatch($action)',
-        via: handler,
-      ));
+      sites.add(
+        NavSite(
+          at: dispatch.node,
+          targets: site.targets,
+          how: 'dispatch $action',
+          argument: site.argument,
+          expression: 'dispatch($action)',
+          via: handler,
+        ),
+      );
     }
   }
   result.sites
@@ -589,8 +663,9 @@ void _pathConstants(Analysis analysis, RouteTable table, NavCalls result) {
           owner != null && _routerName.hasMatch(owner);
     });
     if (keeper) {
-      result.sites
-          .add(NavSite(at: call.node, targets: screens, how: call.name));
+      result.sites.add(
+        NavSite(at: call.node, targets: screens, how: call.name),
+      );
     }
   }
 }
@@ -617,8 +692,7 @@ void _unreadRouters(Analysis analysis, NavCalls result) {
   final project = analysis.project;
   final read = {for (final site in result.sites) site.at};
   final navigating = {
-    for (final site in result.sites)
-      ?project.enclosingFunction(site.at)?.node,
+    for (final site in result.sites) ?project.enclosingFunction(site.at)?.node,
   };
   for (final call in analysis.calls.calls) {
     final target = call.target;
@@ -631,12 +705,14 @@ void _unreadRouters(Analysis analysis, NavCalls result) {
     final targets = analysis.calls.targets(call);
     if (targets.any((t) => navigating.contains(t.node))) continue;
     final source = call.node.toSource();
-    result.sites.add(NavSite(
-      at: call.node,
-      targets: const {},
-      how: call.name,
-      expression: source.length > 80 ? source.substring(0, 80) : source,
-    ));
+    result.sites.add(
+      NavSite(
+        at: call.node,
+        targets: const {},
+        how: call.name,
+        expression: source.length > 80 ? source.substring(0, 80) : source,
+      ),
+    );
   }
 }
 

@@ -1,0 +1,98 @@
+name: flutter_atlas check
+description: Check a Flutter project with flutter_atlas and, if asked, comment what a pull request changes.
+
+inputs:
+  path:
+    description: Folder of the Flutter project inside the repository.
+    default: '.'
+  fail-on:
+    description: 'Lowest severity that fails the job: bug, risk or note.'
+    default: bug
+  baseline:
+    description: Baseline file, relative to the repository root. Empty for none.
+    default: ''
+  comment:
+    description: 'true to comment the changes on pull requests. Needs pull-requests: write.'
+    default: 'false'
+  version:
+    description: flutter_atlas version from pub.dev. Empty uses the code of this action.
+    default: ''
+
+runs:
+  using: composite
+  steps:
+    - uses: dart-lang/setup-dart@v1
+
+    - name: Install flutter_atlas
+      shell: bash
+      env:
+        ATLAS_VERSION: ${{ inputs.version }}
+        ATLAS_SOURCE: ${{ github.action_path }}
+      run: |
+        if [ -n "$ATLAS_VERSION" ]; then
+          dart pub global activate flutter_atlas "$ATLAS_VERSION"
+        else
+          dart pub global activate --source path "$ATLAS_SOURCE"
+        fi
+        dart pub global run flutter_atlas:flutter_atlas --version
+
+    - name: Check
+      shell: bash
+      env:
+        ATLAS_PATH: ${{ inputs.path }}
+        ATLAS_FAIL_ON: ${{ inputs.fail-on }}
+        ATLAS_BASELINE: ${{ inputs.baseline }}
+      run: |
+        args=(check --format github --fail-on "$ATLAS_FAIL_ON")
+        if [ -n "$ATLAS_BASELINE" ]; then
+          args+=(--baseline "$ATLAS_BASELINE")
+        fi
+        dart pub global run flutter_atlas:flutter_atlas "${args[@]}" -- "$ATLAS_PATH"
+
+    # Never fails the job: a token without the permission only gives a warning.
+    - name: Comment the changes
+      if: ${{ !cancelled() && inputs.comment == 'true' && github.event_name == 'pull_request' }}
+      shell: bash
+      env:
+        ATLAS_PATH: ${{ inputs.path }}
+        BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        PR_NUMBER: ${{ github.event.pull_request.number }}
+        REPOSITORY: ${{ github.repository }}
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        warn() { echo "::warning::flutter_atlas: no comment, $1"; exit 0; }
+        atlas() { dart pub global run flutter_atlas:flutter_atlas "$@"; }
+        marker='<!-- flutter-atlas-diff -->'
+
+        work=$(mktemp -d "$RUNNER_TEMP/flutter-atlas.XXXXXX") || warn 'no temporary folder.'
+        cleanup() {
+          git -C "$ATLAS_PATH" worktree remove --force "$work/base" >/dev/null 2>&1 || true
+          rm -rf "$work"
+        }
+        trap cleanup EXIT
+        prefix=$(git -C "$ATLAS_PATH" rev-parse --show-prefix) || warn 'the project is not in a git checkout.'
+        git -C "$ATLAS_PATH" fetch --quiet --no-tags --depth=1 origin "$BASE_SHA" || warn 'the base commit could not be fetched.'
+        git -C "$ATLAS_PATH" worktree add --quiet --detach "$work/base" "$BASE_SHA" || warn 'the base commit could not be checked out.'
+        atlas scan --out "$work/map" -- "$work/base/$prefix" > /dev/null || warn 'the base commit could not be scanned.'
+        (cd -- "$ATLAS_PATH" && atlas diff --markdown "$work/map/atlas.json") > "$work/diff.md" || warn 'the maps could not be compared.'
+
+        {
+          echo "$marker"
+          echo '### flutter_atlas: changes against the base branch'
+          echo
+          awk '{ size += length($0) + 1 }
+               size > 60000 { print "\nThe list is cut: it is too long for a comment."; exit }
+               { print }' "$work/diff.md"
+        } > "$work/body.md"
+
+        ids=$(gh api "repos/$REPOSITORY/issues/$PR_NUMBER/comments" --paginate \
+          --jq ".[] | select(.user.type == \"Bot\" and (.body | startswith(\"$marker\"))) | .id") \
+          || warn 'the comments could not be read.'
+        id=${ids%%$'\n'*}
+        if [ -n "$id" ]; then
+          gh api --method PATCH "repos/$REPOSITORY/issues/comments/$id" -F body=@"$work/body.md" > /dev/null \
+            || warn 'the token may not write comments (pull-requests: write).'
+        elif ! grep -qx 'No differences.' "$work/diff.md"; then
+          gh api "repos/$REPOSITORY/issues/$PR_NUMBER/comments" -F body=@"$work/body.md" > /dev/null \
+            || warn 'the token may not write comments (pull-requests: write).'
+        fi

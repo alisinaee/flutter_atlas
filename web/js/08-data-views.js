@@ -1,4 +1,15 @@
   /* ---------- data & action views: Actions, State, API calls, Storage & Models */
+  /* ---------- JSON names of model fields: model.jn = [[dartName, jsonName | false | null]] */
+  function jsonNames(model) { return new Map(asArray(model.jn)); }
+
+  function jsonNameNote(names, field) {
+    if (!names.has(field)) return null;
+    const name = names.get(field);
+    if (name === false) return el('span', { class: 'sm mut' }, ' not in JSON');
+    if (name === null) return el('span', { class: 'sm mut' }, ' JSON name not readable');
+    return el('span', { class: 'sm mut' }, ' JSON: ', el('code', {}, name));
+  }
+
   function buildFlowSteps(trigger) {
     const lanes = [];
     const ensureLane = function (id, kind) {
@@ -127,14 +138,15 @@
     return event + widget;
   }
 
-  function viewFlows(main, areaName) {
+  function viewFlows(main, areaName, opts) {
+    const embedded = Boolean(opts && opts.embedded);
     const seen = new Set();
     const allTriggers = asArray(D.trig).filter(function (t) {
       if (areaName && areaOf(t.f) !== areaName && areaOf(screenFile(t.scr)) !== areaName) return false;
       const id = [t.scr, t.T, t.e || t.m, triggerLabel(t), byPerson(t)].join('|');
       return seen.has(id) ? false : seen.add(id);
     });
-    if (!areaName) {
+    if (!areaName && !embedded) {
       const total = D.ntrig != null ? D.ntrig : allTriggers.length;
       appendAll(main, makeSectionHead('Actions', 'What happens after each tap, from UI control to state, server, storage, and back. ' + total.toLocaleString() + ' trigger sites found.'));
     }
@@ -271,13 +283,16 @@
     return el('div', { class: 'scroll' }, svg);
   }
 
-  function viewState(main) {
+  function viewState(main, opts) {
+    const embedded = Boolean(opts && opts.embedded);
     const usedBy = {};
     asArray(D.screens).forEach(function (scr) {
       asArray(scr.logic).forEach(function (name) { (usedBy[name] = usedBy[name] || []).push(scr.id); });
     });
     const list = asArray(D.logic).slice().sort(function (a, b) { return asArray(b.states).length - asArray(a.states).length; });
-    appendAll(main, makeSectionHead('State', 'Where state lives and how events or methods change it. Red highlights failure/error states.'));
+    if (!embedded) {
+      appendAll(main, makeSectionHead('State', 'Where state lives and how events or methods change it. Red highlights failure/error states.'));
+    }
     if (!list.length) {
       appendAll(main, el('div', { class: 'empty-state' }, 'No state holders were found in this project.'));
       return;
@@ -364,7 +379,7 @@
     /* Index models + classes so nested fields resolve seamlessly. */
     const modelIndex = Object.create(null);
     asArray(D.models).forEach(function (m) {
-      modelIndex[m.n] = { n: m.n, f: m.f, l: m.l, x: m.x, fl: asArray(m.fl) };
+      modelIndex[m.n] = { n: m.n, f: m.f, l: m.l, x: m.x, fl: asArray(m.fl), jn: asArray(m.jn) };
     });
     asArray(X.cls).forEach(function (c) {
       if (!modelIndex[c.n] && asArray(c.fl).length) {
@@ -412,8 +427,9 @@
       const model = modelIndex[base];
       if (model && model.fl.length && d < 2) {
         const obj = {};
-        model.fl.slice(0, 14).forEach(function (pair) {
-          obj[pair[0]] = exampleForType(pair[1], d + 1);
+        const names = jsonNames(model);
+        model.fl.filter(function (pair) { return names.get(pair[0]) !== false; }).slice(0, 14).forEach(function (pair) {
+          obj[names.get(pair[0]) || pair[0]] = exampleForType(pair[1], d + 1);
         });
         return obj;
       }
@@ -527,7 +543,7 @@
         const hasNested = modelIndex[cleanNested] && cleanNested !== base && !visited.has(cleanNested);
         if (hasNested && !nestedNames.includes(cleanNested)) nestedNames.push(cleanNested);
         return el('tr', {},
-          el('td', {}, el('code', {}, fName)),
+          el('td', {}, el('code', {}, fName), jsonNameNote(jsonNames(model), fName)),
           el('td', {}, hasNested
             ? el('button', {
                 type: 'button',
@@ -664,6 +680,7 @@
           renderPathFormatted(api.u),
           el('div', { class: 'swagger-meta' },
             api.auth ? el('span', { class: 'badge warn' }, 'Auth') : null,
+            isOverride(api) ? el('span', { class: 'src-tag override' }, 'Project override') : null,
             api.req ? el('span', { class: 'chip ok' }, 'In: ' + baseType(api.req)) : null,
             api.res ? el('span', { class: 'chip info' }, 'Out: ' + api.res) : null,
             screens.length ? el('span', { class: 'chip' }, countLabel(screens.length, 'screen')) : null,
@@ -672,6 +689,9 @@
           )
         ),
         el('div', { class: 'swagger-body' },
+          isOverride(api) ? overrideNote(api.src) : null,
+          api.description ? el('p', { dir: 'auto' }, api.description) : null,
+          inferredNotes(apiNotes(api)),
           el('div', { class: 'swagger-cols' },
             /* REQUEST PANEL */
             el('section', { class: 'swagger-panel' },
@@ -842,7 +862,9 @@
             { label: 'Response', sortKey: 'res', defaultDir: 'asc', render: function (a) { return a.res ? el('span', { class: 'chip info' }, a.res) : el('code', { class: 'sm mut' }, cut(a.ret || '–', 30)); } },
             { label: 'Query', render: function (a) { return a.qp ? el('code', { class: 'sm', style: 'white-space:nowrap' }, cut(Object.keys(a.qp).join(', '), 24)) : el('span', { class: 'mut' }, '–'); } },
             { label: 'Code', sortKey: 'file', defaultDir: 'asc', render: function (a) { return el('div', { style: 'white-space:nowrap' }, makeSourceLink(a.f, a.l)); } },
-          ],
+          ].concat(apiList.some(function (a) { return isOverride(a) || apiNotes(a).length; }) ? [
+            { label: 'Source', render: function (a) { return el('div', {}, sourceMark(a, apiList.some(isOverride)), inferredNotes(apiNotes(a))); } },
+          ] : []),
         }));
       } else {
         const groups = {};
@@ -917,7 +939,7 @@
       });
       const matchedModels = models.filter(function (m) {
         if (!query) return true;
-        return (String(m.n || '') + ' ' + String(m.x || '') + ' ' + asArray(m.fl).map(function (f) { return f.join(' '); }).join(' ')).toLowerCase().includes(query);
+        return (String(m.n || '') + ' ' + String(m.x || '') + ' ' + asArray(m.fl).concat(asArray(m.jn)).map(function (f) { return f.join(' '); }).join(' ')).toLowerCase().includes(query);
       });
       toolbar.setCount(matchedStore.length + matchedModels.length, storeRows.length + models.length, 'items');
       replaceAll(host,
@@ -946,7 +968,7 @@
                     el('div', { style: 'display:flex;gap:4px;align-items:center' }, el('span', { class: 'chip' }, asArray(model.fl).length + ' fields'), makeCopyButton(model.n, 'Name'))
                   ),
                   el('ul', { class: 'plain' }, asArray(model.fl).slice(0, 14).map(function (field) {
-                    return el('li', { class: 'sm' }, el('code', {}, field[0]), ' ', el('span', { class: 'mut' }, field[1]));
+                    return el('li', { class: 'sm' }, el('code', {}, field[0]), jsonNameNote(jsonNames(model), field[0]), ' ', el('span', { class: 'mut' }, field[1]));
                   }))
                 );
               })),

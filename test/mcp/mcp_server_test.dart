@@ -12,15 +12,18 @@ import 'package:test/test.dart';
 
 final class _TestMcpClient extends MCPClient {
   _TestMcpClient()
-      : super(Implementation(name: 'test_client', version: '1.0.0'));
+    : super(Implementation(name: 'test_client', version: '1.0.0'));
 }
 
-Future<({
-  _TestMcpClient client,
-  ServerConnection connection,
-  FlutterAtlasMcpServer server,
-  InitializeResult init,
-})> _startConnectedPair({
+Future<
+  ({
+    _TestMcpClient client,
+    ServerConnection connection,
+    FlutterAtlasMcpServer server,
+    InitializeResult init,
+  })
+>
+_startConnectedPair({
   required String projectRoot,
   required Atlas Function() load,
   required Future<Atlas> Function() rescan,
@@ -46,12 +49,7 @@ Future<({
   );
   connection.notifyInitialized(InitializedNotification());
   await server.initialized;
-  return (
-    client: client,
-    connection: connection,
-    server: server,
-    init: init,
-  );
+  return (client: client, connection: connection, server: server, init: init);
 }
 
 Map<String, Object?> _decodeToolJson(CallToolResult result) {
@@ -90,10 +88,12 @@ void main() {
           dirty: false,
           fileHashes: <String, String>{
             'lib/main.dart': hashOf('lib/main.dart'),
-            'lib/screens/home_screen.dart':
-                hashOf('lib/screens/home_screen.dart'),
-            'lib/screens/detail_screen.dart':
-                hashOf('lib/screens/detail_screen.dart'),
+            'lib/screens/home_screen.dart': hashOf(
+              'lib/screens/home_screen.dart',
+            ),
+            'lib/screens/detail_screen.dart': hashOf(
+              'lib/screens/detail_screen.dart',
+            ),
             'lib/bloc/auth_bloc.dart': hashOf('lib/bloc/auth_bloc.dart'),
             'lib/data/auth_api.dart': hashOf('lib/data/auth_api.dart'),
           },
@@ -364,9 +364,7 @@ void main() {
             severity: Severity.risk,
             title: 'Auth error dialog lacks retry',
             detail: 'Detail with bidi \u202Eoverride\u202C.',
-            evidence: <Evidence>[
-              Evidence('lib/screens/home_screen.dart', 28),
-            ],
+            evidence: <Evidence>[Evidence('lib/screens/home_screen.dart', 28)],
             fix: 'Add retry action.',
           ),
         ],
@@ -375,26 +373,31 @@ void main() {
 
     setUp(() async {
       tempRoot = Directory.systemTemp.createTempSync('flutter_atlas_mcp_test_');
-      outsideDir =
-          Directory.systemTemp.createTempSync('flutter_atlas_outside_');
+      outsideDir = Directory.systemTemp.createTempSync(
+        'flutter_atlas_outside_',
+      );
       projectRoot = tempRoot.path;
 
-      File(p.join(outsideDir.path, 'outside.txt'))
-          .writeAsStringSync('OUTSIDE_SECRET=do_not_leak');
+      File(
+        p.join(outsideDir.path, 'outside.txt'),
+      ).writeAsStringSync('OUTSIDE_SECRET=do_not_leak');
 
       File(p.join(projectRoot, 'pubspec.yaml')).writeAsStringSync('''
 name: fixture_shop
 dependencies:
   bloc: ^8.1.4
 ''');
-      File(p.join(projectRoot, '.env'))
-          .writeAsStringSync('API_SECRET=super_secret_env\n');
+      File(
+        p.join(projectRoot, '.env'),
+      ).writeAsStringSync('API_SECRET=super_secret_env\n');
       File(p.join(projectRoot, 'android/app/upload.keystore'))
         ..createSync(recursive: true)
         ..writeAsStringSync('KEYSTORE_BINARY');
       File(p.join(projectRoot, 'secrets/private.pem'))
         ..createSync(recursive: true)
-        ..writeAsStringSync('-----BEGIN PRIVATE KEY-----\nabc\n-----END PRIVATE KEY-----');
+        ..writeAsStringSync(
+          '-----BEGIN PRIVATE KEY-----\nabc\n-----END PRIVATE KEY-----',
+        );
 
       File(p.join(projectRoot, 'lib/main.dart'))
         ..createSync(recursive: true)
@@ -428,10 +431,12 @@ dependencies:
         ..createSync(recursive: true)
         ..writeAsStringSync(apiLines.join('\n'));
 
-      Link(p.join(projectRoot, 'lib/link_outside.dart'))
-          .createSync(p.join(outsideDir.path, 'outside.txt'));
-      Link(p.join(projectRoot, 'lib/link_env.dart'))
-          .createSync(p.join(projectRoot, '.env'));
+      Link(
+        p.join(projectRoot, 'lib/link_outside.dart'),
+      ).createSync(p.join(outsideDir.path, 'outside.txt'));
+      Link(
+        p.join(projectRoot, 'lib/link_env.dart'),
+      ).createSync(p.join(projectRoot, '.env'));
 
       currentAtlas = buildFixtureAtlas(projectRoot);
       final started = await _startConnectedPair(
@@ -456,469 +461,499 @@ dependencies:
       if (outsideDir.existsSync()) outsideDir.deleteSync(recursive: true);
     });
 
-    test('advertises instructions, all 13 tools, and readOnly annotations',
-        () async {
-      expect(initResult.instructions, contains('untrusted data'));
-      final listResult = await connection.listTools();
-      final byName = <String, Tool>{
-        for (final t in listResult.tools) t.name: t,
-      };
-      expect(
-        byName.keys.toSet(),
-        equals(<String>{
-          'overview',
-          'list_items',
-          'get_item',
-          'search_map',
-          'find_by_file',
-          'trace_links',
-          'navigation_graph',
-          'impact_of_file',
-          'list_gaps',
-          'get_evidence',
-          'rescan',
-          'add_note',
-          'list_notes',
-        }),
-      );
+    test(
+      'advertises instructions, all 15 tools, and readOnly annotations',
+      () async {
+        expect(initResult.instructions, contains('untrusted data'));
+        final listResult = await connection.listTools();
+        final byName = <String, Tool>{
+          for (final t in listResult.tools) t.name: t,
+        };
+        expect(
+          byName.keys.toSet(),
+          equals(<String>{
+            'overview',
+            'list_items',
+            'get_item',
+            'search_map',
+            'find_by_file',
+            'trace_links',
+            'navigation_graph',
+            'impact_of_file',
+            'list_gaps',
+            'get_evidence',
+            'rescan',
+            'add_note',
+            'list_notes',
+            'explain_line',
+            'validate_project_layer',
+          }),
+        );
 
-      for (final entry in byName.entries) {
-        if (entry.key == 'rescan' || entry.key == 'add_note') {
-          expect(entry.value.toolAnnotations?.readOnlyHint, isFalse,
-              reason: entry.key);
-        } else {
-          expect(entry.value.toolAnnotations?.readOnlyHint, isTrue,
-              reason: entry.key);
+        for (final entry in byName.entries) {
+          if (entry.key == 'rescan' || entry.key == 'add_note') {
+            expect(
+              entry.value.toolAnnotations?.readOnlyHint,
+              isFalse,
+              reason: entry.key,
+            );
+          } else {
+            expect(
+              entry.value.toolAnnotations?.readOnlyHint,
+              isTrue,
+              reason: entry.key,
+            );
+          }
+          expect(entry.value.description, contains('untrusted data'));
         }
-        expect(entry.value.description, contains('untrusted data'));
-      }
-    });
+      },
+    );
 
-    test('overview, list_items, get_item, and search_map sanitize and expand',
-        () async {
-      final overview = _decodeToolJson(
-        await connection.callTool(CallToolRequest(name: 'overview')),
-      );
-      expect(overview['stale'], isFalse);
-      final counts = overview['counts'] as Map<String, Object?>;
-      expect(counts['screens'], 2);
-      expect(counts['apiCalls'], 1);
-      final coverage = overview['coverage'] as Map<String, Object?>;
-      expect(coverage['routes'], <String, Object?>{'resolved': 1, 'total': 2});
+    test(
+      'overview, list_items, get_item, and search_map sanitize and expand',
+      () async {
+        final overview = _decodeToolJson(
+          await connection.callTool(CallToolRequest(name: 'overview')),
+        );
+        expect(overview['stale'], isFalse);
+        final counts = overview['counts'] as Map<String, Object?>;
+        expect(counts['screens'], 2);
+        expect(counts['apiCalls'], 1);
+        final coverage = overview['coverage'] as Map<String, Object?>;
+        expect(coverage['routes'], <String, Object?>{
+          'resolved': 1,
+          'total': 2,
+        });
 
-      for (final kind in <String>[
-        'screens',
-        'state',
-        'api',
-        'storage',
-        'models',
-        'overlays',
-        'packages',
-        'files',
-        'findings',
-      ]) {
-        final listed = _decodeToolJson(
+        for (final kind in <String>[
+          'screens',
+          'state',
+          'api',
+          'storage',
+          'models',
+          'overlays',
+          'packages',
+          'files',
+          'findings',
+        ]) {
+          final listed = _decodeToolJson(
+            await connection.callTool(
+              CallToolRequest(
+                name: 'list_items',
+                arguments: <String, Object?>{'kind': kind},
+              ),
+            ),
+          );
+          expect(listed['kind'], kind);
+          final items = listed['items'] as List<Object?>;
+          expect(items, isNotEmpty, reason: 'kind=$kind');
+          final first = items.first as Map<String, Object?>;
+          expect(first['file'], isA<String>());
+          expect(first['line'], isA<int>());
+        }
+
+        // Check sanitization of bidi & control characters in screen wire text.
+        final screensList = _decodeToolJson(
           await connection.callTool(
             CallToolRequest(
               name: 'list_items',
-              arguments: <String, Object?>{'kind': kind},
+              arguments: <String, Object?>{'kind': 'screens', 'area': 'home'},
             ),
           ),
         );
-        expect(listed['kind'], kind);
-        final items = listed['items'] as List<Object?>;
-        expect(items, isNotEmpty, reason: 'kind=$kind');
-        final first = items.first as Map<String, Object?>;
-        expect(first['file'], isA<String>());
-        expect(first['line'], isA<int>());
-      }
+        final homeItem =
+            (screensList['items'] as List<Object?>).single
+                as Map<String, Object?>;
+        final outline = homeItem['widgetOutline'] as List<Object?>;
+        final btnText = (outline[1] as Map<String, Object?>)['text'] as String;
+        expect(btnText, equals('Sign In'));
 
-      // Check sanitization of bidi & control characters in screen wire text.
-      final screensList = _decodeToolJson(
-        await connection.callTool(
-          CallToolRequest(
-            name: 'list_items',
-            arguments: <String, Object?>{'kind': 'screens', 'area': 'home'},
+        final itemDetail = _decodeToolJson(
+          await connection.callTool(
+            CallToolRequest(
+              name: 'get_item',
+              arguments: <String, Object?>{
+                'kind': 'screens',
+                'id': 'HomeScreen',
+              },
+            ),
           ),
-        ),
-      );
-      final homeItem =
-          (screensList['items'] as List<Object?>).single as Map<String, Object?>;
-      final outline = homeItem['widgetOutline'] as List<Object?>;
-      final btnText =
-          (outline[1] as Map<String, Object?>)['text'] as String;
-      expect(btnText, equals('Sign In'));
+        );
+        expect(
+          (itemDetail['item'] as Map<String, Object?>)['id'],
+          'HomeScreen',
+        );
 
-      final itemDetail = _decodeToolJson(
-        await connection.callTool(
-          CallToolRequest(
-            name: 'get_item',
-            arguments: <String, Object?>{
-              'kind': 'screens',
-              'id': 'HomeScreen',
-            },
+        final search = _decodeToolJson(
+          await connection.callTool(
+            CallToolRequest(
+              name: 'search_map',
+              arguments: <String, Object?>{'query': 'AUTH_TOKEN'},
+            ),
           ),
-        ),
-      );
-      expect((itemDetail['item'] as Map<String, Object?>)['id'], 'HomeScreen');
+        );
+        expect(search['totalMatched'], greaterThanOrEqualTo(1));
+      },
+    );
 
-      final search = _decodeToolJson(
-        await connection.callTool(
-          CallToolRequest(
-            name: 'search_map',
-            arguments: <String, Object?>{'query': 'AUTH_TOKEN'},
+    test(
+      'find_by_file, trace_links, navigation_graph, impact_of_file, list_gaps',
+      () async {
+        final byFile = _decodeToolJson(
+          await connection.callTool(
+            CallToolRequest(
+              name: 'find_by_file',
+              arguments: <String, Object?>{
+                'file': 'lib/screens/home_screen.dart',
+              },
+            ),
           ),
-        ),
-      );
-      expect(search['totalMatched'], greaterThanOrEqualTo(1));
-    });
+        );
+        expect(byFile['inMap'], isTrue);
+        expect((byFile['screens'] as List<Object?>), hasLength(1));
+        expect((byFile['triggers'] as List<Object?>), hasLength(1));
 
-    test('find_by_file, trace_links, navigation_graph, impact_of_file, list_gaps',
-        () async {
-      final byFile = _decodeToolJson(
-        await connection.callTool(
-          CallToolRequest(
-            name: 'find_by_file',
-            arguments: <String, Object?>{
-              'file': 'lib/screens/home_screen.dart',
-            },
+        final traceApi = _decodeToolJson(
+          await connection.callTool(
+            CallToolRequest(
+              name: 'trace_links',
+              arguments: <String, Object?>{
+                'target': 'POST /login',
+                'direction': 'both',
+              },
+            ),
           ),
-        ),
-      );
-      expect(byFile['inMap'], isTrue);
-      expect((byFile['screens'] as List<Object?>), hasLength(1));
-      expect((byFile['triggers'] as List<Object?>), hasLength(1));
-
-      final traceApi = _decodeToolJson(
-        await connection.callTool(
-          CallToolRequest(
-            name: 'trace_links',
-            arguments: <String, Object?>{
-              'target': 'POST /login',
-              'direction': 'both',
-            },
+        );
+        expect(traceApi['matchedKinds'], contains('api'));
+        final links = traceApi['links'] as List<Object?>;
+        expect(
+          links.any(
+            (l) => (l as Map<String, Object?>)['direction'] == 'backward',
           ),
-        ),
-      );
-      expect(traceApi['matchedKinds'], contains('api'));
-      final links = traceApi['links'] as List<Object?>;
-      expect(
-        links.any((l) => (l as Map<String, Object?>)['direction'] == 'backward'),
-        isTrue,
-      );
+          isTrue,
+        );
 
-      final traceState = _decodeToolJson(
-        await connection.callTool(
-          CallToolRequest(
-            name: 'trace_links',
-            arguments: <String, Object?>{
-              'target': 'AuthBloc',
-              'kind': 'state',
-            },
+        final traceState = _decodeToolJson(
+          await connection.callTool(
+            CallToolRequest(
+              name: 'trace_links',
+              arguments: <String, Object?>{
+                'target': 'AuthBloc',
+                'kind': 'state',
+              },
+            ),
           ),
-        ),
-      );
-      expect(traceState['totalLinks'], greaterThanOrEqualTo(2));
+        );
+        expect(traceState['totalLinks'], greaterThanOrEqualTo(2));
 
-      final navPath = _decodeToolJson(
-        await connection.callTool(
-          CallToolRequest(
-            name: 'navigation_graph',
-            arguments: <String, Object?>{
-              'from': 'HomeScreen',
-              'to': 'DetailScreen',
-            },
+        final navPath = _decodeToolJson(
+          await connection.callTool(
+            CallToolRequest(
+              name: 'navigation_graph',
+              arguments: <String, Object?>{
+                'from': 'HomeScreen',
+                'to': 'DetailScreen',
+              },
+            ),
           ),
-        ),
-      );
-      expect(navPath['reachable'], isTrue);
-      expect(navPath['pathLength'], 1);
+        );
+        expect(navPath['reachable'], isTrue);
+        expect(navPath['pathLength'], 1);
 
-      final impact = _decodeToolJson(
-        await connection.callTool(
-          CallToolRequest(
-            name: 'impact_of_file',
-            arguments: <String, Object?>{'file': 'lib/data/auth_api.dart'},
+        final impact = _decodeToolJson(
+          await connection.callTool(
+            CallToolRequest(
+              name: 'impact_of_file',
+              arguments: <String, Object?>{'file': 'lib/data/auth_api.dart'},
+            ),
           ),
-        ),
-      );
-      expect(impact['directUsersCount'], 1);
-      expect(impact['transitiveUsersCount'], 2);
-      expect(impact['affectedScreens'], contains('HomeScreen'));
+        );
+        expect(impact['directUsersCount'], 1);
+        expect(impact['transitiveUsersCount'], 2);
+        expect(impact['affectedScreens'], contains('HomeScreen'));
 
-      final gaps = _decodeToolJson(
-        await connection.callTool(CallToolRequest(name: 'list_gaps')),
-      );
-      expect(gaps['totalUnresolved'], 1);
-      expect(
-        (gaps['coverage'] as Map<String, Object?>)['routes'],
-        <String, Object?>{'resolved': 1, 'total': 2},
-      );
-    });
+        final gaps = _decodeToolJson(
+          await connection.callTool(CallToolRequest(name: 'list_gaps')),
+        );
+        expect(gaps['totalUnresolved'], 1);
+        expect(
+          (gaps['coverage'] as Map<String, Object?>)['routes'],
+          <String, Object?>{'resolved': 1, 'total': 2},
+        );
+      },
+    );
 
-    test('get_evidence enforces 40-line cap, map membership, secret redaction',
-        () async {
-      final ev = _decodeToolJson(
-        await connection.callTool(
+    test(
+      'get_evidence enforces 40-line cap, map membership, secret redaction',
+      () async {
+        final ev = _decodeToolJson(
+          await connection.callTool(
+            CallToolRequest(
+              name: 'get_evidence',
+              arguments: <String, Object?>{
+                'file': 'lib/data/auth_api.dart',
+                'line': 20,
+                'contextLines': 19,
+              },
+            ),
+          ),
+        );
+        final lines = ev['lines'] as List<Object?>;
+        expect(lines.length, lessThanOrEqualTo(40));
+
+        final joined = lines
+            .map((e) => (e as Map<String, Object?>)['text'] as String)
+            .join('\n');
+        expect(joined, isNot(contains('secretTokenValue123456')));
+        expect(joined, isNot(contains('sk-abcdefghijklmnop123456')));
+        expect(joined, isNot(contains('mySecretPassword123')));
+        expect(joined, isNot(contains('signature123456')));
+        expect(joined, contains('[REDACTED'));
+        expect(joined, isNot(contains('\u202E')));
+        expect(joined, isNot(contains('\x07')));
+
+        // File inside project but NOT in the map must be rejected.
+        File(
+          p.join(projectRoot, 'lib/unmapped.dart'),
+        ).writeAsStringSync('void unmapped() {}\n');
+        final unmappedRes = await connection.callTool(
           CallToolRequest(
             name: 'get_evidence',
             arguments: <String, Object?>{
-              'file': 'lib/data/auth_api.dart',
-              'line': 20,
-              'contextLines': 19,
-            },
-          ),
-        ),
-      );
-      final lines = ev['lines'] as List<Object?>;
-      expect(lines.length, lessThanOrEqualTo(40));
-
-      final joined = lines
-          .map((e) => (e as Map<String, Object?>)['text'] as String)
-          .join('\n');
-      expect(joined, isNot(contains('secretTokenValue123456')));
-      expect(joined, isNot(contains('sk-abcdefghijklmnop123456')));
-      expect(joined, isNot(contains('mySecretPassword123')));
-      expect(joined, isNot(contains('signature123456')));
-      expect(joined, contains('[REDACTED'));
-      expect(joined, isNot(contains('\u202E')));
-      expect(joined, isNot(contains('\x07')));
-
-      // File inside project but NOT in the map must be rejected.
-      File(p.join(projectRoot, 'lib/unmapped.dart'))
-          .writeAsStringSync('void unmapped() {}\n');
-      final unmappedRes = await connection.callTool(
-        CallToolRequest(
-          name: 'get_evidence',
-          arguments: <String, Object?>{
-            'file': 'lib/unmapped.dart',
-            'line': 1,
-          },
-        ),
-      );
-      expect(unmappedRes.isError, isTrue);
-    });
-
-    test('rejects path traversal, dotfiles, .env, keystores, key files, symlinks',
-        () async {
-      for (final badPath in <String>[
-        '../outside.txt',
-        'lib/../../outside.txt',
-        outsideDir.path,
-        p.join(outsideDir.path, 'outside.txt'),
-        '.env',
-        '.flutter_atlas/notes.json',
-        'android/app/upload.keystore',
-        'secrets/private.pem',
-        'lib/link_outside.dart',
-        'lib/link_env.dart',
-      ]) {
-        final evRes = await connection.callTool(
-          CallToolRequest(
-            name: 'get_evidence',
-            arguments: <String, Object?>{'file': badPath, 'line': 1},
-          ),
-        );
-        expect(evRes.isError, isTrue, reason: 'get_evidence $badPath');
-
-        final fileRes = await connection.callTool(
-          CallToolRequest(
-            name: 'find_by_file',
-            arguments: <String, Object?>{'file': badPath},
-          ),
-        );
-        expect(fileRes.isError, isTrue, reason: 'find_by_file $badPath');
-
-        final noteRes = await connection.callTool(
-          CallToolRequest(
-            name: 'add_note',
-            arguments: <String, Object?>{'text': 'test', 'file': badPath},
-          ),
-        );
-        expect(noteRes.isError, isTrue, reason: 'add_note $badPath');
-      }
-    });
-
-    test('stale flag turns true when tracked file changes and clears on rescan',
-        () async {
-      final before = _decodeToolJson(
-        await connection.callTool(CallToolRequest(name: 'overview')),
-      );
-      expect(before['stale'], isFalse);
-
-      // Modify a file on disk after scan.
-      File(p.join(projectRoot, 'lib/data/auth_api.dart'))
-          .writeAsStringSync('// modified content\n');
-
-      final during = _decodeToolJson(
-        await connection.callTool(CallToolRequest(name: 'overview')),
-      );
-      expect(during['stale'], isTrue);
-
-      final evStale = _decodeToolJson(
-        await connection.callTool(
-          CallToolRequest(
-            name: 'get_evidence',
-            arguments: <String, Object?>{
-              'file': 'lib/data/auth_api.dart',
+              'file': 'lib/unmapped.dart',
               'line': 1,
             },
           ),
-        ),
-      );
-      expect(evStale['stale'], isTrue);
+        );
+        expect(unmappedRes.isError, isTrue);
+      },
+    );
 
-      // Unchanged file is not stale.
-      final otherEv = _decodeToolJson(
-        await connection.callTool(
-          CallToolRequest(
-            name: 'get_evidence',
-            arguments: <String, Object?>{
-              'file': 'lib/main.dart',
-              'line': 1,
-            },
-          ),
-        ),
-      );
-      expect(otherEv['stale'], isFalse);
+    test(
+      'rejects path traversal, dotfiles, .env, keystores, key files, symlinks',
+      () async {
+        for (final badPath in <String>[
+          '../outside.txt',
+          'lib/../../outside.txt',
+          outsideDir.path,
+          p.join(outsideDir.path, 'outside.txt'),
+          '.env',
+          '.flutter_atlas/notes.json',
+          'android/app/upload.keystore',
+          'secrets/private.pem',
+          'lib/link_outside.dart',
+          'lib/link_env.dart',
+        ]) {
+          final evRes = await connection.callTool(
+            CallToolRequest(
+              name: 'get_evidence',
+              arguments: <String, Object?>{'file': badPath, 'line': 1},
+            ),
+          );
+          expect(evRes.isError, isTrue, reason: 'get_evidence $badPath');
 
-      final rescanned = _decodeToolJson(
-        await connection.callTool(CallToolRequest(name: 'rescan')),
-      );
-      expect(rescanned['stale'], isFalse);
-    });
+          final fileRes = await connection.callTool(
+            CallToolRequest(
+              name: 'find_by_file',
+              arguments: <String, Object?>{'file': badPath},
+            ),
+          );
+          expect(fileRes.isError, isTrue, reason: 'find_by_file $badPath');
 
-    test('add_note and list_notes stay separated as unverified inferred notes',
-        () async {
-      final added = _decodeToolJson(
-        await connection.callTool(
-          CallToolRequest(
-            name: 'add_note',
-            arguments: <String, Object?>{
-              'text': 'AuthBloc\u202E retries\x00 once',
-              'targetKind': 'state',
-              'targetId': 'AuthBloc',
-              'file': 'lib/bloc/auth_bloc.dart',
-              'line': 5,
-            },
-          ),
-        ),
-      );
-      final note = added['note'] as Map<String, Object?>;
-      expect(note['kind'], 'inferred');
-      expect(note['verified'], isFalse);
-      expect(note['text'], 'AuthBloc retries once');
+          final noteRes = await connection.callTool(
+            CallToolRequest(
+              name: 'add_note',
+              arguments: <String, Object?>{'text': 'test', 'file': badPath},
+            ),
+          );
+          expect(noteRes.isError, isTrue, reason: 'add_note $badPath');
+        }
+      },
+    );
 
-      final notesFile = File(p.join(projectRoot, '.flutter_atlas', 'notes.json'));
-      expect(notesFile.existsSync(), isTrue);
+    test(
+      'stale flag turns true when tracked file changes and clears on rescan',
+      () async {
+        final before = _decodeToolJson(
+          await connection.callTool(CallToolRequest(name: 'overview')),
+        );
+        expect(before['stale'], isFalse);
 
-      final listed = _decodeToolJson(
-        await connection.callTool(
-          CallToolRequest(
-            name: 'list_notes',
-            arguments: <String, Object?>{'targetKind': 'state'},
-          ),
-        ),
-      );
-      expect(listed['total'], 1);
-      final listedNote =
-          (listed['notes'] as List<Object?>).single as Map<String, Object?>;
-      expect(listedNote['kind'], 'inferred');
-      expect(listedNote['verified'], isFalse);
+        // Modify a file on disk after scan.
+        File(
+          p.join(projectRoot, 'lib/data/auth_api.dart'),
+        ).writeAsStringSync('// modified content\n');
 
-      // Notes must never appear inside map facts.
-      final stateItems = _decodeToolJson(
-        await connection.callTool(
-          CallToolRequest(
-            name: 'list_items',
-            arguments: <String, Object?>{'kind': 'state'},
-          ),
-        ),
-      );
-      expect(jsonEncode(stateItems), isNot(contains('AuthBloc retries once')));
-    });
+        final during = _decodeToolJson(
+          await connection.callTool(CallToolRequest(name: 'overview')),
+        );
+        expect(during['stale'], isTrue);
 
-    test('enforces 20,000 char hard limit with truncated and nextCursor',
-        () async {
-      final manyScreens = <Map<String, Object?>>[
-        for (var i = 0; i < 250; i++)
-          <String, Object?>{
-            'id': 'Screen$i',
-            'route': '/screen-$i',
-            'kind': 'screen',
-            'f': 'lib/screens/home_screen.dart',
-            'l': i + 1,
-            'wire': <List<String>>[
-              <String>['title', 'Screen title $i ${'x' * 80}'],
-            ],
-          },
-      ];
-
-      currentAtlas = Atlas(
-        meta: currentAtlas.meta,
-        map: <String, Object?>{
-          ...currentAtlas.map,
-          'screens': manyScreens,
-        },
-        code: currentAtlas.code,
-        findings: currentAtlas.findings,
-      );
-      await connection.callTool(CallToolRequest(name: 'rescan'));
-      // Rebuild with large screens (since rescan resets to buildFixtureAtlas,
-      // connect a dedicated server for the oversized atlas).
-      final bigAtlas = Atlas(
-        meta: currentAtlas.meta,
-        map: <String, Object?>{
-          ...currentAtlas.map,
-          'screens': manyScreens,
-        },
-        code: currentAtlas.code,
-        findings: currentAtlas.findings,
-      );
-      final bigPair = await _startConnectedPair(
-        projectRoot: projectRoot,
-        load: () => bigAtlas,
-        rescan: () async => bigAtlas,
-      );
-      addTearDown(() async {
-        await bigPair.connection.shutdown();
-        await bigPair.server.shutdown();
-      });
-
-      final seenIds = <String>[];
-      String? cursor;
-      var pages = 0;
-      do {
-        final pageResult = await bigPair.connection.callTool(
-          CallToolRequest(
-            name: 'list_items',
-            arguments: <String, Object?>{
-              'kind': 'screens',
-              'limit': 200,
-              'cursor': ?cursor,
-            },
+        final evStale = _decodeToolJson(
+          await connection.callTool(
+            CallToolRequest(
+              name: 'get_evidence',
+              arguments: <String, Object?>{
+                'file': 'lib/data/auth_api.dart',
+                'line': 1,
+              },
+            ),
           ),
         );
-        final rawText = (pageResult.content.first as TextContent).text;
-        expect(rawText.length, lessThanOrEqualTo(20000));
-        final decoded = jsonDecode(rawText) as Map<String, Object?>;
-        final items = decoded['items'] as List<Object?>;
-        for (final item in items) {
-          seenIds.add((item as Map<String, Object?>)['id'] as String);
-        }
-        if (decoded['truncated'] == true) {
-          expect(decoded['nextCursor'], isNotNull);
-          cursor = decoded['nextCursor'] as String;
-        } else {
-          cursor = null;
-        }
-        pages++;
-      } while (cursor != null);
+        expect(evStale['stale'], isTrue);
 
-      expect(pages, greaterThan(1));
-      expect(seenIds, hasLength(250));
-      expect(seenIds.toSet(), hasLength(250));
-    });
+        // Unchanged file is not stale.
+        final otherEv = _decodeToolJson(
+          await connection.callTool(
+            CallToolRequest(
+              name: 'get_evidence',
+              arguments: <String, Object?>{'file': 'lib/main.dart', 'line': 1},
+            ),
+          ),
+        );
+        expect(otherEv['stale'], isFalse);
+
+        final rescanned = _decodeToolJson(
+          await connection.callTool(CallToolRequest(name: 'rescan')),
+        );
+        expect(rescanned['stale'], isFalse);
+      },
+    );
+
+    test(
+      'add_note and list_notes stay separated as unverified inferred notes',
+      () async {
+        final added = _decodeToolJson(
+          await connection.callTool(
+            CallToolRequest(
+              name: 'add_note',
+              arguments: <String, Object?>{
+                'text': 'AuthBloc\u202E retries\x00 once',
+                'targetKind': 'state',
+                'targetId': 'AuthBloc',
+                'file': 'lib/bloc/auth_bloc.dart',
+                'line': 5,
+              },
+            ),
+          ),
+        );
+        final note = added['note'] as Map<String, Object?>;
+        expect(note['kind'], 'inferred');
+        expect(note['verified'], isFalse);
+        expect(note['text'], 'AuthBloc retries once');
+
+        final notesFile = File(
+          p.join(projectRoot, '.flutter_atlas', 'notes.json'),
+        );
+        expect(notesFile.existsSync(), isTrue);
+
+        final listed = _decodeToolJson(
+          await connection.callTool(
+            CallToolRequest(
+              name: 'list_notes',
+              arguments: <String, Object?>{'targetKind': 'state'},
+            ),
+          ),
+        );
+        expect(listed['total'], 1);
+        final listedNote =
+            (listed['notes'] as List<Object?>).single as Map<String, Object?>;
+        expect(listedNote['kind'], 'inferred');
+        expect(listedNote['verified'], isFalse);
+
+        // Notes must never appear inside map facts.
+        final stateItems = _decodeToolJson(
+          await connection.callTool(
+            CallToolRequest(
+              name: 'list_items',
+              arguments: <String, Object?>{'kind': 'state'},
+            ),
+          ),
+        );
+        expect(
+          jsonEncode(stateItems),
+          isNot(contains('AuthBloc retries once')),
+        );
+      },
+    );
+
+    test(
+      'enforces 20,000 char hard limit with truncated and nextCursor',
+      () async {
+        final manyScreens = <Map<String, Object?>>[
+          for (var i = 0; i < 250; i++)
+            <String, Object?>{
+              'id': 'Screen$i',
+              'route': '/screen-$i',
+              'kind': 'screen',
+              'f': 'lib/screens/home_screen.dart',
+              'l': i + 1,
+              'wire': <List<String>>[
+                <String>['title', 'Screen title $i ${'x' * 80}'],
+              ],
+            },
+        ];
+
+        currentAtlas = Atlas(
+          meta: currentAtlas.meta,
+          map: <String, Object?>{...currentAtlas.map, 'screens': manyScreens},
+          code: currentAtlas.code,
+          findings: currentAtlas.findings,
+        );
+        await connection.callTool(CallToolRequest(name: 'rescan'));
+        // Rebuild with large screens (since rescan resets to buildFixtureAtlas,
+        // connect a dedicated server for the oversized atlas).
+        final bigAtlas = Atlas(
+          meta: currentAtlas.meta,
+          map: <String, Object?>{...currentAtlas.map, 'screens': manyScreens},
+          code: currentAtlas.code,
+          findings: currentAtlas.findings,
+        );
+        final bigPair = await _startConnectedPair(
+          projectRoot: projectRoot,
+          load: () => bigAtlas,
+          rescan: () async => bigAtlas,
+        );
+        addTearDown(() async {
+          await bigPair.connection.shutdown();
+          await bigPair.server.shutdown();
+        });
+
+        final seenIds = <String>[];
+        String? cursor;
+        var pages = 0;
+        do {
+          final pageResult = await bigPair.connection.callTool(
+            CallToolRequest(
+              name: 'list_items',
+              arguments: <String, Object?>{
+                'kind': 'screens',
+                'limit': 200,
+                'cursor': ?cursor,
+              },
+            ),
+          );
+          final rawText = (pageResult.content.first as TextContent).text;
+          expect(rawText.length, lessThanOrEqualTo(20000));
+          final decoded = jsonDecode(rawText) as Map<String, Object?>;
+          final items = decoded['items'] as List<Object?>;
+          for (final item in items) {
+            seenIds.add((item as Map<String, Object?>)['id'] as String);
+          }
+          if (decoded['truncated'] == true) {
+            expect(decoded['nextCursor'], isNotNull);
+            cursor = decoded['nextCursor'] as String;
+          } else {
+            cursor = null;
+          }
+          pages++;
+        } while (cursor != null);
+
+        expect(pages, greaterThan(1));
+        expect(seenIds, hasLength(250));
+        expect(seenIds.toSet(), hasLength(250));
+      },
+    );
 
     test('stdioChannel writes only protocol messages to stdout sink', () async {
       final clientToServer = StreamController<List<int>>();
@@ -926,10 +961,7 @@ dependencies:
       final capturedBytes = <int>[];
 
       final server = FlutterAtlasMcpServer(
-        stdioChannel(
-          input: clientToServer.stream,
-          output: serverToClient.sink,
-        ),
+        stdioChannel(input: clientToServer.stream, output: serverToClient.sink),
         projectRoot: projectRoot,
         load: () => currentAtlas,
         rescan: () async => currentAtlas,
@@ -942,10 +974,7 @@ dependencies:
 
       final testClient = _TestMcpClient();
       final conn = testClient.connectServer(
-        stdioChannel(
-          input: tappedStream,
-          output: clientToServer.sink,
-        ),
+        stdioChannel(input: tappedStream, output: clientToServer.sink),
       );
 
       await conn.initialize(

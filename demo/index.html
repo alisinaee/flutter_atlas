@@ -19,7 +19,11 @@
       content="Interactive offline HTML reports, categorized graphs, Swagger-style API Explorer, health rules, and an MCP server for AI coding agents — with file:line evidence for every fact."
     />
     <meta property="og:url" content="https://alisinaee.github.io/flutter_atlas/" />
+    <meta property="og:image" content="https://alisinaee.github.io/flutter_atlas/preview.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://alisinaee.github.io/flutter_atlas/preview.png" />
     <meta name="author" content="Ali Sinaee" />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <link rel="stylesheet" href="./assets/style.css" />
@@ -210,17 +214,17 @@
                   <div class="api-row">
                     <span class="verb verb-delete">BUG</span>
                     <span class="api-path">route-missing-argument</span>
-                    <span class="api-model">file:line</span>
+                    <span class="api-model">SARIF 2.1</span>
                   </div>
                   <div class="api-row">
                     <span class="verb verb-post">RISK</span>
-                    <span class="api-path">import-cycle (3 modules)</span>
-                    <span class="api-model">code.cycles</span>
+                    <span class="api-path">deeplink-route-mismatch</span>
+                    <span class="api-model">35 rules</span>
                   </div>
                   <pre class="json-snip"><span class="c"># Zero hallucinated paths for AI coding tools</span>
 $ flutter_atlas init-ai --tool claude --write
 <span class="s">✓ Configured MCP server: flutter_atlas mcp .</span>
-<span class="c">Tools: atlas_summary, atlas_screen, atlas_api, atlas_trace...</span></pre>
+<span class="c">15 tools: overview, list_items, trace_links, explain_line, validate_project_layer...</span></pre>
                 </div>
               </div>
 
@@ -278,9 +282,12 @@ $ flutter_atlas init-ai --tool claude --write
                 Give Claude, Cursor &amp; Codex an exact map of your Flutter app.
               </h2>
               <p class="section-sub" style="max-width: 560px;">
-                Run <code>flutter_atlas mcp</code> to expose your scanned architecture, screen routes,
-                API schemas, storage keys, and health findings over stdio MCP. Use
-                <code>init-ai</code> to generate ready-to-use config for your team's coding agents.
+                Run <code>flutter_atlas mcp</code> for <strong>15 read-only MCP tools</strong>
+                covering architecture, routes, API schemas, missed-call diagnosis
+                (<code>explain_line</code>), and setup checks (<code>validate_project_layer</code>).
+                Pair with <code>flutter_atlas.yaml</code> adapters,
+                <code>flutter_atlas/overrides.json</code>, and custom report pages in
+                <code>flutter_atlas/views/*.json</code>.
               </p>
               <div class="mcp-tools">
                 <span class="tag">Claude Code</span>
@@ -334,17 +341,22 @@ flutter_atlas mcp .</code></pre>
                   <span>bash</span>
                   <button type="button" class="copy-btn" data-copy-target="cli-snippet">Copy</button>
                 </div>
-                <pre id="cli-snippet"><code># From source (until published on pub.dev)
-dart pub get
-dart run bin/flutter_atlas.dart scan path/to/app
-
-# Once published on pub.dev
+                <pre id="cli-snippet"><code># Install from pub.dev
 dart pub global activate flutter_atlas
+
+# Scan, live-reload, or scan an entire workspace
 flutter_atlas scan .
+flutter_atlas scan --workspace .
 flutter_atlas serve . --port 4040
 
-# CI check &amp; diff against a baseline
-flutter_atlas check . --fail-on bug --format github
+# Explain, validate, re-render &amp; export OpenAPI 3.1
+flutter_atlas explain lib/main.dart:42
+flutter_atlas validate
+flutter_atlas render --languages en,fa
+flutter_atlas export --format openapi --out openapi.json
+
+# CI check (SARIF / GitHub annotations) &amp; diff
+flutter_atlas check . --fail-on bug --format sarif
 flutter_atlas diff old.json new.json --markdown</code></pre>
               </div>
             </div>
@@ -357,20 +369,23 @@ flutter_atlas diff old.json new.json --markdown</code></pre>
                   <span>dart &amp; yaml</span>
                   <button type="button" class="copy-btn" data-copy-target="api-snippet">Copy</button>
                 </div>
-                <pre id="api-snippet"><code>// Programmatic Dart API
-import 'dart:io';
+                <pre id="api-snippet"><code>// Programmatic Dart API &amp; architecture test
 import 'package:flutter_atlas/flutter_atlas.dart';
 
 Future&lt;void&gt; main() async {
   final atlas = await scanProject('.');
-  File('atlas.html').writeAsStringSync(renderHtml(atlas));
+  final view = AtlasView(atlas);
+  for (final imp in view.imports) {
+    if (imp.from.layer == 'domain' &amp;&amp; imp.to.layer == 'data') {
+      throw StateError('${imp.from.path} imports ${imp.to.path}');
+    }
+  }
 }
 
 # Optional flutter_atlas.yaml
-name: My app
-exclude: ['lib/generated/**']
-areas: {'lib/legacy/**': legacy}
-rules: {empty-handler: off}</code></pre>
+nav_helpers: [{call: AppNav.open, target_arg: 0, route_kind: push}]
+api_clients: [{call: Gateway.send, path_arg: 0, method_arg: method}]
+deny_imports: [{from: domain, to: data, reason: Keep domain clean.}]</code></pre>
               </div>
             </div>
           </div>

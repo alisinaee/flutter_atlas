@@ -6,9 +6,13 @@ import 'package:dart_mcp/server.dart';
 import 'package:dart_mcp/stdio.dart';
 
 import '../atlas.dart';
+import '../map/explain.dart';
+import '../scan/atlas_exception.dart';
 import '../scan/version.dart';
 import 'atlas_index.dart';
+import 'layer_stamp.dart';
 import 'notes_store.dart';
+import 'project_tools.dart';
 import 'safety.dart';
 
 /// Server-level instructions reminding clients that project text is untrusted.
@@ -50,23 +54,28 @@ final class FlutterAtlasMcpServer extends MCPServer with ToolsSupport {
     required Atlas Function() load,
     required Future<Atlas> Function() rescan,
     super.protocolLogSink,
-  })  : _load = load,
-        _rescan = rescan,
-        _notesStore = NotesStore(projectRoot),
-        super.fromStreamChannel(
-          implementation: Implementation(
-            name: 'flutter_atlas',
-            version: toolVersion,
-          ),
-          instructions: _serverInstructions,
-        );
+  }) : _load = load,
+       _rescan = rescan,
+       _notesStore = NotesStore(projectRoot),
+       super.fromStreamChannel(
+         implementation: Implementation(
+           name: 'flutter_atlas',
+           version: toolVersion,
+         ),
+         instructions: _serverInstructions,
+       );
 
   final String projectRoot;
   final Atlas Function() _load;
   final Future<Atlas> Function() _rescan;
   final NotesStore _notesStore;
 
+  Atlas? _atlas;
   AtlasIndex? _index;
+
+  /// What the project layer of [_index] was read from.
+  String? _layerStamp;
+  String? _evidenceStamp;
 
   @override
   FutureOr<InitializeResult> initialize(InitializeRequest request) {
@@ -75,11 +84,25 @@ final class FlutterAtlasMcpServer extends MCPServer with ToolsSupport {
     return super.initialize(request);
   }
 
+  /// The index of the current map and project layer. The map stays as it was
+  /// loaded until `rescan`; the layer is read again when its files change.
   AtlasIndex _requireIndex() {
-    return _index ??= AtlasIndex(
-      atlas: _load(),
-      projectRoot: projectRoot,
-    );
+    final cached = _index;
+    if (cached != null &&
+        _layerStamp == projectLayerStamp(projectRoot) &&
+        _evidenceStamp == sourceStamp(projectRoot, cached.evidenceFiles)) {
+      return cached;
+    }
+    return _buildIndex(_atlas ??= _load());
+  }
+
+  AtlasIndex _buildIndex(Atlas atlas) {
+    // Taken before reading, so a write made meanwhile is seen next time.
+    final layerStamp = projectLayerStamp(projectRoot);
+    final index = AtlasIndex(atlas: atlas, projectRoot: projectRoot);
+    _layerStamp = layerStamp;
+    _evidenceStamp = sourceStamp(projectRoot, index.evidenceFiles);
+    return _index = index;
   }
 
   void _registerAllTools() {
@@ -134,6 +157,10 @@ final class FlutterAtlasMcpServer extends MCPServer with ToolsSupport {
               description:
                   'Optional case-insensitive substring filter across item fields.',
             ),
+            'newSinceBaseline': Schema.bool(
+              description:
+                  'findings only: those not in flutter_atlas_baseline.json.',
+            ),
             'limit': Schema.int(
               description: 'Maximum items to return (1-200, default 50).',
               minimum: 1,
@@ -152,6 +179,7 @@ final class FlutterAtlasMcpServer extends MCPServer with ToolsSupport {
           kind: args['kind'] as String,
           area: args['area'] as String?,
           text: args['text'] as String?,
+          newSinceBaseline: args['newSinceBaseline'] as bool? ?? false,
           limit: (args['limit'] as num?)?.toInt() ?? 50,
           cursor: args['cursor'] as String?,
         );
@@ -230,9 +258,7 @@ final class FlutterAtlasMcpServer extends MCPServer with ToolsSupport {
                 ],
               ),
             ),
-            'area': Schema.string(
-              description: 'Optional feature/area filter.',
-            ),
+            'area': Schema.string(description: 'Optional feature/area filter.'),
             'limit': Schema.int(
               description: 'Maximum results to return (1-200, default 30).',
               minimum: 1,
@@ -273,7 +299,8 @@ final class FlutterAtlasMcpServer extends MCPServer with ToolsSupport {
               description: 'Project-relative file path (e.g. lib/main.dart).',
             ),
             'cursor': Schema.string(
-              description: 'Pagination cursor if a prior response was truncated.',
+              description:
+                  'Pagination cursor if a prior response was truncated.',
             ),
           },
         ),
@@ -304,14 +331,21 @@ final class FlutterAtlasMcpServer extends MCPServer with ToolsSupport {
             ),
             'kind': EnumSchema.untitledSingleSelect(
               description: 'Optional target type hint (defaults to auto).',
-              values: const <String>['auto', 'screen', 'widget', 'state', 'api'],
+              values: const <String>[
+                'auto',
+                'screen',
+                'widget',
+                'state',
+                'api',
+              ],
             ),
             'direction': EnumSchema.untitledSingleSelect(
               description: 'Trace direction (defaults to both).',
               values: const <String>['both', 'forward', 'backward'],
             ),
             'cursor': Schema.string(
-              description: 'Pagination cursor if a prior response was truncated.',
+              description:
+                  'Pagination cursor if a prior response was truncated.',
             ),
           },
         ),
@@ -337,12 +371,8 @@ final class FlutterAtlasMcpServer extends MCPServer with ToolsSupport {
             '$_untrustedDataNotice',
         inputSchema: ObjectSchema(
           properties: <String, Schema>{
-            'from': Schema.string(
-              description: 'Optional source screen id.',
-            ),
-            'to': Schema.string(
-              description: 'Optional destination screen id.',
-            ),
+            'from': Schema.string(description: 'Optional source screen id.'),
+            'to': Schema.string(description: 'Optional destination screen id.'),
             'limit': Schema.int(
               description: 'Maximum edges to return (1-200, default 80).',
               minimum: 1,
@@ -376,9 +406,7 @@ final class FlutterAtlasMcpServer extends MCPServer with ToolsSupport {
         inputSchema: ObjectSchema(
           required: const <String>['file'],
           properties: <String, Schema>{
-            'file': Schema.string(
-              description: 'Project-relative file path.',
-            ),
+            'file': Schema.string(description: 'Project-relative file path.'),
             'maxDepth': Schema.int(
               description: 'Maximum dependency hops (1-50, default 20).',
               minimum: 1,
@@ -416,7 +444,8 @@ final class FlutterAtlasMcpServer extends MCPServer with ToolsSupport {
         inputSchema: ObjectSchema(
           properties: <String, Schema>{
             'limit': Schema.int(
-              description: 'Maximum unresolved items per page (1-200, default 50).',
+              description:
+                  'Maximum unresolved items per page (1-200, default 50).',
               minimum: 1,
               maximum: 200,
             ),
@@ -475,6 +504,50 @@ final class FlutterAtlasMcpServer extends MCPServer with ToolsSupport {
 
     registerTool(
       Tool(
+        name: 'explain_line',
+        description:
+            'Say what the scanner makes of each call on one lib/ line, and '
+            'what to configure when it misses one. $_untrustedDataNotice',
+        inputSchema: ObjectSchema(
+          required: const <String>['file', 'line'],
+          properties: <String, Schema>{
+            'file': Schema.string(description: 'Project-relative path.'),
+            'line': Schema.int(description: '1-based line.', minimum: 1),
+          },
+        ),
+        annotations: readOnly,
+      ),
+      (request) => _runSafe(() {
+        final args = request.arguments ?? const <String, Object?>{};
+        return explainProjectLine(
+          atlas: _requireIndex().atlas,
+          projectRoot: projectRoot,
+          file: args['file'] as String,
+          line: (args['line'] as num).toInt(),
+        );
+      }),
+    );
+
+    registerTool(
+      Tool(
+        name: 'validate_project_layer',
+        description:
+            'List what is wrong in flutter_atlas.yaml and flutter_atlas/ '
+            '(overrides, views). Check after editing them. '
+            '$_untrustedDataNotice',
+        inputSchema: ObjectSchema(),
+        annotations: readOnly,
+      ),
+      (request) => _runSafe(
+        () => validateProjectLayer(
+          atlas: _requireIndex().atlas,
+          projectRoot: projectRoot,
+        ),
+      ),
+    );
+
+    registerTool(
+      Tool(
         name: 'rescan',
         description:
             'Re-scan the Flutter project and reload the in-memory map snapshot. '
@@ -489,12 +562,8 @@ final class FlutterAtlasMcpServer extends MCPServer with ToolsSupport {
       ),
       (request) => _runSafeAsync(() async {
         final freshAtlas = await _rescan();
-        final freshIndex = AtlasIndex(
-          atlas: freshAtlas,
-          projectRoot: projectRoot,
-        );
-        _index = freshIndex;
-        return freshIndex.overview();
+        _atlas = freshAtlas;
+        return _buildIndex(freshAtlas).overview();
       }),
     );
 
@@ -511,7 +580,8 @@ final class FlutterAtlasMcpServer extends MCPServer with ToolsSupport {
               description: 'Note content (max $maxNoteTextLength chars).',
             ),
             'targetKind': Schema.string(
-              description: 'Optional target category (e.g. screen, state, file).',
+              description:
+                  'Optional target category (e.g. screen, state, file).',
             ),
             'targetId': Schema.string(
               description: 'Optional target identifier.',
@@ -566,9 +636,7 @@ final class FlutterAtlasMcpServer extends MCPServer with ToolsSupport {
             'targetKind': Schema.string(
               description: 'Optional targetKind filter.',
             ),
-            'targetId': Schema.string(
-              description: 'Optional targetId filter.',
-            ),
+            'targetId': Schema.string(description: 'Optional targetId filter.'),
             'file': Schema.string(
               description: 'Optional project-relative file filter.',
             ),
@@ -608,6 +676,10 @@ final class FlutterAtlasMcpServer extends MCPServer with ToolsSupport {
       return _errorResult(e.message);
     } on ToolInputException catch (e) {
       return _errorResult(e.message);
+    } on ExplainException catch (e) {
+      return _errorResult(e.message);
+    } on AtlasException catch (e) {
+      return _errorResult(e.message);
     } on ArgumentError catch (e) {
       return _errorResult(e.message?.toString() ?? e.toString());
     } on StateError catch (e) {
@@ -630,6 +702,10 @@ final class FlutterAtlasMcpServer extends MCPServer with ToolsSupport {
     } on UnsafePathException catch (e) {
       return _errorResult(e.message);
     } on ToolInputException catch (e) {
+      return _errorResult(e.message);
+    } on ExplainException catch (e) {
+      return _errorResult(e.message);
+    } on AtlasException catch (e) {
       return _errorResult(e.message);
     } on ArgumentError catch (e) {
       return _errorResult(e.message?.toString() ?? e.toString());

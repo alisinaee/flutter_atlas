@@ -2015,6 +2015,31 @@ body.docs-body {
   margin: 2rem 0;
 }
 
+.docs-prose p[align="center"] {
+  text-align: center;
+}
+
+.docs-prose p[align="center"] img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 12px;
+  vertical-align: middle;
+}
+
+.docs-prose table img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  margin-bottom: 0.45rem;
+  display: block;
+}
+
+.docs-prose p[align="center"] a img {
+  margin: 2px 3px;
+  border-radius: 4px;
+}
+
 .docs-pager {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

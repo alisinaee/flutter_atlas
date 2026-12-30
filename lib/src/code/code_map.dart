@@ -7,15 +7,14 @@ import 'dart:io';
 import 'package:path/path.dart' as p;
 import 'package:yaml/yaml.dart';
 
+import '../scan/parsed_sources.dart';
 import 'area_layer.dart';
 import 'feature_grouping.dart';
 import 'git_history.dart';
 import 'import_resolver.dart';
 import 'scc.dart';
 
-final RegExp _stripCommentsAndStringsRx = RegExp(
-  r"//.*|'(?:\\.|[^'\\\n])*'",
-);
+final RegExp _stripCommentsAndStringsRx = RegExp(r"//.*|'(?:\\.|[^'\\\n])*'");
 final RegExp _complexityTokenRx = RegExp(
   r'\b(?:if|for|while|case|catch)\b|&&|\|\||\?\?|\? ',
 );
@@ -48,13 +47,15 @@ const Set<(String, String)> _layerViolations = {
 /// and per-file churn counts (`commits` and `files[].ch`) are omitted.
 ///
 /// [areaOverride] and [layerOverride] replace the inferred area or layer of a
-/// file when they return a value.
+/// file when they return a value. Pass [sources] of the same project to avoid
+/// reading its files again.
 Map<String, Object?> buildCodeMap({
   required List<Map<String, Object?>> ir,
   required Map<String, Object?> map,
   required String projectRoot,
   String? Function(String file)? areaOverride,
   String? Function(String file)? layerOverride,
+  ParsedSources? sources,
 }) {
   final packageName = _readPackageName(projectRoot);
   final gitHistory = readGitHistory(projectRoot);
@@ -121,7 +122,9 @@ Map<String, Object?> buildCodeMap({
       'a': areaOverride?.call(file) ?? features[file] ?? inferArea(file),
       'y': layerOverride?.call(file) ?? inferLayer(file, kinds),
       'n': entry['lines'] ?? 0,
-      'x': _computeComplexity(p.join(projectRoot, file)),
+      'x': _computeComplexity(
+        sources?.content(file) ?? _readIfPresent(p.join(projectRoot, file)),
+      ),
       if (gitHistory != null) 'ch': gitHistory.fileChanges[file] ?? 0,
       'cl': classNames,
       's': screenByFile[file],
@@ -171,11 +174,7 @@ Map<String, Object?> buildCodeMap({
             (layerEdges[(fromLayer, toLayer)] ?? 0) + 1;
       }
       if (_layerViolations.contains((fromLayer, toLayer))) {
-        violations.add({
-          'a': from,
-          'b': to,
-          'w': '$fromLayer \u2192 $toLayer',
-        });
+        violations.add({'a': from, 'b': to, 'w': '$fromLayer \u2192 $toLayer'});
       }
     }
   }
@@ -262,7 +261,9 @@ _TestCoverage _scanTests(String projectRoot, String? packageName) {
   final stems = <String>{};
   final imported = <String>{};
   final importRx = (packageName != null && packageName.isNotEmpty)
-      ? RegExp("import\\s+['\"]package:${RegExp.escape(packageName)}/([^'\"]+)['\"]")
+      ? RegExp(
+          "import\\s+['\"]package:${RegExp.escape(packageName)}/([^'\"]+)['\"]",
+        )
       : null;
 
   for (final entity in testDir.listSync(recursive: true, followLinks: false)) {
@@ -341,12 +342,12 @@ Set<String> _collectKinds(List<Map<String, Object?>> classes, bool hasLogic) {
   return kinds;
 }
 
-int _computeComplexity(String fullPath) {
-  final file = File(fullPath);
-  if (!file.existsSync()) {
-    return 0;
-  }
-  final source = _readFileLossy(file);
+String _readIfPresent(String path) {
+  final file = File(path);
+  return file.existsSync() ? _readFileLossy(file) : '';
+}
+
+int _computeComplexity(String source) {
   final stripped = source.replaceAll(_stripCommentsAndStringsRx, '');
   return _complexityTokenRx.allMatches(stripped).length;
 }

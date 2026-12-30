@@ -1,0 +1,46 @@
+{
+ "screens": [
+  {"id": "HomeScreen"},
+  {"id": "CartScreen"},
+  {"id": "CheckoutScreen"},
+  {"id": "LoginScreen"},
+  {"id": "HelpSheet"},
+  {"id": "OrderScreen"},
+  {"id": "ProfileScreen"},
+  {"id": "SettingsScreen"}
+ ],
+ "nav": [
+  {"from_widget": "MaterialApp", "to": "HomeScreen", "f": "lib/main.dart", "l": 11},
+  {"from_widget": "HomeScreen", "to": "CartScreen", "f": "lib/screens/home_screen.dart", "l": 23},
+  {"from_widget": "HomeScreen", "to": "LoginScreen", "f": "lib/screens/home_screen.dart", "l": 27},
+  {"from_widget": "HomeScreen", "to": "HelpSheet", "f": "lib/screens/home_screen.dart", "l": 31},
+  {"from_widget": "HomeScreen", "to": "OrderScreen", "f": "lib/screens/home_screen.dart", "l": 35},
+  {"from_widget": "HomeScreen", "to": "ProfileScreen", "f": "lib/screens/home_screen.dart", "l": 39},
+  {"from_widget": "HomeScreen", "to": "SettingsScreen", "f": "lib/screens/home_screen.dart", "l": 43},
+  {"from_widget": "CartScreen", "to": "CheckoutScreen", "f": "lib/screens/cart_screen.dart", "l": 15}
+ ],
+ "api": [
+  {"verb": "GET", "u": "/orders", "f": "lib/data/gateways.dart", "l": 10},
+  {"verb": "POST", "u": "/orders", "f": "lib/data/gateways.dart", "l": 13},
+  {"verb": "DELETE", "u": "/orders/{id}", "f": "lib/data/gateways.dart", "l": 16},
+  {"verb": "GET", "u": "/rates", "f": "lib/data/gateways.dart", "l": 21},
+  {"verb": "GET", "u": "/taxes", "f": "lib/data/gateways.dart", "l": 22},
+  {"verb": "GET", "u": "/orders/history", "f": "lib/data/gateways.dart", "l": 27},
+  {"verb": "POST", "u": "/reports", "f": "lib/data/gateways.dart", "l": 29},
+  {"verb": "GET", "u": "/me", "f": "lib/data/gateways.dart", "l": 33},
+  {"verb": "GET", "u": "/banners", "f": "lib/data/gateways.dart", "l": 40}
+ ],
+ "state": [
+  {"id": "CartController"},
+  {"id": "WishlistController"}
+ ],
+ "storage": [
+  {"k": "token", "op": "write", "f": "lib/data/session_store.dart", "l": 8},
+  {"k": "token", "op": "read", "f": "lib/data/session_store.dart", "l": 10},
+  {"k": "token", "op": "delete", "f": "lib/data/session_store.dart", "l": 13},
+  {"k": "theme", "op": "write", "f": "lib/data/session_store.dart", "l": 18},
+  {"k": "locale", "op": "write", "f": "lib/data/session_store.dart", "l": 19},
+  {"k": "seen_intro", "op": "write", "f": "lib/data/session_store.dart", "l": 22},
+  {"k": "opened_at", "op": "write", "f": "lib/data/session_store.dart", "l": 24}
+ ]
+}

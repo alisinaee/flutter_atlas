@@ -23,18 +23,14 @@
   border-radius: 8px;
   flex: none;
   margin-top: 1px;
-  background: linear-gradient(135deg, var(--accent), var(--end));
+  overflow: hidden;
   box-shadow: var(--shadow-xs);
-  position: relative;
 }
 
-.brand-mark::after {
-  content: "";
-  position: absolute;
-  inset: 6px;
-  border: 1.8px solid #fff;
-  border-radius: 3px;
-  opacity: .92;
+.brand-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
 }
 
 .brand-text { min-width: 0; flex: 1; }

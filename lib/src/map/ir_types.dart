@@ -67,8 +67,8 @@ class IrClass {
   final List<String> annotations;
 
   Map<String, IrMethod> get methodMap => {
-        for (final method in methods) method.name: method,
-      };
+    for (final method in methods) method.name: method,
+  };
 }
 
 /// A method or top-level function in a Dart file.
@@ -90,13 +90,13 @@ class IrMethod {
   final List<IrOp> ops;
 
   IrMethod withName(String newName) => IrMethod(
-        name: newName,
-        line: line,
-        file: file,
-        returnType: returnType,
-        params: params,
-        ops: ops,
-      );
+    name: newName,
+    line: line,
+    file: file,
+    returnType: returnType,
+    params: params,
+    ops: ops,
+  );
 }
 
 /// A single operation (call, variable binding, throw, emit, etc.) in a method.
@@ -270,8 +270,12 @@ IrFile _parseFile(Map<String, Object?> raw) {
     lines: _asInt(raw['lines']),
     hasError: _asBool(raw['err']),
     imports: _asStringList(raw['imports']),
-    classes: _asMapList(raw['classes']).map((c) => _parseClass(c, filePath)).toList(),
-    funcs: _asMapList(raw['funcs']).map((m) => _parseMethod(m, filePath)).toList(),
+    classes: _asMapList(
+      raw['classes'],
+    ).map((c) => _parseClass(c, filePath)).toList(),
+    funcs: _asMapList(
+      raw['funcs'],
+    ).map((m) => _parseMethod(m, filePath)).toList(),
     vars: _asMapList(raw['vars']).map((v) => _parseVar(v, filePath)).toList(),
     refs: _asMapList(raw['refs']).map((r) => _parseRef(r, filePath)).toList(),
     strings: _asMapList(raw['strs']).map(_parseString).toList(),
@@ -289,7 +293,9 @@ IrClass _parseClass(Map<String, Object?> raw, String defaultFile) {
     file: filePath,
     line: _asInt(raw['l']),
     fields: _asStringMap(raw['fields']),
-    methods: _asMapList(raw['m']).map((m) => _parseMethod(m, filePath)).toList(),
+    methods: _asMapList(
+      raw['m'],
+    ).map((m) => _parseMethod(m, filePath)).toList(),
     isEnum: _asBool(raw['enum']),
     annotations: _asStringList(raw['ann']),
   );
@@ -370,9 +376,7 @@ List<Map<String, Object?>> _asMapList(Object? value) {
   final result = <Map<String, Object?>>[];
   for (final item in value) {
     if (item is Map<Object?, Object?>) {
-      result.add({
-        for (final e in item.entries) e.key.toString(): e.value,
-      });
+      result.add({for (final e in item.entries) e.key.toString(): e.value});
     }
   }
   return result;

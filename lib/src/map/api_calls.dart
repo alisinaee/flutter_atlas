@@ -8,6 +8,8 @@ library;
 import 'package:analyzer/dart/ast/ast.dart';
 
 import '../types/analysis.dart';
+import 'adapter_match.dart';
+import 'backend_calls.dart';
 import 'ir_types.dart';
 import 'lifting.dart';
 import 'sinks.dart';
@@ -98,7 +100,15 @@ class _Request {
     this.url,
     this.urlText,
     this.base = const [],
+    this.address,
+    this.body,
   });
+
+  /// The whole address, for requests that are not built from a URL.
+  final Text Function(Env env)? address;
+
+  /// The data the request sends, when the call does not say it itself.
+  final Expression? body;
 
   /// Assignments that build the client's base URL.
   final List<AssignmentExpression> base;
@@ -112,14 +122,31 @@ class _Request {
 typedef _Value = ({String verb, Text url, Set<AstNode> needs});
 
 /// Scans the project for outbound API calls.
-Map<ApiSiteKey, ApiCall> extractApiCalls(SymbolIndex index, Analysis analysis) {
+///
+/// [claimed] collects the nodes the requests are reported at.
+Map<ApiSiteKey, ApiCall> extractApiCalls(
+  SymbolIndex index,
+  Analysis analysis, {
+  AdapterMatcher? adapters,
+  Set<AstNode>? claimed,
+}) {
+  final matcher = adapters ?? AdapterMatcher(analysis);
   final calls = <ApiSiteKey, ApiCall>{};
 
-  void record(Expression site, String verb, Text url, Call? sink) {
+  void record(
+    Expression site,
+    String verb,
+    Text url,
+    Call? sink, {
+    Expression? configuredBody,
+    Expression? configuredQuery,
+  }) {
+    claimed?.add(site);
     final owner = ownerOf(analysis, index, site);
     final line = analysis.project.lineOf(site);
     final siteCall = analysis.calls.callAt(site);
     final bodyExpr =
+        configuredBody ??
         siteCall?.named('body') ??
         siteCall?.named('data') ??
         sink?.named('body') ??
@@ -128,22 +155,30 @@ Map<ApiSiteKey, ApiCall> extractApiCalls(SymbolIndex index, Analysis analysis) {
     final body = bodyExpr?.toSource() ?? '';
     final headersMap = <String, String>{
       ..._extractHeaderMap(sink?.named('headers'), analysis),
-      ..._extractHeaderMap(_optionsHeaders(sink?.named('options'), analysis), analysis),
+      ..._extractHeaderMap(
+        _optionsHeaders(sink?.named('options'), analysis),
+        analysis,
+      ),
       ..._extractHeaderMap(siteCall?.named('headers'), analysis),
-      ..._extractHeaderMap(_optionsHeaders(siteCall?.named('options'), analysis), analysis),
+      ..._extractHeaderMap(
+        _optionsHeaders(siteCall?.named('options'), analysis),
+        analysis,
+      ),
     };
     final rawHeaderText =
         '${sink?.named('headers')?.toSource()} '
         '${sink?.named('options')?.toSource()} '
         '${siteCall?.named('headers')?.toSource()} '
         '${siteCall?.named('options')?.toSource()}';
-    final hasAuth = _authHeaderPattern.hasMatch(rawHeaderText) ||
+    final hasAuth =
+        _authHeaderPattern.hasMatch(rawHeaderText) ||
         headersMap.keys.any(_authHeaderPattern.hasMatch);
     final queryParams = _extractQueryParams(
       url.text,
       siteCall,
       sink,
       owner.function?.parameters,
+      configuredQuery,
     );
     final methodParams = _extractMethodParams(owner.function?.parameters);
     final requestType = _inferRequestType(
@@ -210,7 +245,12 @@ Map<ApiSiteKey, ApiCall> extractApiCalls(SymbolIndex index, Analysis analysis) {
         analysis.project.isGenerated(call.unit)) {
       continue;
     }
-    final request = _requestOf(analysis, call);
+    // A request inside an adapted helper is told by the helper's callers.
+    if (matcher.inApiHelper(call.node)) continue;
+    final adapter = matcher.api(call);
+    final request = adapter == null
+        ? _backend(analysis, call) ?? _requestOf(analysis, call)
+        : _adaptedRequest(call, adapter, matcher);
     if (request == null) continue;
     final uses = follow<_Value>(
       analysis,
@@ -230,12 +270,20 @@ Map<ApiSiteKey, ApiCall> extractApiCalls(SymbolIndex index, Analysis analysis) {
       runtimeAtSink:
           analysis.project.enclosingFunction(call.node)?.name.startsWith('_') ??
           false,
+      opaque: matcher.inApiHelper,
     );
     // An interceptor sending the failed request again is not a new one.
     if (_replays(analysis, call)) continue;
     for (final use in uses) {
       final verb = use.value.verb == '?' ? 'HTTP' : use.value.verb;
-      record(use.site, verb, use.value.url, call);
+      record(
+        use.site,
+        verb,
+        use.value.url,
+        call,
+        configuredBody: matcher.argument(call, adapter?.body) ?? request.body,
+        configuredQuery: matcher.argument(call, adapter?.query),
+      );
     }
   }
   _annotated(analysis, record);
@@ -289,9 +337,23 @@ int _words(Text url) => _letter.allMatches(url.literal).length;
 
 final RegExp _letter = RegExp('[A-Za-z]');
 
+/// An SDK call to a hosted backend.
+_Request? _backend(Analysis analysis, Call call) {
+  final found = backendRequestOf(analysis, call);
+  return found == null
+      ? null
+      : _Request(verb: found.verb, address: found.address, body: found.body);
+}
+
 _Value _evaluate(Analysis analysis, _Request request, Env env) {
+  final address = request.address;
+  if (address != null) {
+    final url = address(env);
+    return (verb: request.verb!, url: url, needs: url.needs);
+  }
+  final written = request.urlText ?? '';
   var url = request.url == null
-      ? Text.fixed(request.urlText ?? '')
+      ? (written.startsWith('{') ? Text(written) : Text.fixed(written))
       : analysis.evaluator.text(request.url!, env);
   if (request.base.isNotEmpty && !url.text.startsWith('http')) {
     final base = analysis.evaluator.apply(
@@ -333,6 +395,22 @@ _Value _evaluate(Analysis analysis, _Request request, Env env) {
     verb ??= '?';
   }
   return (verb: verb, url: url, needs: needs);
+}
+
+/// The request a configured client call sends.
+_Request _adaptedRequest(
+  Call call,
+  ApiAdapter adapter,
+  AdapterMatcher matcher,
+) {
+  final path = matcher.argument(call, adapter.path);
+  return _Request(
+    verb: adapter.method,
+    verbExpression: matcher.argument(call, adapter.methodArg),
+    url: path,
+    // A call without the configured argument still is a request.
+    urlText: path == null ? '{${adapter.path}}' : null,
+  );
 }
 
 /// The request [call] sends, or `null` when it is something else.
@@ -588,9 +666,7 @@ final RegExp _authHeaderPattern = RegExp(
 final RegExp _toJsonCallPattern = RegExp(
   r'\b([A-Za-z_]\w*)\.(?:toJson|toBodyJson|toMap)\s*\(',
 );
-final RegExp _funcToJsonPattern = RegExp(
-  r'\b\w*ToJson\s*\(\s*([A-Za-z_]\w*)',
-);
+final RegExp _funcToJsonPattern = RegExp(r'\b\w*ToJson\s*\(\s*([A-Za-z_]\w*)');
 final RegExp _mapperRefPattern = RegExp(
   r'\b([A-Z]\w*)\.(?:fromJson|fromServerJson|fromMap|fromPick)\b',
 );
@@ -600,14 +676,45 @@ final RegExp _paramCleanPattern = RegExp(
 final RegExp _typeNameSplitPattern = RegExp(r'^([\w<>?, .]+?)\s+(\w+)$');
 
 const Set<String> _primitiveTypes = {
-  'void', 'dynamic', 'Object', 'String', 'int', 'double', 'num', 'bool',
-  'Map', 'List', 'Set', 'Iterable', 'IList', 'IMap', 'ISet', 'Uint8List',
-  'Uri', 'DateTime', 'Duration', 'Document', 'Response', 'Never', 'Null',
+  'void',
+  'dynamic',
+  'Object',
+  'String',
+  'int',
+  'double',
+  'num',
+  'bool',
+  'Map',
+  'List',
+  'Set',
+  'Iterable',
+  'IList',
+  'IMap',
+  'ISet',
+  'Uint8List',
+  'Uri',
+  'DateTime',
+  'Duration',
+  'Document',
+  'Response',
+  'Never',
+  'Null',
 };
 
 const Set<String> _wrapperGenerics = {
-  'Future', 'FutureOr', 'Stream', 'List', 'IList', 'Iterable', 'Set', 'ISet',
-  'Result', 'ServiceResult', 'ApiResponse', 'Response', 'Option',
+  'Future',
+  'FutureOr',
+  'Stream',
+  'List',
+  'IList',
+  'Iterable',
+  'Set',
+  'ISet',
+  'Result',
+  'ServiceResult',
+  'ApiResponse',
+  'Response',
+  'Option',
 };
 
 Expression? _positionalBodyArg(Call? siteCall, String verb, SymbolIndex index) {
@@ -650,6 +757,7 @@ Map<String, String> _extractQueryParams(
   Call? siteCall,
   Call? sink,
   FormalParameterList? params,
+  Expression? configured,
 ) {
   final result = <String, String>{};
   // 1. From URL query string `?a=1&b={x}`
@@ -675,8 +783,8 @@ Map<String, String> _extractQueryParams(
         final entry = el is MapLiteralEntry
             ? el
             : (el is IfElement && el.thenElement is MapLiteralEntry
-                ? el.thenElement as MapLiteralEntry
-                : null);
+                  ? el.thenElement as MapLiteralEntry
+                  : null);
         if (entry != null) {
           final k = _stripQuotes(entry.key.toSource());
           if (k.isNotEmpty) {
@@ -690,6 +798,7 @@ Map<String, String> _extractQueryParams(
     }
   }
 
+  readMap(configured);
   readMap(siteCall?.named('queryParameters'));
   readMap(sink?.named('queryParameters'));
   if (siteCall != null && siteCall.positional.isNotEmpty) {
@@ -707,8 +816,12 @@ Map<String, String> _extractQueryParams(
     for (final meta in p.metadata) {
       if (meta.name.name == 'Query') {
         final arg = meta.arguments?.arguments.firstOrNull;
-        final key = arg == null ? (p.name?.lexeme ?? '') : _stripQuotes(arg.toSource());
-        if (key.isNotEmpty) result.putIfAbsent(key, () => p.name?.lexeme ?? 'string');
+        final key = arg == null
+            ? (p.name?.lexeme ?? '')
+            : _stripQuotes(arg.toSource());
+        if (key.isNotEmpty) {
+          result.putIfAbsent(key, () => p.name?.lexeme ?? 'string');
+        }
       }
     }
   }
@@ -741,7 +854,9 @@ String? _inferRequestType({
   // 1. Retrofit @Body() parameter
   for (final p in parameters?.parameters ?? const <FormalParameter>[]) {
     if (p.metadata.any((m) => m.name.name == 'Body')) {
-      final match = methodParams.where((mp) => mp.$2 == p.name?.lexeme).firstOrNull;
+      final match = methodParams
+          .where((mp) => mp.$2 == p.name?.lexeme)
+          .firstOrNull;
       if (match != null) return match.$1;
     }
   }
@@ -803,7 +918,8 @@ String? _inferResponseType({
   final candidate = _unwrapModelType(returnType);
   if (candidate == null) return null;
   if (_primitiveTypes.contains(candidate)) return null;
-  if (index.classes.containsKey(candidate) || RegExp(r'^[A-Z]\w+$').hasMatch(candidate)) {
+  if (index.classes.containsKey(candidate) ||
+      RegExp(r'^[A-Z]\w+$').hasMatch(candidate)) {
     return candidate;
   }
   return null;

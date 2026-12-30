@@ -1,5 +1,5 @@
 /// Device storage: shared preferences, secure storage, Hive, get_storage,
-/// sqflite, sembast, drift, files and a few packages that persist state.
+/// sqflite, sembast, drift, Isar, ObjectBox, HydratedBloc, files and a few packages that persist state.
 ///
 /// The receiver's type decides. Where the key is a parameter of a project
 /// wrapper, the operation is reported at the callers that give it.
@@ -8,6 +8,10 @@ library;
 import 'package:analyzer/dart/ast/ast.dart';
 
 import '../types/analysis.dart';
+import 'adapter_match.dart';
+import 'backend_calls.dart';
+import 'database_access.dart';
+import 'hydrated_state.dart';
 import 'lifting.dart';
 import 'sinks.dart';
 import 'symbol_index.dart';
@@ -101,17 +105,32 @@ const Set<String> _fileMethods = {
 typedef _Value = ({Text key, Set<AstNode> needs, bool contained});
 
 /// Scans the project for storage operations.
-List<StorageOp> extractStorageOps(SymbolIndex index, Analysis analysis) {
+///
+/// [claimed] collects the nodes the operations are reported at.
+List<StorageOp> extractStorageOps(
+  SymbolIndex index,
+  Analysis analysis, {
+  AdapterMatcher? adapters,
+  Set<AstNode>? claimed,
+}) {
+  final matcher = adapters ?? AdapterMatcher(analysis);
   final results = <(String, int, String, String), StorageOp>{};
   // Accesses reported where they are written.
   final sinks = <(String, int), AstNode>{};
   // The callers of a wrapper whose callers all agree on the key.
   final shared = <(String, int), List<AstNode>>{};
 
-  void record(Expression site, String operation, String? on, String key) {
+  void record(
+    AstNode site,
+    String operation,
+    String? on,
+    String key, {
+    int? atLine,
+  }) {
+    claimed?.add(site);
     final owner = ownerOf(analysis, index, site);
     final file = analysis.project.unitOf(site).path;
-    final line = analysis.project.lineOf(site);
+    final line = atLine ?? analysis.project.lineOf(site);
     results[(file, line, operation, key)] = StorageOp(
       operation: operation,
       target: on,
@@ -131,6 +150,7 @@ List<StorageOp> extractStorageOps(SymbolIndex index, Analysis analysis) {
       needs: (v) => v.needs,
       runtimeAtSink: true,
       concrete: (v) => !access.liftable || v.contained || v.key.significant,
+      opaque: matcher.inStorageHelper,
     );
     // Callers that all give the same key make one access, written in the
     // wrapper; they are listed with it.
@@ -141,8 +161,9 @@ List<StorageOp> extractStorageOps(SymbolIndex index, Analysis analysis) {
         uses.every((use) => !identical(use.site, sink))) {
       record(sink, operation, on, keys.single);
       final unit = analysis.project.unitOf(sink);
-      shared[(unit.path, analysis.project.lineOf(sink))] =
-          [for (final use in uses) use.site];
+      shared[(unit.path, analysis.project.lineOf(sink))] = [
+        for (final use in uses) use.site,
+      ];
       return;
     }
     for (final use in uses) {
@@ -170,15 +191,22 @@ List<StorageOp> extractStorageOps(SymbolIndex index, Analysis analysis) {
         analysis.project.isGenerated(call.unit)) {
       continue;
     }
-    final found = _accessOf(analysis, call);
+    // An access inside an adapted helper is told by the helper's callers.
+    if (matcher.inStorageHelper(call.node)) continue;
+    final adapter = matcher.storage(call);
+    final found = adapter == null
+        ? _accessOf(analysis, call)
+        : _Access(key: matcher.argument(call, adapter.key), fixedKey: '(all)');
     if (found != null) {
-      access(call.node, call.name, receiverOf(call)?.toSource(), found);
+      final operation = adapter?.op ?? call.name;
+      access(call.node, operation, receiverOf(call)?.toSource(), found);
     }
   }
   // `box.values`, `box.isNotEmpty`.
   for (final read in analysis.memberReads(_boxProperties)) {
     final type = analysis.resolver.typeOf(read.target)?.name;
     if (!_boxTypes.contains(type)) continue;
+    if (matcher.inStorageHelper(read.node)) continue;
     access(
       read.node,
       read.name,
@@ -186,13 +214,20 @@ List<StorageOp> extractStorageOps(SymbolIndex index, Analysis analysis) {
       _Access(container: read.target),
     );
   }
-  return _withCallers(
-    index,
-    analysis,
-    results.values.toList(),
-    sinks,
-    shared,
-  );
+  for (final access in hydratedAccesses(analysis)) {
+    final method = access.method;
+    final node = method.node;
+    if (!shipped.contains(method.unit) || node is! MethodDeclaration) continue;
+    record(
+      node,
+      access.operation,
+      'HydratedStorage',
+      access.token,
+      // The line of the name, below `@override`.
+      atLine: method.unit.lineInfo.getLocation(node.name.offset).lineNumber,
+    );
+  }
+  return _withCallers(index, analysis, results.values.toList(), sinks, shared);
 }
 
 /// Adds, to each access of a fixed key that a small method wraps, the places
@@ -239,7 +274,8 @@ List<StorageOp> _withCallers(
       return const [];
     }
     return [
-      for (final call in analysis.calls.callersOf(function.node)) use(call.node),
+      for (final call in analysis.calls.callersOf(function.node))
+        use(call.node),
       if (function.isGetter)
         for (final read in analysis.memberReads({function.name}))
           if (project.isA(
@@ -316,8 +352,10 @@ List<(Expression, String)> _declaredKeys(Analysis analysis, AstNode site) {
   final method = project.enclosingFunction(passed);
   final cls = project.enclosingClass(passed);
   if (method == null || cls == null) return (null, '');
-  final position = method.parameters?.parameters
-          .indexWhere((p) => p.name?.lexeme == passed.name) ??
+  final position =
+      method.parameters?.parameters.indexWhere(
+        (p) => p.name?.lexeme == passed.name,
+      ) ??
       -1;
   if (position < 0) return (null, '');
   for (final call in analysis.calls.named(method.name)) {
@@ -342,9 +380,7 @@ _Value _evaluate(Analysis analysis, _Access access, Env env) {
       ? (access.fixedKey == null ? null : Text.fixed(access.fixedKey!))
       : evaluator.text(access.key!, env);
   if (holder != null && holder.significant) {
-    final key = entry == null
-        ? holder
-        : holder + const Text.fixed('/') + entry;
+    final key = entry == null ? holder : holder + const Text.fixed('/') + entry;
     return (key: key, needs: const {}, contained: true);
   }
   final key = entry ?? holder ?? const Text.fixed('(all)');
@@ -382,8 +418,7 @@ Text? _containerName(Analysis analysis, Expression e, Env env, int depth) {
         case FieldDeclarationRef():
           return _fieldContainer(analysis, declaration.variable, env, depth);
         case FunctionRef():
-          for (final value
-              in returnedExpressions(declaration.function.body)) {
+          for (final value in returnedExpressions(declaration.function.body)) {
             final found = next(value);
             if (found != null) return found;
           }
@@ -455,8 +490,8 @@ _Access? _accessOf(Analysis analysis, Call call) {
   final receiverName = receiver?.toSource();
   _Access? packageAccess() {
     switch (receiverName) {
-      case 'SpUtil' when project.classNamed('SpUtil') == null &&
-            name != 'getInstance':
+      case 'SpUtil'
+          when project.classNamed('SpUtil') == null && name != 'getInstance':
         final write = RegExp(r'^(get|put|remove|clear|haveKey|reload)');
         if (!write.hasMatch(name) || name == 'reload') return null;
         return _Access(key: call.at(0), fixedKey: '(all)');
@@ -475,8 +510,13 @@ _Access? _accessOf(Analysis analysis, Call call) {
     }
     if (receiverName != null &&
         receiverName.startsWith('AdaptiveTheme.of(') &&
-        const {'setLight', 'setDark', 'setSystem', 'setThemeMode', 'reset'}
-            .contains(name)) {
+        const {
+          'setLight',
+          'setDark',
+          'setSystem',
+          'setThemeMode',
+          'reset',
+        }.contains(name)) {
       return _Access(fixedKey: 'adaptive_theme');
     }
     if (name == 'deleteDatabase' && call.positional.length == 1) {
@@ -488,6 +528,9 @@ _Access? _accessOf(Analysis analysis, Call call) {
   final fromPackage = packageAccess();
   if (fromPackage != null) return fromPackage;
 
+  final database = databaseKeyOf(analysis, call);
+  if (database != null) return _Access(fixedKey: database, liftable: false);
+
   final type = receiverType(analysis, call);
   if (type == null) return null;
   final supers = project.supertypes(type);
@@ -497,7 +540,8 @@ _Access? _accessOf(Analysis analysis, Call call) {
     if (name == 'clear' || name == 'getKeys') {
       return _Access(fixedKey: '(all)');
     }
-    final keyed = name.startsWith('get') && name != 'getInstance' ||
+    final keyed =
+        name.startsWith('get') && name != 'getInstance' ||
         name.startsWith('set') && name != 'setPrefix' ||
         name == 'remove' ||
         name == 'containsKey';
@@ -528,7 +572,9 @@ _Access? _accessOf(Analysis analysis, Call call) {
   }
   if (isAny(_sqlTypes) &&
       _sqlMethods.contains(name) &&
-      !call.unit.importsPackage('sembast')) {
+      !call.unit.importsPackage('sembast') &&
+      // Firestore has a `Transaction` too.
+      backendRequestOf(analysis, call) == null) {
     return _Access(key: call.at(0), fixedKey: '(all)');
   }
   if (isAny(const {'File', 'Directory', 'FileSystemEntity'}) &&
@@ -536,13 +582,13 @@ _Access? _accessOf(Analysis analysis, Call call) {
       // Making a folder stores nothing.
       !(supers.contains('Directory') && name.startsWith('create'))) {
     final file = _filePath(analysis, receiver, 0);
-    return _Access(
-      key: file,
-      fixedKey: receiverName,
-      liftable: false,
-    );
+    return _Access(key: file, fixedKey: receiverName, liftable: false);
   }
-  if (isAny(const {'CacheManager', 'DefaultCacheManager', 'BaseCacheManager'}) &&
+  if (isAny(const {
+        'CacheManager',
+        'DefaultCacheManager',
+        'BaseCacheManager',
+      }) &&
       const {'emptyCache', 'removeFile', 'putFile'}.contains(name)) {
     return _Access(fixedKey: type);
   }
@@ -568,8 +614,8 @@ Expression? _filePath(Analysis analysis, Expression? e, int depth) {
     final values = switch (declaration) {
       LocalDeclaration() => declaration.values,
       FieldDeclarationRef(variable: final v) => [
-          if (v.initializer != null) v.initializer!,
-        ],
+        if (v.initializer != null) v.initializer!,
+      ],
       _ => const <Expression>[],
     };
     for (final value in values) {
@@ -579,8 +625,7 @@ Expression? _filePath(Analysis analysis, Expression? e, int depth) {
     return null;
   }
   final call = analysis.calls.callAt(e);
-  return call != null &&
-          const {'File', 'Directory'}.contains(call.constructed)
+  return call != null && const {'File', 'Directory'}.contains(call.constructed)
       ? call.at(0)
       : null;
 }

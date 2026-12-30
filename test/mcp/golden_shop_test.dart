@@ -11,7 +11,7 @@ import 'package:test/test.dart';
 
 final class _GoldenMcpClient extends MCPClient {
   _GoldenMcpClient()
-      : super(Implementation(name: 'golden_test_client', version: '1.0.0'));
+    : super(Implementation(name: 'golden_test_client', version: '1.0.0'));
 }
 
 Map<String, Object?> _decodeToolJson(CallToolResult result) {
@@ -24,8 +24,9 @@ Map<String, Object?> _decodeToolJson(CallToolResult result) {
 void main() {
   final mapFile = File('.reference/golden/shop.map.json');
   final codeFile = File('.reference/golden/shop.code.json');
-  final shopAppDir =
-      Directory('.reference/apps/Flutter-TDD-Clean-Architecture-E-Commerce-App');
+  final shopAppDir = Directory(
+    '.reference/apps/Flutter-TDD-Clean-Architecture-E-Commerce-App',
+  );
   final goldenAbsent = !mapFile.existsSync() || !codeFile.existsSync();
 
   group(
@@ -59,8 +60,9 @@ void main() {
           findings: const <Finding>[],
         );
 
-        tempProjectDir =
-            Directory.systemTemp.createTempSync('flutter_atlas_shop_notes_');
+        tempProjectDir = Directory.systemTemp.createTempSync(
+          'flutter_atlas_shop_notes_',
+        );
         projectRoot = shopAppDir.existsSync()
             ? shopAppDir.path
             : tempProjectDir.path;
@@ -181,7 +183,9 @@ void main() {
         expect(byFile['nextCursor'], isNotNull);
         final entries = byFile['entries'] as List<Object?>;
         expect(
-          entries.any((e) => (e as Map<String, Object?>)['section'] == 'screens'),
+          entries.any(
+            (e) => (e as Map<String, Object?>)['section'] == 'screens',
+          ),
           isTrue,
         );
         // Follow cursor to verify pagination completes.
@@ -258,14 +262,14 @@ void main() {
           await connection.callTool(CallToolRequest(name: 'list_gaps')),
         );
         final coverage = gaps['coverage'] as Map<String, Object?>;
-        expect(
-          coverage['files'],
-          <String, Object?>{'resolved': 136, 'total': 137},
-        );
-        expect(
-          coverage['routes'],
-          <String, Object?>{'resolved': 21, 'total': 21},
-        );
+        expect(coverage['files'], <String, Object?>{
+          'resolved': 136,
+          'total': 137,
+        });
+        expect(coverage['routes'], <String, Object?>{
+          'resolved': 21,
+          'total': 21,
+        });
 
         final noteAdded = _decodeToolJson(
           await connection.callTool(
@@ -292,10 +296,7 @@ void main() {
         final rescanned = _decodeToolJson(
           await connection.callTool(CallToolRequest(name: 'rescan')),
         );
-        expect(
-          (rescanned['counts'] as Map<String, Object?>)['screens'],
-          16,
-        );
+        expect((rescanned['counts'] as Map<String, Object?>)['screens'], 16);
 
         if (shopAppDir.existsSync()) {
           final evidence = _decodeToolJson(

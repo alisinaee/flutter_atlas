@@ -209,7 +209,9 @@ class _Hubs {
     final hubs = <Hub>[];
     for (final map in collector.found) {
       final variable = map.parent;
-      final name = variable is VariableDeclaration ? variable.name.lexeme : null;
+      final name = variable is VariableDeclaration
+          ? variable.name.lexeme
+          : null;
       final uses = [
         for (final MapEntry(:key, :value) in _sites.entries)
           if (name != null &&
@@ -228,8 +230,9 @@ class _Hubs {
             opens.add(HubOpen(target.id, value, file, line));
           }
         }
-        final index = RegExp('\\b$name\\b!?\\[([^\\]]*)\\]')
-            .firstMatch(function.node.toSource());
+        final index = RegExp(
+          '\\b$name\\b!?\\[([^\\]]*)\\]',
+        ).firstMatch(function.node.toSource());
         _add(hubs, function, index?[1] ?? name!, opens, {_place(use.at)});
       }
     }
@@ -276,9 +279,7 @@ class _Hubs {
       final (current, at, depth) = queue[i];
       if (!seen.add(current.node)) continue;
       final cls = project.enclosingClass(current.node);
-      final widget = cls == null
-          ? null
-          : owners[index.ownerWidget(cls.id)];
+      final widget = cls == null ? null : owners[index.ownerWidget(cls.id)];
       if (widget != null) {
         add(widget, at);
         continue;
@@ -310,8 +311,9 @@ String _label(Expression e) =>
 bool _isConstant(Expression e) {
   if (e is Literal) return e is! NullLiteral && e is! BooleanLiteral;
   final source = e.toSource();
-  return RegExp(r'^(\w+\.)?[A-Z]\w*\.\w+(\.\w+)?$|^\.\w+$|^[A-Z][A-Z0-9_]+$')
-      .hasMatch(source);
+  return RegExp(
+    r'^(\w+\.)?[A-Z]\w*\.\w+(\.\w+)?$|^\.\w+$|^[A-Z][A-Z0-9_]+$',
+  ).hasMatch(source);
 }
 
 /// `x == 'a' || x == 'b'` as the subject and its values.
@@ -363,9 +365,10 @@ class _Branches extends RecursiveAstVisitor<void> {
   void visitSwitchExpression(SwitchExpression node) {
     final on = node.expression.toSource();
     for (final c in node.cases) {
-      final value = c.guardedPattern.pattern
-          .toSource()
-          .replaceAll(RegExp('^[\'"]|[\'"]\$'), '');
+      final value = c.guardedPattern.pattern.toSource().replaceAll(
+        RegExp('^[\'"]|[\'"]\$'),
+        '',
+      );
       found.add((on: on, value: value, body: c.expression));
     }
     super.visitSwitchExpression(node);

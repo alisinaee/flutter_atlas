@@ -39,13 +39,22 @@
       '../README.md': '#overview',
       'doc/goals.md': '#goals',
       'goals.md': '#goals',
+      'doc/roadmap.md': '#roadmap',
+      'roadmap.md': '#roadmap',
       'doc/rules.md': '#rules',
       'rules.md': '#rules',
       'doc/ai-setup.md': '#ai-setup',
       'ai-setup.md': '#ai-setup',
       'doc/schema.md': '#schema',
       'schema.md': '#schema',
+      'doc/workspaces.md': '#workspaces',
+      'workspaces.md': '#workspaces',
     };
+    const ghPrefix = 'https://github.com/alisinaee/flutter_atlas/blob/main/';
+    if (clean.startsWith(ghPrefix)) {
+      const rel = clean.slice(ghPrefix.length).split('#')[0];
+      if (map[rel]) return map[rel];
+    }
     const [pathPart, hashPart] = clean.split('#');
     if (map[pathPart]) {
       return hashPart ? map[pathPart] : map[pathPart];
@@ -86,8 +95,69 @@
     const headings = [];
     let i = 0;
 
+    const rawAssetPrefix = 'https://raw.githubusercontent.com/alisinaee/flutter_atlas/main/doc/assets/';
+
+    const rewriteAssetUrl = (url) => {
+      const clean = String(url || '').trim();
+      if (clean.startsWith(rawAssetPrefix)) {
+        return '../assets/readme/' + clean.slice(rawAssetPrefix.length);
+      }
+      return clean;
+    };
+
+    const sanitizeRichHtml = (block) => {
+      const tpl = document.createElement('template');
+      tpl.innerHTML = block;
+      const allowedTags = new Set(['P', 'A', 'IMG', 'B', 'STRONG', 'EM', 'BR', 'CODE', 'TABLE', 'THEAD', 'TBODY', 'TR', 'TH', 'TD']);
+      const walk = (node) => {
+        for (const child of Array.from(node.childNodes)) {
+          if (child.nodeType === Node.COMMENT_NODE) {
+            child.remove();
+            continue;
+          }
+          if (child.nodeType !== Node.ELEMENT_NODE) continue;
+          if (!allowedTags.has(child.tagName)) {
+            child.replaceWith(document.createTextNode(child.textContent || ''));
+            continue;
+          }
+          for (const attr of Array.from(child.attributes)) {
+            const name = attr.name.toLowerCase();
+            if (name === 'href') {
+              const resolved = resolveDocHref(attr.value);
+              child.setAttribute('href', resolved);
+              if (/^https?:\/\//i.test(resolved)) {
+                child.setAttribute('target', '_blank');
+                child.setAttribute('rel', 'noopener');
+              }
+            } else if (name === 'src') {
+              child.setAttribute('src', rewriteAssetUrl(attr.value));
+            } else if (!['alt', 'width', 'height', 'align', 'valign'].includes(name)) {
+              child.removeAttribute(attr.name);
+            }
+          }
+          walk(child);
+        }
+      };
+      walk(tpl.content);
+      return tpl.innerHTML;
+    };
+
     while (i < lines.length) {
       const line = lines[i];
+
+      // Safe HTML blocks used in README.md (<p align="center">...</p> and <table>...</table>)
+      if (/^<(p|table)\b/i.test(line.trim())) {
+        const tag = line.trim().match(/^<(p|table)\b/i)[1].toLowerCase();
+        const closeRe = new RegExp(`</${tag}>\\s*$`, 'i');
+        const blockLines = [line];
+        while (!closeRe.test(lines[i]) && i + 1 < lines.length) {
+          i += 1;
+          blockLines.push(lines[i]);
+        }
+        i += 1;
+        html.push(sanitizeRichHtml(blockLines.join('\n')));
+        continue;
+      }
 
       // Fenced code blocks
       const fence = line.match(/^```(\w*)\s*$/);

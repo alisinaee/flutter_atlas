@@ -179,14 +179,14 @@
     );
 
     const cov = D.cov || {};
-    const covRow = function (label, pair) {
+    const covRow = function (label, pair, added) {
       if (!Array.isArray(pair) || pair.length < 2) return null;
       const total = pair[0], resolved = pair[1];
       const w = total ? (resolved / total) * 100 : 0;
       return el('div', { class: 'cov-mini-row' },
         el('div', { class: 'cov-mini-top' },
           el('span', {}, label),
-          el('b', {}, pct(resolved, total) + ' (' + resolved + ' of ' + total + ')')
+          el('b', {}, added || pct(resolved, total) + ' (' + resolved + ' of ' + total + ')')
         ),
         el('div', { class: 'bar ' + (total && w >= 90 ? 'ok' : w < 90 && total ? 'warn' : '') },
           el('i', { style: 'width:' + w + '%' }))
@@ -200,8 +200,8 @@
       ),
       el('p', { class: 'sm mut', style: 'margin-bottom:10px' }, 'Reported per category (never combined into one score).'),
       covRow('Files parsed', cov.files),
-      covRow('Routes resolved', cov.routes),
-      covRow('API addresses resolved', cov.api),
+      covRow('Routes resolved', cov.routes, overrideCoverage('routes')),
+      covRow('API addresses resolved', cov.api, overrideCoverage('api')),
       covRow('Logic calls traced', cov.trig),
       unresolvedCount ? el('p', { class: 'sm mut', style: 'margin:10px 0 0' },
         el('button', { type: 'button', class: 'lnk sm', onclick: function () { navigateTab('coverage'); } },

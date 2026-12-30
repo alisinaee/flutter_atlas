@@ -1,4 +1,47 @@
   /* ---------- reusable studio UI kit */
+  /* Where a fact comes from: the scan, a project override, or a note. */
+  function isOverride(item) {
+    return Boolean(item && item.src && item.src.kind === 'override');
+  }
+
+  function overrideNote(src) {
+    return el('div', { class: 'src-note' },
+      el('span', { class: 'src-tag override' }, 'Project override · ', makeSourceLink(src.file, src.line, src.file + ':' + src.line)),
+      src.reason ? el('span', { class: 'src-reason', dir: 'auto' }, src.reason) : null);
+  }
+
+  /** The label of one row. "Static" is written only where an override is listed beside it. */
+  function sourceMark(item, mixed) {
+    if (isOverride(item)) return overrideNote(item.src);
+    return mixed ? el('span', { class: 'src-tag' }, 'Static') : null;
+  }
+
+  function inferredNotes(notes) {
+    if (!notes.length) return null;
+    return el('div', { class: 'notes' }, notes.map(function (note) {
+      const target = [note.targetKind, note.targetId].filter(Boolean).join(' ');
+      return el('div', { class: 'src-note' },
+        el('span', { class: 'src-tag inferred' }, 'Inferred · unverified'),
+        el('span', { class: 'src-reason', dir: 'auto' }, note.text),
+        target ? el('small', { class: 'mut' }, target) : null,
+        note.file ? makeSourceLink(note.file, note.line) : null);
+    }));
+  }
+
+  function screenNotes(scr) {
+    return NOTES.filter(function (note) {
+      if (note.targetKind === 'screen' && note.targetId) return note.targetId === scr.id;
+      return !note.targetId && note.file === scr.f;
+    });
+  }
+
+  function apiNotes(api) {
+    return NOTES.filter(function (note) {
+      if (note.targetKind === 'api' && note.targetId) return note.targetId === api.u || note.targetId === api.v + ' ' + api.u;
+      return note.file === api.f && note.line === api.l;
+    });
+  }
+
   function segmented(label, options, current, onpick) {
     return el('span', { class: 'seg', role: 'group', 'aria-label': label }, options.map(function (opt) {
       return el('button', {

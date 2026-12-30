@@ -5,20 +5,27 @@ import 'dart:io';
 
 import 'package:path/path.dart' as p;
 
+import '../scan/parsed_sources.dart';
 import '../types/analysis.dart';
 import 'actions.dart';
+import 'adapter_match.dart';
 import 'api_calls.dart';
 import 'coverage.dart';
 import 'findings.dart';
+import 'hooks_state.dart';
 import 'ir_types.dart';
 import 'map_serializer.dart';
+import 'json_names.dart';
 import 'models.dart';
 import 'overlays.dart';
 import 'packages.dart';
 import 'platforms.dart';
 import 'reactions.dart';
+import 'redux_state.dart';
 import 'screens_nav.dart';
+import 'signals_state.dart';
 import 'state_holders.dart';
+import 'state_source.dart';
 import 'storage.dart';
 import 'symbol_index.dart';
 import 'translations.dart';
@@ -31,6 +38,7 @@ class ProjectInfo {
     required this.name,
     required this.repo,
     required this.description,
+    this.commit,
   });
 
   /// Human-readable application display name.
@@ -41,26 +49,41 @@ class ProjectInfo {
 
   /// Short description of the application.
   final String description;
+
+  /// HEAD commit when the caller has already asked git (empty when there is
+  /// none). Null makes [buildMap] ask.
+  final String? commit;
 }
 
 /// Builds the complete project map JSON structure from per-file [ir], the
-/// scanned [projectRoot], and caller-supplied [info].
+/// scanned [projectRoot], and caller-supplied [info]. Pass [sources] of the
+/// same project to reuse its parses.
 Map<String, Object?> buildMap({
   required List<Map<String, Object?>> ir,
   required String projectRoot,
   required ProjectInfo info,
+  ProjectAdapters adapters = const ProjectAdapters(),
+  ParsedSources? sources,
 }) {
   final files = parseIrFiles(ir);
   final index = SymbolIndex.build(files);
   final providers = extractProviders(index);
 
-  final analysis = Analysis.load(projectRoot);
-  final apiCalls = extractApiCalls(index, analysis);
-  final storageOps = extractStorageOps(index, analysis);
-  final actions = findActions(analysis, {
+  final parsed = sources ?? ParsedSources.load(projectRoot);
+  final analysis = Analysis.load(projectRoot, sources: parsed);
+  final matcher = AdapterMatcher(analysis, adapters);
+  final apiCalls = extractApiCalls(index, analysis, adapters: matcher);
+  final storageOps = extractStorageOps(index, analysis, adapters: matcher);
+  final holders = {
     for (final cls in analysis.project.allClasses)
-      if (holderKind(analysis.project, cls) != null) cls.id,
-  });
+      if (holderKind(analysis.project, cls, adapters.states) != null) cls.id,
+  };
+  final stateSources = <StateSource>[
+    SignalsSource(analysis, holders),
+    HooksSource(analysis),
+    ReduxSource(analysis),
+  ];
+  final actions = findActions(analysis, holders, stateSources);
   final state = analyzeState(
     analysis: analysis,
     actions: actions,
@@ -68,14 +91,17 @@ Map<String, Object?> buildMap({
     providers: providers,
     apiCalls: apiCalls,
     storageOps: storageOps,
+    stateBases: adapters.states,
+    sources: stateSources,
   );
 
-  final sourceByFile = _readSourceFiles(projectRoot, files);
+  final sourceByFile = _readSourceFiles(projectRoot, files, parsed);
 
   final navigation = analyzeNavigation(
     index: index,
     analysis: analysis,
     actions: actions,
+    adapters: matcher,
   );
 
   final overlays = analyzeOverlays(
@@ -86,6 +112,8 @@ Map<String, Object?> buildMap({
   );
 
   final translations = analyzeTranslations(
+    rawIr: ir,
+    analysis: analysis,
     index: index,
     sourceByFile: sourceByFile,
     projectRoot: projectRoot,
@@ -99,10 +127,7 @@ Map<String, Object?> buildMap({
     projectRoot: projectRoot,
   );
 
-  final packages = analyzePackages(
-    files: files,
-    projectRoot: projectRoot,
-  );
+  final packages = analyzePackages(files: files, projectRoot: projectRoot);
 
   final apiRefTypes = <String>{
     for (final call in apiCalls.values) ...[
@@ -111,11 +136,15 @@ Map<String, Object?> buildMap({
     ],
   };
 
-  final models = extractDataModels(
-    index: index,
-    sourceByFile: sourceByFile,
-    apiReferencedTypes: apiRefTypes,
-  );
+  final naming = JsonNaming(analysis, buildFieldRename(projectRoot));
+  final models = [
+    for (final model in extractDataModels(
+      index: index,
+      sourceByFile: sourceByFile,
+      apiReferencedTypes: apiRefTypes,
+    ))
+      model.withJsonNames(naming),
+  ];
 
   final findings = evaluateFindings(
     index: index,
@@ -148,18 +177,13 @@ Map<String, Object?> buildMap({
     triggers: state.triggers,
   );
 
-  final logicKindCounts = _countBy(
-    state.logicHolders.values,
-    (l) => l.kind,
-  );
-  final providerKindCounts = _countBy(
-    state.providers.values,
-    (p) => p.kind,
-  );
+  final logicKindCounts = _countBy(state.logicHolders.values, (l) => l.kind);
+  final providerKindCounts = _countBy(state.providers.values, (p) => p.kind);
 
   final totalLines = files.fold<int>(0, (sum, f) => sum + f.lines);
   final testCount = _countTestFiles(projectRoot);
-  final commit = _gitOutput(projectRoot, const ['rev-parse', 'HEAD']);
+  final commit =
+      info.commit ?? _gitOutput(projectRoot, const ['rev-parse', 'HEAD']);
   final date = _gitOutput(projectRoot, const ['log', '-1', '--format=%cs']);
 
   final data = ProjectMapData(
@@ -198,6 +222,7 @@ Map<String, Object?> buildMap({
     externalNavs: navigation.externalNavs,
     selfNavs: navigation.selfNavs,
     hubs: navigation.hubs,
+    adapterUsage: matcher.usage(),
   );
 
   return serializeProjectMap(data);
@@ -249,11 +274,15 @@ List<ScreenSummary> _buildScreenSummaries({
       for (final w in ws)
         if (index.classes[w] != null) index.classes[w]!.file,
     };
-    final locKeys = findLocalizationKeys(
-      screenFiles,
-      sourceByFile,
-      translations.localizationKeyPattern,
-    );
+    final locKeys = {
+      ...findLocalizationKeys(
+        screenFiles,
+        sourceByFile,
+        translations.localizationKeyPattern,
+      ),
+      for (final use in translations.packageUses)
+        if (screenFiles.contains(use.file)) use.key,
+    }.toList()..sort();
 
     final parts = (ws.difference({screenId})).toList()..sort();
     final sortedLogic = logicSet.toList()..sort();
@@ -268,29 +297,28 @@ List<ScreenSummary> _buildScreenSummaries({
           o,
     ];
 
-    summaries.add(ScreenSummary(
-      id: screenId,
-      route: screen.route,
-      kind: screen.kind,
-      argumentType: screen.argumentType,
-      file: screenCls.file,
-      line: screenCls.line,
-      wireframe: buildWireframe(
-        index: index,
-        screenIds: screenIds,
-        screenWidget: screenId,
-      ),
-      parts: takeList(parts, 30),
-      partCount: ws.length - 1,
-      logic: sortedLogic,
-      apis: uniqueApis,
-      keyCount: locKeys.length,
-      sampleKeys: takeList(locKeys, 6),
-      hardcodedCount: hardcodedCount,
-      overlays: takeList(screenOverlays, 10),
-      messages: _screenMessages(
-        overlays.allOverlays,
-        {
+    summaries.add(
+      ScreenSummary(
+        id: screenId,
+        route: screen.route,
+        kind: screen.kind,
+        argumentType: screen.argumentType,
+        file: screenCls.file,
+        line: screenCls.line,
+        wireframe: buildWireframe(
+          index: index,
+          screenIds: screenIds,
+          screenWidget: screenId,
+        ),
+        parts: takeList(parts, 30),
+        partCount: ws.length - 1,
+        logic: sortedLogic,
+        apis: uniqueApis,
+        keyCount: locKeys.length,
+        sampleKeys: takeList(locKeys, 6),
+        hardcodedCount: hardcodedCount,
+        overlays: takeList(screenOverlays, 10),
+        messages: _screenMessages(overlays.allOverlays, {
           ...ws,
           // A state holder of this screen alone speaks for it.
           for (final holder
@@ -300,10 +328,10 @@ List<ScreenSummary> _buildScreenSummaries({
                     .length ==
                 1)
               holder,
-        },
+        }),
+        steps: navigation.steps[screenId],
       ),
-      steps: navigation.steps[screenId],
-    ));
+    );
   }
 
   return summaries;
@@ -319,13 +347,19 @@ List<ScreenMessage> _screenMessages(
   for (final overlay in overlays) {
     if (overlay.kind != 'message') continue;
     if (overlay.by.isEmpty && owners.contains(overlay.owner)) {
-      messages[(overlay.file, overlay.line)] =
-          (text: overlay.text, file: overlay.file, line: overlay.line);
+      messages[(overlay.file, overlay.line)] = (
+        text: overlay.text,
+        file: overlay.file,
+        line: overlay.line,
+      );
     }
     for (final use in overlay.by) {
       if (!owners.contains(use.owner)) continue;
-      messages[(use.file, use.line)] =
-          (text: use.text, file: use.file, line: use.line);
+      messages[(use.file, use.line)] = (
+        text: use.text,
+        file: use.file,
+        line: use.line,
+      );
     }
   }
   return messages.values.toList();
@@ -370,9 +404,18 @@ List<UiTrigger> _selectAndAssignTriggers({
   return selected;
 }
 
-Map<String, String> _readSourceFiles(String projectRoot, List<IrFile> files) {
+Map<String, String> _readSourceFiles(
+  String projectRoot,
+  List<IrFile> files,
+  ParsedSources sources,
+) {
   final result = <String, String>{};
   for (final f in files) {
+    final known = sources.content(f.file);
+    if (known != null) {
+      result[f.file] = known;
+      continue;
+    }
     final file = File(p.join(projectRoot, f.file));
     if (!file.existsSync()) {
       result[f.file] = '';

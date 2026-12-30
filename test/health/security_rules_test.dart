@@ -40,6 +40,13 @@ void main() {
       expect(check(const StorageKeyReadNeverWrittenRule(), context), isEmpty);
     });
 
+    test('leaves database collections alone', () {
+      expect(
+        run([_store('get', 'objectbox:Task'), _store('get', 'isar:notes')]),
+        isEmpty,
+      );
+    });
+
     test('accepts a written key', () {
       expect(
         run([_store('getString', 'theme'), _store('setString', 'theme')]),

@@ -3,6 +3,7 @@
 library;
 
 import 'ir_types.dart';
+import 'json_names.dart';
 import 'symbol_index.dart';
 
 /// A detected data model class with up to 40 `(fieldName, fieldType)` pairs.
@@ -13,6 +14,7 @@ class DataModel {
     required this.file,
     required this.line,
     required this.fields,
+    this.jsonNames = const [],
   });
 
   final String name;
@@ -20,6 +22,19 @@ class DataModel {
   final String file;
   final int line;
   final List<(String, String)> fields;
+
+  /// The fields that JSON calls something else.
+  final List<JsonName> jsonNames;
+
+  /// A copy with the JSON names that [naming] finds.
+  DataModel withJsonNames(JsonNaming naming) => DataModel(
+    name: name,
+    superclass: superclass,
+    file: file,
+    line: line,
+    fields: fields,
+    jsonNames: naming.namesOf(name, file, [for (final f in fields) f.$1]),
+  );
 }
 
 const Set<String> _modelAnnotations = {
@@ -66,7 +81,7 @@ List<DataModel> extractDataModels({
     final fieldsMap = cls.fields.isNotEmpty
         ? cls.fields
         : (index.classes[SymbolIndex.baseType(cls.superclass)]?.fields ??
-            const <String, String>{});
+              const <String, String>{});
     final fieldPairs = [
       for (final entry in fieldsMap.entries) (entry.key, entry.value),
     ];
@@ -88,8 +103,9 @@ List<DataModel> extractDataModels({
         RegExp(
           'factory\\s+${RegExp.escape(cls.name)}\\.from(Json|ServerJson|Map|Pick)',
         ).hasMatch(fileSrc);
-    final hasModelAnnotation =
-        cls.annotations.any((a) => _modelAnnotations.contains(a));
+    final hasModelAnnotation = cls.annotations.any(
+      (a) => _modelAnnotations.contains(a),
+    );
     final isApiRef =
         apiReferencedTypes.contains(cls.name) && cls.fields.isNotEmpty;
 

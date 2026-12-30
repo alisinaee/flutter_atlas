@@ -103,14 +103,16 @@ OverlayAnalysis analyzeOverlays({
       continue;
     }
 
-    final firstNamedStr =
-        op.namedStrings.isNotEmpty ? op.namedStrings.values.first : null;
+    final firstNamedStr = op.namedStrings.isNotEmpty
+        ? op.namedStrings.values.first
+        : null;
     final displayName =
         (_toastClassPattern.hasMatch(target) ? '$target.' : '') + op.name;
     final call = OverlayCall(
       owner: item.cls.name,
       by: [
-        for (final use in helpers.by[(item.cls.file, op.line)] ?? const <HelperCall>[])
+        for (final use
+            in helpers.by[(item.cls.file, op.line)] ?? const <HelperCall>[])
           _use(analysis, index, use),
       ],
       kind: kind,
@@ -163,15 +165,17 @@ OverlayAnalysis analyzeOverlays({
       ),
     );
     if (_dialogOverlayPattern.hasMatch(use.name)) {
-      widgetOverlays.add(WidgetOverlay(
-        widget: widget,
-        inScreens: takeList(widgetOwners[widget] ?? const <String>[], 4),
-        kind: use.name,
-        targetWidget: null,
-        line: line,
-        file: file,
-        label: null,
-      ));
+      widgetOverlays.add(
+        WidgetOverlay(
+          widget: widget,
+          inScreens: takeList(widgetOwners[widget] ?? const <String>[], 4),
+          kind: use.name,
+          targetWidget: null,
+          line: line,
+          file: file,
+          label: null,
+        ),
+      );
     }
   }
   final widgetsAndHelpers = <String>[
@@ -195,15 +199,17 @@ OverlayAnalysis analyzeOverlays({
             break;
           }
         }
-        widgetOverlays.add(WidgetOverlay(
-          widget: widget,
-          inScreens: takeList(widgetOwners[widget] ?? const <String>[], 4),
-          kind: op.name,
-          targetWidget: targetWidget,
-          line: op.line,
-          file: owned.file,
-          label: findButtonLabel(index, widget, op.line, op.callbackOn),
-        ));
+        widgetOverlays.add(
+          WidgetOverlay(
+            widget: widget,
+            inScreens: takeList(widgetOwners[widget] ?? const <String>[], 4),
+            kind: op.name,
+            targetWidget: targetWidget,
+            line: op.line,
+            file: owned.file,
+            label: findButtonLabel(index, widget, op.line, op.callbackOn),
+          ),
+        );
       }
     }
   }
@@ -224,8 +230,8 @@ Map<Place, String> _popupKinds(Analysis analysis) {
     final kind = source.contains('CupertinoActionSheet')
         ? 'sheet'
         : _cupertinoPicker.hasMatch(source)
-            ? 'picker'
-            : null;
+        ? 'picker'
+        : null;
     if (kind == null) continue;
     final project = analysis.project;
     kinds[(project.unitOf(call.node).path, project.lineOf(call.node))] = kind;
@@ -245,17 +251,23 @@ OverlayUse _use(Analysis analysis, SymbolIndex index, HelperCall use) {
   );
 }
 
-String? _classifyOverlay(String opName, String target, Set<String> pushHelpers) {
+String? _classifyOverlay(
+  String opName,
+  String target,
+  Set<String> pushHelpers,
+) {
   if (pushHelpers.contains(opName)) return null;
 
   final isToastMessage =
-      (_toastClassPattern.hasMatch(target) && _showOrSnackbarPattern.hasMatch(opName)) ||
+      (_toastClassPattern.hasMatch(target) &&
+          _showOrSnackbarPattern.hasMatch(opName)) ||
       (opName == 'show' && _snackOrToastPattern.hasMatch(target)) ||
       opName == 'Flushbar' ||
       (_snackbarEndPattern.hasMatch(opName) && opName.startsWith('show'));
   if (isToastMessage) return 'message';
 
-  if (_menuWidgetPattern.hasMatch(opName) || _showMenuPattern.hasMatch(opName)) {
+  if (_menuWidgetPattern.hasMatch(opName) ||
+      _showMenuPattern.hasMatch(opName)) {
     return 'menu';
   }
   if (_showSheetPattern.hasMatch(opName)) return 'sheet';
@@ -269,16 +281,19 @@ String? _classifyOverlay(String opName, String target, Set<String> pushHelpers) 
 final RegExp _dialogOverlayPattern = RegExp(
   r'^(show\w*(Dialog|Sheet|ActionSheet|Modal|Popup|Picker|SnackBar|Snackbar|Menu)\w*|showGeneralDialog)$',
 );
-final RegExp _toastClassPattern =
-    RegExp(r'^(EasyLoading|Fluttertoast|BotToast|SmartDialog|Get)$');
+final RegExp _toastClassPattern = RegExp(
+  r'^(EasyLoading|Fluttertoast|BotToast|SmartDialog|Get)$',
+);
 final RegExp _menuWidgetPattern = RegExp(
   r'^(ContextMenu\w*Button|PopupMenuButton|MenuAnchor|CupertinoContextMenu|'
   r'DropdownMenu|DropdownButton|DropdownButtonFormField|'
   r'DropdownMenuFormField)(\.\w+)?$',
 );
 final RegExp _showOrSnackbarPattern = RegExp(r'^(show|snackbar)');
-final RegExp _snackOrToastPattern =
-    RegExp(r'snack|toast|flushbar', caseSensitive: false);
+final RegExp _snackOrToastPattern = RegExp(
+  r'snack|toast|flushbar',
+  caseSensitive: false,
+);
 final RegExp _snackbarEndPattern = RegExp(r'snackbar$', caseSensitive: false);
 final RegExp _showMenuPattern = RegExp(r'^show.*Menu$');
 final RegExp _showSheetPattern = RegExp(r'^show.*Sheet');

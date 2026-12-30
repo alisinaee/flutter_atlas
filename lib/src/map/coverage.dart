@@ -50,8 +50,7 @@ CoverageStats computeCoverage({
   }
 
   final errorFiles = index.files.where((f) => f.hasError).length;
-  final apiWithUrl =
-      apiCalls.values.where((a) => a.urlKnown).length;
+  final apiWithUrl = apiCalls.values.where((a) => a.urlKnown).length;
   final tracedTriggers = triggers.where((t) => t.trace != null).length;
 
   return CoverageStats(

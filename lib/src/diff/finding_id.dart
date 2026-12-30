@@ -45,6 +45,7 @@ List<String> _subjects(Finding finding) {
   if (_totalsRules.contains(finding.rule)) return const [''];
   switch (finding.rule) {
     case 'controller-not-disposed':
+    case 'stream-subscription-not-cancelled':
       return [finding.title.split(' ').first];
     case 'unused-package':
       // "a, b are listed under dependencies ...": one identity per package.
@@ -52,6 +53,8 @@ List<String> _subjects(Finding finding) {
           .split(RegExp(' (?:is|are) listed '))
           .first
           .split(', ');
+    // `denied-import` too: its title is "<from> must not import <to>", so the id
+    // names the entry and the importing file.
     default:
       return [finding.title];
   }

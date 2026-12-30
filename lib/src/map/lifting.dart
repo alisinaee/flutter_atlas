@@ -33,6 +33,8 @@ const int _maxCallers = 2000;
 /// nothing, so then the sink is all there is to show for it.
 /// With [dropUncalled], a forwarding method inside a wrapper chain that
 /// nothing calls is left out: it never runs.
+/// Callers for which [opaque] is true belong to an adapted helper and are not
+/// followed: the adapter reports that helper's calls instead.
 /// With [improves], an already concrete value still moves to the callers when
 /// one of them spells out more of it (a path segment passed as an argument).
 List<Lifted<R>> follow<R>(
@@ -47,6 +49,7 @@ List<Lifted<R>> follow<R>(
   bool dropUncalled = false,
   bool Function(R value)? bare,
   bool Function(R value)? silent,
+  bool Function(AstNode at)? opaque,
 }) {
   (List<Lifted<R>>, bool) walk(Env env, Expression site, Set<AstNode> seen) {
     final value = evaluate(env);
@@ -61,18 +64,28 @@ List<Lifted<R>> follow<R>(
     final function = wanted.contains(enclosing)
         ? enclosing
         : wanted
-            .where((n) =>
-                n is ConstructorDeclaration ||
-                n is PrimaryConstructorDeclaration)
-            .firstOrNull;
+              .where(
+                (n) =>
+                    n is ConstructorDeclaration ||
+                    n is PrimaryConstructorDeclaration,
+              )
+              .firstOrNull;
     if (function == null || seen.contains(function)) return here;
-    final callers = analysis.calls.callersOf(function).take(_maxCallers);
+    var callers = analysis.calls.callersOf(function).take(_maxCallers).toList();
+    if (opaque != null && callers.isNotEmpty) {
+      callers = [
+        for (final call in callers)
+          if (!opaque(call.node)) call,
+      ];
+      // Only an adapted helper calls it: that helper's callers have the fact.
+      if (callers.isEmpty) return (<Lifted<R>>[], false);
+    }
     if (callers.isEmpty) {
-      final forwards = dropUncalled &&
+      final forwards =
+          dropUncalled &&
           seen.isNotEmpty &&
           enclosing == function &&
-          analysis.project.functionAt(function)?.body
-              is ExpressionFunctionBody;
+          analysis.project.functionAt(function)?.body is ExpressionFunctionBody;
       return forwards ? (<Lifted<R>>[], false) : here;
     }
 
@@ -87,7 +100,8 @@ List<Lifted<R>> follow<R>(
       return better ? ([for (final c in children) ...c.$1], true) : here;
     }
     final resolved = children.any((c) => c.$2);
-    final replaced = (bare?.call(value) ?? false) &&
+    final replaced =
+        (bare?.call(value) ?? false) &&
         !children.any(
           (c) => c.$1.any((use) => silent?.call(use.value) ?? false),
         );
@@ -108,7 +122,8 @@ List<Lifted<R>> follow<R>(
     if (resolved || preferCallers) {
       return ([for (final c in children) ...c.$1], resolved);
     }
-    final isConstructor = function is ConstructorDeclaration ||
+    final isConstructor =
+        function is ConstructorDeclaration ||
         function is PrimaryConstructorDeclaration;
     if (!runtimeAtSink &&
         seen.isEmpty &&

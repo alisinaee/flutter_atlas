@@ -33,6 +33,6 @@ Map<String, Object?> mapOfProject(Map<String, String> files) {
 
 /// Reads a list-valued top-level key as typed maps.
 List<Map<String, Object?>> listOf(Map<String, Object?> map, String key) => [
-      for (final item in (map[key] as List<Object?>? ?? const []))
-        (item as Map).cast<String, Object?>(),
-    ];
+  for (final item in (map[key] as List<Object?>? ?? const []))
+    (item as Map).cast<String, Object?>(),
+];

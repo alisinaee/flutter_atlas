@@ -9,13 +9,16 @@ import 'package:test/test.dart';
 
 void main() {
   group('inferArea', () {
-    test('maps root files to app start and flat layer folders to their name', () {
-      expect(inferArea('lib/main.dart'), 'app start');
-      expect(inferArea('lib/src/app.dart'), 'app start');
-      expect(inferArea('lib/src/model/settings.dart'), 'model');
-      expect(inferArea('lib/ui/root.dart'), 'ui');
-      expect(inferArea('lib/screens/login_screen.dart'), 'screens');
-    });
+    test(
+      'maps root files to app start and flat layer folders to their name',
+      () {
+        expect(inferArea('lib/main.dart'), 'app start');
+        expect(inferArea('lib/src/app.dart'), 'app start');
+        expect(inferArea('lib/src/model/settings.dart'), 'model');
+        expect(inferArea('lib/ui/root.dart'), 'ui');
+        expect(inferArea('lib/screens/login_screen.dart'), 'screens');
+      },
+    );
 
     test('supports feature-first and layer-first layouts uniformly', () {
       expect(
@@ -75,38 +78,46 @@ void main() {
   });
 
   group('resolveFileImports', () {
-    test('resolves package:, relative, exports, and parts while ignoring external', () {
-      final known = {
-        'lib/src/main.dart',
-        'lib/src/a.dart',
-        'lib/src/b.dart',
-        'lib/src/b_part.dart',
-        'lib/src/sub/c.dart',
-      };
-      final resolved = resolveFileImports(
-        irEntry: {
-          'imports': [
-            'dart:async',
-            'package:flutter/material.dart',
-            'package:sample_app/src/a.dart',
-            'sub/c.dart',
-            './b.dart',
-            '../missing.dart',
-            'package:sample_app/src/main.dart', // self-import ignored
-          ],
-          'exports': ['package:sample_app/src/b.dart'],
-          'parts': ['b_part.dart'],
-        },
-        filePath: 'lib/src/main.dart',
-        packageName: 'sample_app',
-        knownFiles: known,
-      );
+    test(
+      'resolves package:, relative, exports, and parts while ignoring external',
+      () {
+        final known = {
+          'lib/src/main.dart',
+          'lib/src/a.dart',
+          'lib/src/b.dart',
+          'lib/src/b_part.dart',
+          'lib/src/sub/c.dart',
+        };
+        final resolved = resolveFileImports(
+          irEntry: {
+            'imports': [
+              'dart:async',
+              'package:flutter/material.dart',
+              'package:sample_app/src/a.dart',
+              'sub/c.dart',
+              './b.dart',
+              '../missing.dart',
+              'package:sample_app/src/main.dart', // self-import ignored
+            ],
+            'exports': ['package:sample_app/src/b.dart'],
+            'parts': ['b_part.dart'],
+          },
+          filePath: 'lib/src/main.dart',
+          packageName: 'sample_app',
+          knownFiles: known,
+        );
 
-      expect(
-        resolved,
-        equals({'lib/src/a.dart', 'lib/src/b.dart', 'lib/src/b_part.dart', 'lib/src/sub/c.dart'}),
-      );
-    });
+        expect(
+          resolved,
+          equals({
+            'lib/src/a.dart',
+            'lib/src/b.dart',
+            'lib/src/b_part.dart',
+            'lib/src/sub/c.dart',
+          }),
+        );
+      },
+    );
   });
 
   group('findStronglyConnectedComponents', () {
@@ -144,10 +155,7 @@ void main() {
         'lib/main.dart',
         "import 'package:demo_app/src/view/game/game_screen.dart';\nvoid main() {}\n",
       );
-      _write(
-        tempDir,
-        'lib/src/view/game/game_screen.dart',
-        '''
+      _write(tempDir, 'lib/src/view/game/game_screen.dart', '''
 import '../../model/game/game_repository.dart';
 class GameScreen extends StatelessWidget {
   Widget build(context) {
@@ -155,31 +163,22 @@ class GameScreen extends StatelessWidget {
     return SizedBox();
   }
 }
-''',
-      );
-      _write(
-        tempDir,
-        'lib/src/model/game/game_repository.dart',
-        '''
+''');
+      _write(tempDir, 'lib/src/model/game/game_repository.dart', '''
 import 'game_entity.dart';
 class GameRepository {
   void fetch() {
     for (var i = 0; i < 2; i++) {}
   }
 }
-''',
-      );
-      _write(
-        tempDir,
-        'lib/src/model/game/game_entity.dart',
-        '''
+''');
+      _write(tempDir, 'lib/src/model/game/game_entity.dart', '''
 import 'game_repository.dart';
 class GameEntity extends Equatable {
   final String id;
   GameEntity(this.id);
 }
-''',
-      );
+''');
       _write(
         tempDir,
         'test/game_entity_test.dart',
@@ -257,11 +256,7 @@ class GameEntity extends Equatable {
         'store': <Object?>[],
       };
 
-      final codeMap = buildCodeMap(
-        ir: ir,
-        map: map,
-        projectRoot: tempDir.path,
-      );
+      final codeMap = buildCodeMap(ir: ir, map: map, projectRoot: tempDir.path);
 
       // Not a git repo: commit and churn counts must be absent, not an error.
       expect(codeMap.containsKey('commits'), isFalse);
@@ -269,9 +264,7 @@ class GameEntity extends Equatable {
       final files = codeMap['files'] as List<Object?>;
       expect(files, hasLength(4));
 
-      final filesByPath = {
-        for (final f in files) (f as Map)['f'] as String: f,
-      };
+      final filesByPath = {for (final f in files) (f as Map)['f'] as String: f};
       expect(filesByPath['lib/main.dart']!['a'], 'app start');
       expect(filesByPath['lib/main.dart']!.containsKey('ch'), isFalse);
 
@@ -316,55 +309,63 @@ class GameEntity extends Equatable {
 
       // GameScreen (StatelessWidget) is filtered from cls; GameEntity (Equatable) is kept.
       final cls = codeMap['cls'] as List<Object?>;
-      expect(cls.map((c) => (c as Map)['n']).toList(), ['GameRepository', 'GameEntity']);
+      expect(cls.map((c) => (c as Map)['n']).toList(), [
+        'GameRepository',
+        'GameEntity',
+      ]);
     });
 
-    test('handles missing pubspec, missing source files, and empty git repo', () {
-      Process.runSync('git', ['init'], workingDirectory: tempDir.path);
+    test(
+      'handles missing pubspec, missing source files, and empty git repo',
+      () {
+        Process.runSync('git', ['init'], workingDirectory: tempDir.path);
 
-      final codeMap = buildCodeMap(
-        ir: [
-          {
-            'f': 'lib/missing.dart',
-            'lines': 10,
-            'imports': ['package:unknown/foo.dart'],
-            'classes': <Object?>[],
-          },
-        ],
-        map: const {},
-        projectRoot: tempDir.path,
-      );
+        final codeMap = buildCodeMap(
+          ir: [
+            {
+              'f': 'lib/missing.dart',
+              'lines': 10,
+              'imports': ['package:unknown/foo.dart'],
+              'classes': <Object?>[],
+            },
+          ],
+          map: const {},
+          projectRoot: tempDir.path,
+        );
 
-      expect(codeMap.containsKey('commits'), isFalse);
-      final files = codeMap['files'] as List<Object?>;
-      final file = files.single as Map;
-      expect(file['f'], 'lib/missing.dart');
-      expect(file['x'], 0);
-      expect(file.containsKey('ch'), isFalse);
-    });
+        expect(codeMap.containsKey('commits'), isFalse);
+        final files = codeMap['files'] as List<Object?>;
+        final file = files.single as Map;
+        expect(file['f'], 'lib/missing.dart');
+        expect(file['x'], 0);
+        expect(file.containsKey('ch'), isFalse);
+      },
+    );
 
     test('reads git commits and per-file churn when project is a git repo', () {
       _write(tempDir, 'pubspec.yaml', 'name: git_app\n');
       _write(tempDir, 'lib/main.dart', 'void main() {}\n');
 
-      final initResult = Process.runSync('git', ['init'], workingDirectory: tempDir.path);
+      final initResult = Process.runSync('git', [
+        'init',
+      ], workingDirectory: tempDir.path);
       expect(initResult.exitCode, 0);
-      Process.runSync(
-        'git',
-        ['config', 'user.email', 'test@example.com'],
-        workingDirectory: tempDir.path,
-      );
-      Process.runSync(
-        'git',
-        ['config', 'user.name', 'Test User'],
-        workingDirectory: tempDir.path,
-      );
+      Process.runSync('git', [
+        'config',
+        'user.email',
+        'test@example.com',
+      ], workingDirectory: tempDir.path);
+      Process.runSync('git', [
+        'config',
+        'user.name',
+        'Test User',
+      ], workingDirectory: tempDir.path);
       Process.runSync('git', ['add', '.'], workingDirectory: tempDir.path);
-      final commitResult = Process.runSync(
-        'git',
-        ['commit', '-m', 'Initial commit'],
-        workingDirectory: tempDir.path,
-      );
+      final commitResult = Process.runSync('git', [
+        'commit',
+        '-m',
+        'Initial commit',
+      ], workingDirectory: tempDir.path);
       expect(commitResult.exitCode, 0);
 
       final codeMap = buildCodeMap(

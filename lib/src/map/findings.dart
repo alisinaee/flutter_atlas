@@ -47,15 +47,17 @@ List<MapFinding> evaluateFindings({
   for (final edge in navigation.edges) {
     final expectedArg = navigation.screens[edge.toScreen]?.argumentType;
     if (nonEmpty(expectedArg) != null && nonEmpty(edge.argument) == null) {
-      findings.add(MapFinding(
-        severity: 'bug',
-        title: '${edge.toScreen} opens without the $expectedArg it needs',
-        detail:
-            'The route casts its argument to $expectedArg, but this call sends none, so the cast fails when the user taps here.',
-        file: edge.file,
-        line: edge.line,
-        rule: 'route-argument-missing',
-      ));
+      findings.add(
+        MapFinding(
+          severity: 'bug',
+          title: '${edge.toScreen} opens without the $expectedArg it needs',
+          detail:
+              'The route casts its argument to $expectedArg, but this call sends none, so the cast fails when the user taps here.',
+          file: edge.file,
+          line: edge.line,
+          rule: 'route-argument-missing',
+        ),
+      );
     }
   }
 
@@ -73,46 +75,51 @@ List<MapFinding> evaluateFindings({
     final hits = entry.value;
     final reachedFrom = {
       for (final (t, _) in hits) '${t.widget}:${t.line}',
-    }.toList()
-      ..sort();
+    }.toList()..sort();
     final samplePath = hits.first.$2.join(' → ');
-    findings.add(MapFinding(
-      severity: 'bug',
-      title: '$cls.$method is reachable but not written yet',
-      detail:
-          'It throws UnimplementedError. Reached from: ${reachedFrom.join(', ')}. Path: $samplePath',
-      file: file,
-      line: line,
-      rule: 'unimplemented-in-flow',
-    ));
+    findings.add(
+      MapFinding(
+        severity: 'bug',
+        title: '$cls.$method is reachable but not written yet',
+        detail:
+            'It throws UnimplementedError. Reached from: ${reachedFrom.join(', ')}. Path: $samplePath',
+        file: file,
+        line: line,
+        rule: 'unimplemented-in-flow',
+      ),
+    );
   }
 
   // 3. API calls present without Android release INTERNET permission.
   if (apiCalls.isNotEmpty &&
       !platforms.android.permissions.contains('INTERNET')) {
-    findings.add(MapFinding(
-      severity: 'risk',
-      title: 'Android release build has no INTERNET permission',
-      detail:
-          'The app makes ${apiCalls.length} kinds of API call, but INTERNET is only in the debug manifest. Unless a package adds it, a release build cannot reach the server.',
-      file: 'android/app/src/main/AndroidManifest.xml',
-      line: 1,
-      rule: 'platform-permission',
-    ));
+    findings.add(
+      MapFinding(
+        severity: 'risk',
+        title: 'Android release build has no INTERNET permission',
+        detail:
+            'The app makes ${apiCalls.length} kinds of API call, but INTERNET is only in the debug manifest. Unless a package adds it, a release build cannot reach the server.',
+        file: 'android/app/src/main/AndroidManifest.xml',
+        line: 1,
+        rule: 'platform-permission',
+      ),
+    );
   }
 
   // 4. Hardcoded LAN/localhost base URL in a variable.
   for (final entry in index.vars.entries) {
     final str = entry.value.stringLiteral;
     if (str != null && _localUrlPattern.hasMatch(str)) {
-      findings.add(MapFinding(
-        severity: 'risk',
-        title: 'API address points to a local network machine',
-        detail: '${entry.key} = $str',
-        file: entry.value.file,
-        line: entry.value.line,
-        rule: 'local-base-url',
-      ));
+      findings.add(
+        MapFinding(
+          severity: 'risk',
+          title: 'API address points to a local network machine',
+          detail: '${entry.key} = $str',
+          file: entry.value.file,
+          line: entry.value.line,
+          rule: 'local-base-url',
+        ),
+      );
     }
   }
 
@@ -123,28 +130,32 @@ List<MapFinding> evaluateFindings({
         pkg.name,
   ];
   if (unimported.isNotEmpty) {
-    findings.add(MapFinding(
-      severity: 'note',
-      title: '${unimported.length} packages are never imported in lib/',
-      detail: unimported.join(', '),
-      file: 'pubspec.yaml',
-      line: 1,
-      rule: 'package-not-imported',
-    ));
+    findings.add(
+      MapFinding(
+        severity: 'note',
+        title: '${unimported.length} packages are never imported in lib/',
+        detail: unimported.join(', '),
+        file: 'pubspec.yaml',
+        line: 1,
+        rule: 'package-not-imported',
+      ),
+    );
   }
 
   // 6. Hardcoded UI texts when the project has no l10n ARB files.
   if (translations.i18n == null && translations.hardcodedTexts.isNotEmpty) {
-    findings.add(MapFinding(
-      severity: 'note',
-      title:
-          '${translations.hardcodedTexts.length} texts are written directly in code',
-      detail:
-          'The project has no translation files, so none of these can be translated.',
-      file: 'lib/',
-      line: 0,
-      rule: 'hard-coded-text',
-    ));
+    findings.add(
+      MapFinding(
+        severity: 'note',
+        title:
+            '${translations.hardcodedTexts.length} texts are written directly in code',
+        detail:
+            'The project has no translation files, so none of these can be translated.',
+        file: 'lib/',
+        line: 0,
+        rule: 'hard-coded-text',
+      ),
+    );
   }
 
   return findings;
@@ -166,5 +177,6 @@ Iterable<(TraceCallNode, List<String>)> _findUnimplementedThrows(
   }
 }
 
-final RegExp _localUrlPattern =
-    RegExp(r'^http://(192\.168|10\.|127\.|localhost)');
+final RegExp _localUrlPattern = RegExp(
+  r'^http://(192\.168|10\.|127\.|localhost)',
+);

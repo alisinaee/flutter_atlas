@@ -115,7 +115,8 @@ class IrAstVisitor extends RecursiveAstVisitor<void> {
     List<String>? positionalArgs,
     Map<String, String>? namedArgs,
     Map<String, String>? namedStrings,
-  }) _extractArgs(ArgumentList argumentList) {
+  })
+  _extractArgs(ArgumentList argumentList) {
     final named = <String, String>{};
     final positional = <String>[];
     var hasStringSlot = false;
@@ -179,15 +180,14 @@ class IrAstVisitor extends RecursiveAstVisitor<void> {
       name: alias?.name.lexeme ?? namePart.typeName.lexeme,
       extendsType: node.extendsClause?.superclass.toSource(),
       implementsTypes:
-          node.implementsClause?.interfaces
-              .map((e) => e.toSource())
-              .toList() ??
+          node.implementsClause?.interfaces.map((e) => e.toSource()).toList() ??
           [],
       withTypes: [
         ...?node.withClause?.mixinTypes.map((e) => e.toSource()),
         ...?alias?.withClause.mixinTypes.map((e) => e.toSource()),
       ],
-      isAbstract: alias == null &&
+      isAbstract:
+          alias == null &&
           (node.abstractKeyword != null || node.sealedKeyword != null),
       annotations: node.metadata.map((e) => e.name.name).toList(),
       file: file,

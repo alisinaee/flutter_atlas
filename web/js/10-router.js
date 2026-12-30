@@ -17,6 +17,8 @@
     coverage: viewCoverage,
   };
 
+  Object.assign(VIEWS, customViewRoutes());
+
   function render() {
     state.redraw = null;
     renderHeader();
@@ -31,7 +33,7 @@
     const raw = window.location.hash.slice(1);
     state.fileNotFound = null;
     if (!raw) {
-      state.tab = 'overview';
+      state.tab = isTab(PANEL.landing) ? PANEL.landing : 'overview';
       state.zoom = null;
       render();
       return;
@@ -56,7 +58,7 @@
     const dash = raw.indexOf('-');
     const tabKey = dash >= 0 ? raw.slice(0, dash) : raw;
     const rest = dash >= 0 ? raw.slice(dash + 1) : '';
-    if (VIEWS[tabKey]) {
+    if (isTab(tabKey)) {
       state.tab = tabKey;
       state.focus = null;
       try {

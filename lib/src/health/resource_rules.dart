@@ -9,7 +9,8 @@ import 'health.dart';
 import 'project_files.dart';
 
 /// Reports translation locales that have fewer than 90% of the base language's
-/// translation keys.
+/// translation keys, or fewer than `min_translation_coverage`. A broken limit
+/// of the configuration is a `bug`.
 class TranslationsIncompleteRule extends Rule {
   const TranslationsIncompleteRule();
 
@@ -18,7 +19,8 @@ class TranslationsIncompleteRule extends Rule {
 
   @override
   String get summary =>
-      'One or more translation files cover fewer than 90% of the base language keys.';
+      'One or more translation files cover too few of the base language keys '
+      '(90%, or min_translation_coverage).';
 
   @override
   Iterable<Finding> run(RuleContext context) {
@@ -27,11 +29,15 @@ class TranslationsIncompleteRule extends Rule {
     final total = asInt(i18n['total']) ?? 0;
     if (total <= 0) return const [];
 
+    final limit = context.limits.minTranslationCoverage;
+    final required = limit ?? 90;
+    final shown = required % 1 == 0 ? required.toInt() : required;
+
     final langs = asMapList(i18n['langs']);
     final incomplete = <Map<String, Object?>>[];
     for (final lang in langs) {
       final count = asInt(lang['n']) ?? 0;
-      if (count < total * 0.9) {
+      if (count * 100 < total * required) {
         incomplete.add(lang);
       }
     }
@@ -44,7 +50,9 @@ class TranslationsIncompleteRule extends Rule {
     final codes = [for (final l in incomplete) ?asString(l['c'])];
     final lowest = incomplete.first;
     final lowestCode = asString(lowest['c']) ?? '';
-    final lowestPct = (((asInt(lowest['n']) ?? 0) / total) * 100).round();
+    final share = ((asInt(lowest['n']) ?? 0) / total) * 100;
+    // Rounding up could print the very percentage that was missed.
+    final lowestPct = limit == null ? share.round() : share.floor();
 
     final evidence = _findArbEvidence(context, codes);
     final n = incomplete.length;
@@ -54,9 +62,9 @@ class TranslationsIncompleteRule extends Rule {
     return [
       Finding(
         rule: id,
-        severity: Severity.note,
+        severity: limit == null ? Severity.note : Severity.bug,
         title:
-            '$n ${n == 1 ? 'language has' : 'languages have'} under 90% of translations',
+            '$n ${n == 1 ? 'language has' : 'languages have'} under $shown% of translations',
         detail:
             'Missing keys fall back to the base language for $sample$more '
             '(lowest: $lowestCode at $lowestPct% of $total keys).',

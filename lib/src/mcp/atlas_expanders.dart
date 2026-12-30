@@ -35,10 +35,7 @@ List<String> readStringList(Map<String, Object?> raw, String key) {
 }
 
 /// Reads a list of maps from [raw] under [key].
-List<Map<String, Object?>> readMapList(
-  Map<String, Object?> raw,
-  String key,
-) {
+List<Map<String, Object?>> readMapList(Map<String, Object?> raw, String key) {
   final value = raw[key];
   if (value is! List) return const <Map<String, Object?>>[];
   return <Map<String, Object?>>[
@@ -47,11 +44,23 @@ List<Map<String, Object?>> readMapList(
   ];
 }
 
+/// The label and reason of an item that a project override changed; empty for
+/// what the scan found.
+Map<String, Object?> expandSource(Map<String, Object?> raw) {
+  final src = raw['src'];
+  if (src is! Map) return const <String, Object?>{};
+  final source = src.cast<String, Object?>();
+  final reason = readString(source, 'reason');
+  return <String, Object?>{
+    'source': sanitizeText(
+      'Project override · ${source['file']}:${source['line']}',
+    ),
+    if (reason != null) 'overrideReason': redactSecrets(reason),
+  };
+}
+
 /// Expands a compact `screens` entry from `map['screens']`.
-Map<String, Object?> expandScreen(
-  Map<String, Object?> raw, {
-  String? area,
-}) {
+Map<String, Object?> expandScreen(Map<String, Object?> raw, {String? area}) {
   final id = readString(raw, 'id') ?? '';
   final file = readString(raw, 'f') ?? '';
   final line = readInt(raw, 'l');
@@ -88,6 +97,8 @@ Map<String, Object?> expandScreen(
     'area': ?area,
     'file': file,
     'line': ?line,
+    'description': ?readString(raw, 'description'),
+    ...expandSource(raw),
     if (outline.isNotEmpty) 'widgetOutline': outline,
     if (readStringList(raw, 'parts').isNotEmpty)
       'widgets': readStringList(raw, 'parts'),
@@ -117,6 +128,7 @@ Map<String, Object?> expandEdge(Map<String, Object?> raw) {
     if (readString(raw, 'if') != null) 'condition': readString(raw, 'if'),
     'file': readString(raw, 'f') ?? '',
     if (readInt(raw, 'l') != null) 'line': readInt(raw, 'l'),
+    ...expandSource(raw),
   };
 }
 
@@ -185,6 +197,8 @@ Map<String, Object?> expandApiCall(
     'area': ?area,
     'file': file,
     'line': ?line,
+    'description': ?readString(raw, 'description'),
+    ...expandSource(raw),
     if (readString(raw, 'ret') != null) 'returnType': readString(raw, 'ret'),
     if (readString(raw, 'req') != null) 'requestModel': readString(raw, 'req'),
     if (readString(raw, 'res') != null) 'responseModel': readString(raw, 'res'),
@@ -228,13 +242,11 @@ Map<String, Object?> expandStorageCall(
 }
 
 /// Expands a compact `models` entry from `map['models']`.
-Map<String, Object?> expandModel(
-  Map<String, Object?> raw, {
-  String? area,
-}) {
+Map<String, Object?> expandModel(Map<String, Object?> raw, {String? area}) {
   final name = readString(raw, 'n') ?? '';
   final file = readString(raw, 'f') ?? '';
   final line = readInt(raw, 'l');
+  final jsonNames = _jsonNames(raw['jn']);
   final fields = <Map<String, Object?>>[];
   final rawFields = raw['fl'];
   if (rawFields is List) {
@@ -244,6 +256,7 @@ Map<String, Object?> expandModel(
           'name': sanitizeText(entry[0]?.toString() ?? ''),
           if (entry.length > 1)
             'type': sanitizeText(entry[1]?.toString() ?? ''),
+          ...?jsonNames[entry[0]?.toString()],
         });
       }
     }
@@ -256,6 +269,23 @@ Map<String, Object?> expandModel(
     'file': file,
     'line': ?line,
     if (fields.isNotEmpty) 'fields': fields,
+  };
+}
+
+/// What `jn` says about each field, keyed by the Dart name. Fields it does not
+/// list are absent.
+Map<String?, Map<String, Object?>> _jsonNames(Object? jn) {
+  if (jn is! List) return const <String?, Map<String, Object?>>{};
+  return <String?, Map<String, Object?>>{
+    for (final entry in jn)
+      if (entry is List && entry.length > 1)
+        entry[0]?.toString(): switch (entry[1]) {
+          false => <String, Object?>{'inJson': false},
+          final String name => <String, Object?>{
+            'jsonName': sanitizeText(name),
+          },
+          _ => <String, Object?>{'jsonNameUnknown': true},
+        },
   };
 }
 
@@ -404,10 +434,7 @@ Map<String, Object?> expandTraceNode(Map<String, Object?> raw) {
     final apiMap = rawApi.cast<String, Object?>();
     final verb = readString(apiMap, 'v') ?? '';
     final url = readString(apiMap, 'u') ?? '';
-    out['apiCall'] = expandApiCall(
-      apiMap,
-      id: '$verb $url'.trim(),
-    );
+    out['apiCall'] = expandApiCall(apiMap, id: '$verb $url'.trim());
   }
   final rawStore = raw['store'];
   if (rawStore is Map) {

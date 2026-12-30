@@ -63,7 +63,13 @@ Map<String, Object?> serializeProjectMap(ProjectMapData data) {
     'plat': _serializePlatforms(data.platforms),
     'pb': [
       for (final b in takeList(data.platforms.allBranches, 60))
-        {'r': b.ref, 'f': b.file, 'l': b.line, 'c': b.ownerClass, 's': b.sourceLine},
+        {
+          'r': b.ref,
+          'f': b.file,
+          'l': b.line,
+          'c': b.ownerClass,
+          's': b.sourceLine,
+        },
     ],
     'npb': data.platforms.allBranches.length,
     'pbc': data.platforms.branchCounts,
@@ -120,6 +126,12 @@ Map<String, Object?> serializeProjectMap(ProjectMapData data) {
               {'a': stripPrivateSuffix(s.screen), 'f': s.file, 'l': s.line},
           ],
         },
+    ];
+  }
+  if (data.adapterUsage.isNotEmpty) {
+    slimmed['adp'] = [
+      for (final use in data.adapterUsage)
+        {'k': use.category, 'call': use.call, 'n': use.count},
     ];
   }
 
@@ -186,11 +198,11 @@ int pythonJsonDumpsLength(Object? value) {
 Map<String, Object?> _serializeTraceStepRaw(TraceStep step) {
   return switch (step) {
     TraceEmitStep s => {
-        'emit': s.emit,
-        'l': s.line,
-        'on': s.condition,
-        if (s.source != null) 'src': s.source,
-      },
+      'emit': s.emit,
+      'l': s.line,
+      'on': s.condition,
+      if (s.source != null) 'src': s.source,
+    },
     TraceCatchStep s => {'catch': s.caught, 'l': s.line},
     TraceThrowStep s => {'throw': s.thrown, 'l': s.line, 'if': s.condition},
     TraceApiStep s => {'api': _serializeApiRaw(s.api)},
@@ -200,194 +212,200 @@ Map<String, Object?> _serializeTraceStepRaw(TraceStep step) {
 }
 
 Map<String, Object?> _serializeScreen(ScreenSummary s) => {
-      'id': s.id,
-      'route': s.route,
-      'kind': s.kind,
-      'arg': s.argumentType,
-      'f': s.file,
-      'l': s.line,
-      'wire': [for (final w in s.wireframe) [w.kind, w.text]],
-      'parts': s.parts,
-      'np': s.partCount,
-      'logic': s.logic,
-      'api': s.apis,
-      'keys': s.keyCount,
-      'k10': s.sampleKeys,
-      'hard': s.hardcodedCount,
-      if (s.steps != null)
-        'steps': [
-          for (final step in s.steps!.steps)
-            {
-              'n': stripPrivateSuffix(step.widget),
-              'i': step.index,
-              'f': step.file,
-              'l': step.line,
-            },
-        ],
-      if (s.steps != null)
-        'stepEdges': [
-          for (final e in s.steps!.edges)
-            {
-              'from': e.from,
-              'to': e.to,
-              'm': e.method,
-              'f': e.file,
-              'l': e.line,
-              'if': e.condition,
-            },
-        ],
-      'msg': [
-        for (final m in s.messages) {'t': m.text, 'f': m.file, 'l': m.line},
-      ],
-      'ov': [
-        for (final o in s.overlays)
-          {
-            'k': o.kind,
-            't': o.targetWidget,
-            'l': o.line,
-            'f': o.file,
-            'txt': o.label,
-          },
-      ],
-    };
+  'id': s.id,
+  'route': s.route,
+  'kind': s.kind,
+  'arg': s.argumentType,
+  'f': s.file,
+  'l': s.line,
+  'wire': [
+    for (final w in s.wireframe) [w.kind, w.text],
+  ],
+  'parts': s.parts,
+  'np': s.partCount,
+  'logic': s.logic,
+  'api': s.apis,
+  'keys': s.keyCount,
+  'k10': s.sampleKeys,
+  'hard': s.hardcodedCount,
+  if (s.steps != null)
+    'steps': [
+      for (final step in s.steps!.steps)
+        {
+          'n': stripPrivateSuffix(step.widget),
+          'i': step.index,
+          'f': step.file,
+          'l': step.line,
+        },
+    ],
+  if (s.steps != null)
+    'stepEdges': [
+      for (final e in s.steps!.edges)
+        {
+          'from': e.from,
+          'to': e.to,
+          'm': e.method,
+          'f': e.file,
+          'l': e.line,
+          'if': e.condition,
+        },
+    ],
+  'msg': [
+    for (final m in s.messages) {'t': m.text, 'f': m.file, 'l': m.line},
+  ],
+  'ov': [
+    for (final o in s.overlays)
+      {
+        'k': o.kind,
+        't': o.targetWidget,
+        'l': o.line,
+        'f': o.file,
+        'txt': o.label,
+      },
+  ],
+};
 
 Map<String, Object?> _serializeEdge(NavEdge e) => {
-      'a': e.fromScreen,
-      'b': e.toScreen,
-      'w': e.widget,
-      'l': e.line,
-      'f': e.file,
-      'how': e.how,
-      'arg': e.argument,
-      'txt': e.label,
-      'on': e.callbackOn,
-      'if': e.condition,
-      'via': e.via,
-    };
+  'a': e.fromScreen,
+  'b': e.toScreen,
+  'w': e.widget,
+  'l': e.line,
+  'f': e.file,
+  'how': e.how,
+  'arg': e.argument,
+  'txt': e.label,
+  'on': e.callbackOn,
+  'if': e.condition,
+  'via': e.via,
+};
 
 Map<String, Object?> _serializeUnresolved(UnresolvedNav u) => {
-      'w': u.widget,
-      'l': u.line,
-      'f': u.file,
-      'x': u.expression,
-    };
+  'w': u.widget,
+  'l': u.line,
+  'f': u.file,
+  'x': u.expression,
+};
 
 Map<String, Object?> _serializeOverlay(OverlayCall o) => {
-      'k': o.kind,
-      'n': o.name,
-      'txt': o.text,
-      'w': o.widget,
-      'f': o.file,
-      'l': o.line,
-      if (o.by.isNotEmpty)
-        'by': [
-          for (final use in o.by)
-            {'f': use.file, 'l': use.line, 'c': use.cls, 'txt': use.text},
-        ],
-    };
+  'k': o.kind,
+  'n': o.name,
+  'txt': o.text,
+  'w': o.widget,
+  'f': o.file,
+  'l': o.line,
+  if (o.by.isNotEmpty)
+    'by': [
+      for (final use in o.by)
+        {'f': use.file, 'l': use.line, 'c': use.cls, 'txt': use.text},
+    ],
+};
 
 Map<String, Object?> _serializeLogic(LogicHolder l) => {
-      'n': l.name,
-      'k': l.kind,
-      'x': l.extendsOrFields,
-      'f': l.file,
-      'l': l.line,
-      'm': [
-        for (final m in l.methods)
-          {'n': m.name, 'l': m.line, 'emit': m.emits, 'notify': m.notifyCount},
-      ],
-      'ev': [
-        for (final e in l.events) {'e': e.event, 'h': e.handler},
-      ],
-      'deps': l.dependencies,
-      'states': l.states,
-      if (l.providerName != null) 'prov': l.providerName,
-    };
+  'n': l.name,
+  'k': l.kind,
+  'x': l.extendsOrFields,
+  'f': l.file,
+  'l': l.line,
+  'm': [
+    for (final m in l.methods)
+      {'n': m.name, 'l': m.line, 'emit': m.emits, 'notify': m.notifyCount},
+  ],
+  'ev': [
+    for (final e in l.events) {'e': e.event, 'h': e.handler},
+  ],
+  'deps': l.dependencies,
+  'states': l.states,
+  if (l.providerName != null) 'prov': l.providerName,
+};
 
 Map<String, Object?> _serializeTrigger(UiTrigger t) => {
-      'w': t.widget,
-      'on': t.callbackOn,
-      'l': t.line,
-      'f': t.file,
-      'T': t.targetLogic,
-      'e': t.event,
-      'm': t.method,
-      'if': t.condition,
-      'txt': t.label,
-      'tr': t.trace != null ? serializeTraceNodeRaw(t.trace!) : null,
-      'scr': t.screen,
-    };
+  'w': t.widget,
+  'on': t.callbackOn,
+  'l': t.line,
+  'f': t.file,
+  'T': t.targetLogic,
+  'e': t.event,
+  'm': t.method,
+  'if': t.condition,
+  'txt': t.label,
+  'tr': t.trace != null ? serializeTraceNodeRaw(t.trace!) : null,
+  'scr': t.screen,
+};
 
 Map<String, Object?> _serializeApiRaw(ApiCall a) => {
-      'v': a.verb,
-      'u': a.url,
-      'c': a.className,
-      'm': a.methodName,
-      'f': a.file,
-      'l': a.line,
-      'ret': a.returnType,
-      'req': a.requestType,
-      'res': a.responseType,
-      'qp': a.queryParams,
-      'hdr': a.headers,
-      'mp': [for (final p in a.methodParams) [p.$1, p.$2]],
-      'bk': a.bodyKeys,
-      'b': a.bodySnippet,
-      'auth': a.hasAuthHeader,
-      'st': a.statusChecks,
-      'thr': a.throws,
-      'par': a.params,
-    };
+  'v': a.verb,
+  'u': a.url,
+  'c': a.className,
+  'm': a.methodName,
+  'f': a.file,
+  'l': a.line,
+  'ret': a.returnType,
+  'req': a.requestType,
+  'res': a.responseType,
+  'qp': a.queryParams,
+  'hdr': a.headers,
+  'mp': [
+    for (final p in a.methodParams) [p.$1, p.$2],
+  ],
+  'bk': a.bodyKeys,
+  'b': a.bodySnippet,
+  'auth': a.hasAuthHeader,
+  'st': a.statusChecks,
+  'thr': a.throws,
+  'par': a.params,
+};
 
 Map<String, Object?> _serializeApi(ApiCall a) => _serializeApiRaw(a);
 
 Map<String, Object?> _serializeStorage(StorageOp s) => {
-      'op': s.operation,
-      'on': s.target,
-      'k': s.key,
-      'c': s.className,
-      'm': s.methodName,
-      'f': s.file,
-      'l': s.line,
-      if (s.by.isNotEmpty)
-        'by': [
-          for (final use in s.by)
-            {'f': use.file, 'l': use.line, 'c': use.cls, 'm': use.method},
-        ],
-    };
+  'op': s.operation,
+  'on': s.target,
+  'k': s.key,
+  'c': s.className,
+  'm': s.methodName,
+  'f': s.file,
+  'l': s.line,
+  if (s.by.isNotEmpty)
+    'by': [
+      for (final use in s.by)
+        {'f': use.file, 'l': use.line, 'c': use.cls, 'm': use.method},
+    ],
+};
 
 Map<String, Object?> _serializeModel(DataModel m) => {
-      'n': m.name,
-      'x': m.superclass,
-      'f': m.file,
-      'l': m.line,
-      'fl': [for (final pair in m.fields) [pair.$1, pair.$2]],
-    };
+  'n': m.name,
+  'x': m.superclass,
+  'f': m.file,
+  'l': m.line,
+  'fl': [
+    for (final pair in m.fields) [pair.$1, pair.$2],
+  ],
+  // Dropped when empty, so only models with other JSON names carry it.
+  'jn': [
+    for (final j in m.jsonNames) [j.field, j.excluded ? false : j.name],
+  ],
+};
 
 Map<String, Object?> _serializeI18n(I18nSummary i18n) => {
-      'total': i18n.totalKeys,
-      'langs': [
-        for (final lang in i18n.languages)
-          {
-            'c': lang.code,
-            'n': lang.translatedCount,
-            'same': lang.sameAsBaseCount,
-          },
-      ],
-      'unused': i18n.unusedCount,
-      'ux': i18n.unusedSample,
-      'sample': [
-        for (final s in i18n.samples) {'k': s.key, 'v': s.values},
-      ],
-      'rtl': i18n.rtlLocales,
-    };
+  'total': i18n.totalKeys,
+  'langs': [
+    for (final lang in i18n.languages)
+      {'c': lang.code, 'n': lang.translatedCount, 'same': lang.sameAsBaseCount},
+  ],
+  'unused': i18n.unusedCount,
+  'ux': i18n.unusedSample,
+  'sample': [
+    for (final s in i18n.samples) {'k': s.key, 'v': s.values},
+  ],
+  'rtl': i18n.rtlLocales,
+};
 
 Map<String, Object?> _serializeHardcoded(HardcodedText h) => {
-      's': h.text,
-      'c': h.owner,
-      'f': h.file,
-      'l': h.line,
-    };
+  's': h.text,
+  'c': h.owner,
+  'f': h.file,
+  'l': h.line,
+};
 
 Map<String, Object?> _serializePlatforms(PlatformAnalysis plat) {
   final result = <String, Object?>{
@@ -424,29 +442,29 @@ Map<String, Object?> _serializePlatforms(PlatformAnalysis plat) {
 }
 
 Map<String, Object?> _serializePackage(PackageEntry pkg) => {
-      'n': pkg.name,
-      'v': pkg.version,
-      'dev': pkg.isDev ? 1 : 0,
-      'imp': pkg.importCount,
-      'cat': pkg.category,
-    };
+  'n': pkg.name,
+  'v': pkg.version,
+  'dev': pkg.isDev ? 1 : 0,
+  'imp': pkg.importCount,
+  'cat': pkg.category,
+};
 
 Map<String, Object?> _serializeFinding(MapFinding f) => {
-      'sev': f.severity,
-      't': f.title,
-      'd': f.detail,
-      'f': f.file,
-      'l': f.line,
-      'rule': f.rule,
-    };
+  'sev': f.severity,
+  't': f.title,
+  'd': f.detail,
+  'f': f.file,
+  'l': f.line,
+  'rule': f.rule,
+};
 
 Map<String, Object?> _serializeCoverage(CoverageStats c) => {
-      'callbacks': c.callbacks,
-      'files': [c.filesTotal, c.filesParsed],
-      'routes': [c.routesTotal, c.routesResolved],
-      'api': [c.apiTotal, c.apiWithUrl],
-      'trig': [c.triggersTotal, c.triggersTraced],
-    };
+  'callbacks': c.callbacks,
+  'files': [c.filesTotal, c.filesParsed],
+  'routes': [c.routesTotal, c.routesResolved],
+  'api': [c.apiTotal, c.apiWithUrl],
+  'trig': [c.triggersTotal, c.triggersTraced],
+};
 
 Object? _cleanAndSlim(Object? value) {
   if (value is String) {

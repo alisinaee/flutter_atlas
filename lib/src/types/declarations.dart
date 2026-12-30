@@ -8,14 +8,14 @@ import 'package:analyzer/source/line_info.dart';
 class SourceUnit {
   /// Creates a record for the parsed file at [path].
   SourceUnit(this.path, this.unit, this.lineInfo)
-      : imports = [
-          for (final d in unit.directives)
-            if (d is ImportDirective) d.uri.stringValue ?? '',
-        ],
-        prefixes = {
-          for (final d in unit.directives)
-            if (d is ImportDirective && d.prefix != null) d.prefix!.name,
-        };
+    : imports = [
+        for (final d in unit.directives)
+          if (d is ImportDirective) d.uri.stringValue ?? '',
+      ],
+      prefixes = {
+        for (final d in unit.directives)
+          if (d is ImportDirective && d.prefix != null) d.prefix!.name,
+      };
 
   /// Project-relative POSIX path.
   final String path;
@@ -55,7 +55,8 @@ class TypeRef {
   static TypeRef? of(TypeAnnotation? annotation) {
     if (annotation is NamedType) {
       return TypeRef(annotation.name.lexeme, [
-        for (final a in annotation.typeArguments?.arguments ?? <TypeAnnotation>[])
+        for (final a
+            in annotation.typeArguments?.arguments ?? <TypeAnnotation>[])
           of(a) ?? const TypeRef('dynamic'),
       ]);
     }
@@ -69,8 +70,8 @@ class TypeRef {
   /// The awaited type: `T` for `Future<T>`, otherwise this type.
   TypeRef get awaited =>
       (name == 'Future' || name == 'FutureOr') && args.isNotEmpty
-          ? args.first
-          : this;
+      ? args.first
+      : this;
 
   @override
   String toString() => args.isEmpty ? name : '$name<${args.join(', ')}>';
@@ -92,6 +93,7 @@ class VariableInfo {
   final String name;
   final TypeRef? type;
   final Expression? initializer;
+
   /// The declaring node.
   final AstNode node;
   final SourceUnit unit;
@@ -174,8 +176,11 @@ class ClassInfo {
   int get line => unit.lineOf(node);
 
   /// Superclass, mixins and interfaces.
-  Iterable<TypeRef> get directSupertypes =>
-      [?superclass, ...mixins, ...interfaces];
+  Iterable<TypeRef> get directSupertypes => [
+    ?superclass,
+    ...mixins,
+    ...interfaces,
+  ];
 
   /// The annotation called [annotation], if present.
   Annotation? annotation(String annotation) {

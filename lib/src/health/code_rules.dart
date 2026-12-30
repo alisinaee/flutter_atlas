@@ -47,14 +47,27 @@ class ImportLoopRule extends Rule {
         ? ' ${loopSizes.length - 1} smaller ${loopSizes.length == 2 ? 'loop exists' : 'loops exist'} too.'
         : '';
 
+    // Above max_import_cycles the loops are a broken limit; up to it the
+    // finding stays as it is without a limit.
+    final limit = context.limits.maxImportCycles;
+    final broken = limit != null && loopSizes.length > limit;
+    final overLimit = broken
+        ? ' ${loopSizes.length} ${loopSizes.length == 1 ? 'loop' : 'loops'}, '
+              'over max_import_cycles: $limit.'
+        : '';
+
     return [
       Finding(
         rule: id,
-        severity: largest > 20 ? Severity.risk : Severity.note,
+        severity: broken
+            ? Severity.bug
+            : largest > 20
+            ? Severity.risk
+            : Severity.note,
         title: '$largest files import each other in a loop',
         detail:
             'A change in one file inside the cycle can ripple across all $largest '
-            'files and makes parts harder to reuse independently.$extra',
+            'files and makes parts harder to reuse independently.$extra$overLimit',
         evidence: dedupeEvidence(evidence),
         fix:
             'Extract shared types into a lower-level file to break the circular imports.',
@@ -450,14 +463,25 @@ class UnusedPackageRule extends Rule {
     if (!context.hasProjectDir) return used;
 
     final libDir = Directory(p.join(context.projectRoot, 'lib'));
-    if (libDir.existsSync()) {
+    if (libDir.existsSync() && !FileSystemEntity.isLinkSync(libDir.path)) {
       try {
-        for (final entity in libDir.listSync(recursive: true)) {
-          if (entity is! File || !entity.path.endsWith('.dart')) continue;
-          final content = entity.readAsStringSync();
-          for (final pkg in candidates) {
-            if (content.contains('package:$pkg/')) {
-              used.add(pkg);
+        final realRoot = Directory(
+          context.projectRoot,
+        ).resolveSymbolicLinksSync();
+        if (p.isWithin(realRoot, libDir.resolveSymbolicLinksSync())) {
+          for (final entity in libDir.listSync(
+            recursive: true,
+            followLinks: false,
+          )) {
+            if (entity is! File || !entity.path.endsWith('.dart')) continue;
+            final path = p.relative(entity.path, from: context.projectRoot);
+            final content =
+                context.sources?.content(p.posix.joinAll(p.split(path))) ??
+                entity.readAsStringSync();
+            for (final pkg in candidates) {
+              if (content.contains('package:$pkg/')) {
+                used.add(pkg);
+              }
             }
           }
         }

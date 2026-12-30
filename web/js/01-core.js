@@ -37,6 +37,9 @@
     ['matrix', 'Dependency matrix', 'Which parts are tangled together?'],
     ['classes', 'Classes and data', 'What are the types, and how do they relate?'],
     ['hot', 'Change hotspots', 'Which complex code keeps changing?'],
+    ['nav', 'Navigation graph', 'How do I reach a screen?'],
+    ['sequence', 'Sequence', 'What happens after a tap?'],
+    ['state', 'State machine', 'Which states can it reach?'],
   ];
   const PLATFORM_NAMES = [
     ['android', 'Android'],
@@ -60,6 +63,11 @@
   const X = payload.code || {};
   const FINDINGS = Array.isArray(payload.findings) ? payload.findings : [];
   const PROJECT_ROOT = normalizeRoot(payload.projectRoot);
+  /* Present only when the project has a flutter_atlas layer, panel or notes. */
+  const PROJECT = payload.project || null;
+  const PANEL = payload.panel || {};
+  const NOTES = Array.isArray(payload.notes) ? payload.notes : [];
+  const CUSTOM_VIEWS = PROJECT && Array.isArray(PROJECT.views) ? PROJECT.views : [];
   const SAFE_REPO_URL = sanitizeRepositoryUrl(META.repositoryUrl);
   const HAS_GITHUB = Boolean(SAFE_REPO_URL && META.commit);
 

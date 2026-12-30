@@ -12,3 +12,13 @@ demo/
 .out/
 .agy-staff/
 
+# Planning files and the accuracy benchmark are for this repository only.
+doc/enhancement-plan.md
+doc/roadmap.md
+benchmark/
+
+# Sample apps the tests scan; their imports are not dependencies of this package.
+test/fixtures/
+
+# README visual assets are loaded from raw.githubusercontent.com to keep the archive small.
+doc/assets/

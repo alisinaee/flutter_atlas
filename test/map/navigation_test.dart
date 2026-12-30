@@ -19,7 +19,8 @@ class SettingsScreen extends StatelessWidget {
 }
 ''';
 
-String _home(String callbacks) => '''
+String _home(String callbacks) =>
+    '''
 class HomeTabScreen extends StatelessWidget {
   const HomeTabScreen({super.key});
   @override
@@ -67,10 +68,7 @@ void main() {
 ''');
 
     final unresolved = listOf(map, 'unres');
-    expect(unresolved.map((u) => u['x']), [
-      "context '/detail'",
-      "'/profile'",
-    ]);
+    expect(unresolved.map((u) => u['x']), ["context '/detail'", "'/profile'"]);
     expect(unresolved.every((u) => u['w'] == 'HomeTabScreen'), isTrue);
     expect(unresolved.every((u) => u['f'] == 'lib/main.dart'), isTrue);
     expect(listOf(map, 'edges'), isEmpty);

@@ -27,9 +27,7 @@ void main(List<String> args) {
   final mapFile = File('.reference/golden/$app.map.json');
   final codeFile = File('.reference/golden/$app.code.json');
   if (!mapFile.existsSync() || !codeFile.existsSync()) {
-    stderr.writeln(
-      'Missing golden files for "$app" under .reference/golden/.',
-    );
+    stderr.writeln('Missing golden files for "$app" under .reference/golden/.');
     exitCode = 1;
     return;
   }

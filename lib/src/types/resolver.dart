@@ -155,8 +155,8 @@ class Resolver {
     };
     for (final parameter in parameters?.parameters ?? <FormalParameter>[]) {
       if (parameter.name?.lexeme == name) {
-        final owner = node is FunctionExpression &&
-                node.parent is FunctionDeclaration
+        final owner =
+            node is FunctionExpression && node.parent is FunctionDeclaration
             ? node.parent!
             : node;
         return ParameterDeclaration(parameter, owner);
@@ -178,10 +178,9 @@ class Resolver {
     }
     if (statement is FunctionDeclarationStatement &&
         statement.functionDeclaration.name.lexeme == name) {
-      return LocalDeclaration(
-        const TypeRef('Function'),
-        [statement.functionDeclaration.functionExpression],
-      );
+      return LocalDeclaration(const TypeRef('Function'), [
+        statement.functionDeclaration.functionExpression,
+      ]);
     }
     if (statement is PatternVariableDeclarationStatement) {
       final declaration = statement.declaration;
@@ -196,9 +195,7 @@ class Resolver {
   ({TypeRef? type})? _patternVariable(DartPattern pattern, String name) {
     final finder = _PatternFinder(name);
     pattern.accept(finder);
-    return finder.found == null
-        ? null
-        : (type: TypeRef.of(finder.found!.type));
+    return finder.found == null ? null : (type: TypeRef.of(finder.found!.type));
   }
 
   Map<String, List<Expression>> _assignmentsIn(AstNode scope) =>
@@ -337,9 +334,9 @@ class Resolver {
     final (String?, TypeArgumentList?) built = switch (widget) {
       MethodInvocation() => (widget.methodName.name, widget.typeArguments),
       InstanceCreationExpression() => (
-          widget.constructorName.type.name.lexeme,
-          widget.constructorName.type.typeArguments,
-        ),
+        widget.constructorName.type.name.lexeme,
+        widget.constructorName.type.typeArguments,
+      ),
       _ => (null, null),
     };
     if (built.$1 != 'GetBuilder' && built.$1 != 'GetX') return null;
@@ -364,7 +361,8 @@ class Resolver {
         return getter == null ? null : returnType(getter);
       }
     }
-    final type = typeOf(target)?.name ??
+    final type =
+        typeOf(target)?.name ??
         (target is SimpleIdentifier ? target.name : null);
     if (type == null) return null;
     final field = project.field(type, name);
@@ -502,8 +500,9 @@ class Resolver {
         '${name[0].toLowerCase()}${name.substring(1)}Provider';
     for (final list in project.functions.values) {
       for (final function in list) {
-        final generated = function.metadata
-            .any((a) => a.name.name.toLowerCase() == 'riverpod');
+        final generated = function.metadata.any(
+          (a) => a.name.name.toLowerCase() == 'riverpod',
+        );
         final type = function.returnType?.awaited;
         if (generated && type != null) {
           table[providerName(function.name)] = type;

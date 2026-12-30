@@ -6,6 +6,8 @@ import 'package:analyzer/dart/ast/ast.dart';
 
 import '../types/analysis.dart';
 import 'ir_types.dart';
+import 'project_adapters.dart';
+import 'signals_state.dart';
 import 'symbol_index.dart';
 
 export 'triggers_trace.dart';
@@ -27,10 +29,7 @@ class LogicMethod {
 
 /// A Bloc `on<Event>(handler)` registration.
 class BlocEventHandler {
-  const BlocEventHandler({
-    required this.event,
-    required this.handler,
-  });
+  const BlocEventHandler({required this.event, required this.handler});
 
   final String event;
   final String? handler;
@@ -112,11 +111,13 @@ Map<String, ProviderInfo> extractProviders(SymbolIndex index) {
 
 /// Extracts all state holder classes and populates their methods, events,
 /// dependencies, and emitted states.
-(Map<String, LogicHolder>, Map<(String, String), String?>) extractLogicAndEvents(
+(Map<String, LogicHolder>, Map<(String, String), String?>)
+extractLogicAndEvents(
   SymbolIndex index,
-  Project project,
-) {
-  final logic = _extractLogicHolders(index, project);
+  Project project, [
+  List<StateAdapter> bases = const [],
+]) {
+  final logic = _extractLogicHolders(index, project, bases);
   final events = _extractBlocEvents(index, logic);
   _populateLogicDetails(index, logic, events);
   return (logic, events);
@@ -143,18 +144,21 @@ String stripConstAndParens(String value) =>
 Map<String, LogicHolder> _extractLogicHolders(
   SymbolIndex index,
   Project project,
+  List<StateAdapter> bases,
 ) {
   final logic = <String, LogicHolder>{};
 
   for (final info in project.allClasses) {
     final cls = index.classes[info.id];
     if (cls == null || cls.isSyntheticFunction) continue;
-    final kind = holderKind(project, info);
+    final kind = holderKind(project, info, bases);
     if (kind == null) continue;
     logic[cls.name] = LogicHolder(
       name: cls.name,
       kind: kind,
-      extendsOrFields: cls.superclass,
+      extendsOrFields: kind == 'Class with signals'
+          ? signalFields(project, info).map((f) => f.name).join(', ')
+          : cls.superclass,
       file: cls.file,
       line: cls.line,
     );
@@ -199,10 +203,12 @@ Map<(String, String), String?> _extractBlocEvents(
             nonEmpty(op.typeArgs) != null &&
             op.target == null) {
           final eventName = stripTypeAngles(op.typeArgs!);
-          final handler =
-              op.positionalArgs.isNotEmpty ? op.positionalArgs.first : '';
-          events[(name, eventName)] =
-              methodMap.containsKey(handler) ? handler : null;
+          final handler = op.positionalArgs.isNotEmpty
+              ? op.positionalArgs.first
+              : '';
+          events[(name, eventName)] = methodMap.containsKey(handler)
+              ? handler
+              : null;
         }
       }
     }
@@ -226,8 +232,9 @@ void _populateLogicDetails(
       var notifyCount = 0;
       for (final op in method.ops) {
         if (op.name == 'emit') {
-          final rawArg =
-              op.positionalArgs.isNotEmpty ? op.positionalArgs.first : '?';
+          final rawArg = op.positionalArgs.isNotEmpty
+              ? op.positionalArgs.first
+              : '?';
           emits.add(_resolveEmitType(cls, stripConstAndParens(rawArg)));
         } else if (op.name == '#set') {
           emits.add('state = ${takePrefix(op.stringLiteral ?? '', 40)}');
@@ -240,12 +247,14 @@ void _populateLogicDetails(
           method.name == 'dispose') {
         continue;
       }
-      methods.add(LogicMethod(
-        name: method.name,
-        line: method.line,
-        emits: {...emits}.toList(),
-        notifyCount: notifyCount,
-      ));
+      methods.add(
+        LogicMethod(
+          name: method.name,
+          line: method.line,
+          emits: {...emits}.toList(),
+          notifyCount: notifyCount,
+        ),
+      );
     }
 
     holder.methods = methods;
@@ -260,9 +269,7 @@ void _populateLogicDetails(
             SymbolIndex.baseType(fieldType) != 'String')
           fieldType,
     ];
-    holder.states = {
-      for (final m in methods) ...m.emits,
-    }.toList();
+    holder.states = {for (final m in methods) ...m.emits}.toList();
   }
 }
 
@@ -278,21 +285,31 @@ String _resolveEmitType(IrClass cls, String emitted) {
 ///
 /// A widget, a `State` or a router delegate notifies listeners too, but holds
 /// no application state.
-String? holderKind(Project project, ClassInfo cls) {
+String? holderKind(
+  Project project,
+  ClassInfo cls, [
+  List<StateAdapter> bases = const [],
+]) {
   if (cls.node is ExtensionDeclaration || cls.isEnum) return null;
   final supers = {...project.supertypes(cls.name)}..remove(cls.name);
   // A text, scroll or animation controller drives a control, not the app.
   if (project.isWidget(cls) ||
-      supers.any(const {
-        'State',
-        'RouterDelegate',
-        'TextEditingController',
-        'ScrollController',
-        'PageController',
-        'TabController',
-        'AnimationController',
-      }.contains)) {
+      supers.any(
+        const {
+          'State',
+          'RouterDelegate',
+          'TextEditingController',
+          'ScrollController',
+          'PageController',
+          'TabController',
+          'AnimationController',
+        }.contains,
+      )) {
     return null;
+  }
+  // What the project says about its own base wins over what it extends.
+  for (final adapter in bases) {
+    if (supers.contains(adapter.base)) return adapter.kind;
   }
   // `@riverpod class X extends _$X`: the base class is generated.
   if ((cls.annotation('riverpod') ?? cls.annotation('Riverpod')) != null &&
@@ -316,7 +333,7 @@ String? holderKind(Project project, ClassInfo cls) {
     final match = _riverpodBase.firstMatch(name);
     if (match != null) return 'Riverpod ${match[1]}';
   }
-  return null;
+  return signalFields(project, cls).isEmpty ? null : 'Class with signals';
 }
 
 /// Base types of state holders, the most specific first.
@@ -331,14 +348,18 @@ const List<(String, String)> _holderBases = [
   ('Store', 'MobX store'),
 ];
 
-final RegExp _riverpodBase =
-    RegExp(r'^(?:AutoDispose)?(?:Family)?((?:Async|Stream)?Notifier)$');
+final RegExp _riverpodBase = RegExp(
+  r'^(?:AutoDispose)?(?:Family)?((?:Async|Stream)?Notifier)$',
+);
 
 final RegExp _providerPattern = RegExp(
   r'^((?:Async|Stream)?Notifier|Future|Stream|State|ChangeNotifier)?Provider(\.autoDispose)?(\.family)?\s*(?:<([^(]*)>)?\(',
 );
 final RegExp _newTearoffPattern = RegExp(r'\((\w+)\.new');
 final RegExp _constOrParenPattern = RegExp(r'^const |\(.*');
-final RegExp _blocStateTypePattern =
-    RegExp(r'^(?:Bloc|Cubit)<(?:[^,<>]+,\s*)?([\w?]+)>');
-final RegExp _stateVarOrCopyWithPattern = RegExp(r'^(?:state\.copyWith|[a-z]\w*)$');
+final RegExp _blocStateTypePattern = RegExp(
+  r'^(?:Bloc|Cubit)<(?:[^,<>]+,\s*)?([\w?]+)>',
+);
+final RegExp _stateVarOrCopyWithPattern = RegExp(
+  r'^(?:state\.copyWith|[a-z]\w*)$',
+);

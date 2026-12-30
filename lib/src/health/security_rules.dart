@@ -112,6 +112,8 @@ class StorageKeyReadNeverWrittenRule extends Rule {
     return findings;
   }
 
+  static final RegExp _collection = RegExp('^(isar|objectbox):');
+
   /// Resolves a storage key only when it is a concrete literal or constant.
   /// Returns `null` for dynamic variables, expressions, or `(all)`.
   String? _resolveStorageKey(
@@ -121,6 +123,8 @@ class StorageKeyReadNeverWrittenRule extends Rule {
   ) {
     if (rawKey.isEmpty ||
         rawKey == '(all)' ||
+        // Database collections are also filled by relations and imports.
+        _collection.hasMatch(rawKey) ||
         rawKey.contains('{') ||
         rawKey.contains(r'$') ||
         rawKey.contains('(') ||

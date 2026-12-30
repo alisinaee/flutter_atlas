@@ -6,6 +6,7 @@ import 'package:analyzer/dart/ast/ast.dart';
 
 import '../ir/ast_helpers.dart';
 import '../types/analysis.dart';
+import 'adapter_match.dart';
 import 'actions.dart';
 import 'hubs.dart';
 import 'steps.dart';
@@ -95,11 +96,7 @@ class ExternalNav {
 
 /// A self-navigation call (a screen opening another instance of itself).
 class SelfNav {
-  const SelfNav({
-    required this.screen,
-    required this.file,
-    required this.line,
-  });
+  const SelfNav({required this.screen, required this.file, required this.line});
 
   final String screen;
   final String file;
@@ -153,9 +150,10 @@ NavigationAnalysis analyzeNavigation({
   required SymbolIndex index,
   required Analysis analysis,
   required UserActions actions,
+  AdapterMatcher? adapters,
 }) {
   final table = RouteTable.build(analysis);
-  final navigation = findNavigation(analysis, table);
+  final navigation = findNavigation(analysis, table, adapters);
   final screens = _discoverScreens(index, table, navigation);
 
   final down = <String, Set<String>>{};
@@ -187,8 +185,7 @@ NavigationAnalysis analyzeNavigation({
   final holderScreens = <String, List<String>>{
     for (final entry in actions.users.entries)
       entry.key: {
-        for (final cls in entry.value)
-          ...?owner[index.ownerWidget(cls.id)],
+        for (final cls in entry.value) ...?owner[index.ownerWidget(cls.id)],
       }.toList(),
   };
 
@@ -245,7 +242,8 @@ NavigationAnalysis analyzeNavigation({
           ? tappedScreens.keys.toList()
           : holderScreens[holder]!;
     }
-    final via = site.via ??
+    final via =
+        site.via ??
         (inHolder ? '${widget.split('__').first}.${function!.name}' : null);
     final callbackOn = _callbackOn(analysis, site.at);
     for (final target in targets) {
@@ -259,8 +257,11 @@ NavigationAnalysis analyzeNavigation({
       }
       for (final from in owners) {
         if (from == target) {
-          selfNavs[(target, line, file)] =
-              SelfNav(screen: target, file: file, line: line);
+          selfNavs[(target, line, file)] = SelfNav(
+            screen: target,
+            file: file,
+            line: line,
+          );
           continue;
         }
         final tap = inHolder ? tappedScreens[from] : null;

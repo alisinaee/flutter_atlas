@@ -1,0 +1,27 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dart-lang/setup-dart@v1
+      - run: dart pub get
+      - name: Embedded report assets are up to date
+        run: dart run tool/embed_assets.dart --check
+      - run: dart analyze
+      # Tests that need the git-ignored .reference/ folder skip themselves.
+      - run: dart test
+      - run: dart pub publish --dry-run

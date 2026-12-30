@@ -80,9 +80,9 @@ int _topLevelEqualsIndex(String text) {
   var depth = 0;
   for (var i = 0; i < text.length; i++) {
     final c = text.codeUnitAt(i);
-    if (c == 0x3c /* < */ || c == 0x28 /* ( */) {
+    if (c == 0x3c /* < */ || c == 0x28 /* ( */ ) {
       depth++;
-    } else if (c == 0x3e /* > */ || c == 0x29 /* ) */) {
+    } else if (c == 0x3e /* > */ || c == 0x29 /* ) */ ) {
       if (depth > 0) depth--;
     } else if (c == 0x3d /* = */ && depth == 0) {
       return i;
@@ -130,16 +130,10 @@ Map<String, ClassTypeAlias> publishedClasses(CompilationUnit unit) {
       );
     }
     if (parent is SwitchPatternCase) {
-      return (
-        ifCondition: null,
-        switchCase: parent.guardedPattern.toSource(),
-      );
+      return (ifCondition: null, switchCase: parent.guardedPattern.toSource());
     }
     if (parent is SwitchCase) {
-      return (
-        ifCondition: null,
-        switchCase: parent.expression.toSource(),
-      );
+      return (ifCondition: null, switchCase: parent.expression.toSource());
     }
     current = parent;
   }

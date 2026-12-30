@@ -5,7 +5,9 @@ import 'package:flutter_atlas/src/ir/ir_extractor.dart';
 
 void main(List<String> args) {
   if (args.length != 2) {
-    stderr.writeln('Usage: dart run tool/dump_ir.dart <projectRoot> <out.json>');
+    stderr.writeln(
+      'Usage: dart run tool/dump_ir.dart <projectRoot> <out.json>',
+    );
     exit(64);
   }
 

@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_atlas/src/atlas.dart';
 import 'package:flutter_atlas/src/health/code_rules.dart';
 import 'package:flutter_atlas/src/health/health.dart';
@@ -166,6 +168,43 @@ void main() {
     test('skips disabled rules', () {
       final findings = runRules(project(), disabled: {'no-tests'});
       expect(findings.where((f) => f.rule == 'no-tests'), isEmpty);
+    });
+  });
+
+  group('unused-package symlink safety', () {
+    test('does not follow symlinks inside lib/', () {
+      final root = Directory.systemTemp.createTempSync('atlas_unused_root_');
+      final outside = Directory.systemTemp.createTempSync('atlas_unused_out_');
+      addTearDown(() {
+        root.deleteSync(recursive: true);
+        outside.deleteSync(recursive: true);
+      });
+      Directory('${root.path}/lib').createSync();
+      File('${root.path}/lib/main.dart').writeAsStringSync('void main() {}\n');
+      File(
+        '${root.path}/pubspec.yaml',
+      ).writeAsStringSync('name: sample\ndependencies:\n  foo: ^1.0.0\n');
+      final target = File('${outside.path}/ext.dart')
+        ..writeAsStringSync("import 'package:foo/foo.dart';\n");
+      try {
+        Link('${root.path}/lib/ext.dart').createSync(target.path);
+      } on FileSystemException {
+        return; // Symlinks may require elevated rights on Windows.
+      }
+      final context = RuleContext(
+        ir: const [
+          {'f': 'lib/main.dart', 'imports': <String>[]},
+        ],
+        map: const {
+          'pk': [
+            {'n': 'foo', 'v': '^1.0.0', 'dev': 0, 'imp': 0},
+          ],
+        },
+        code: const {},
+        projectRoot: root.path,
+      );
+      final findings = check(const UnusedPackageRule(), context);
+      expect(findings.map((f) => f.rule), contains('unused-package'));
     });
   });
 }

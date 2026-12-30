@@ -16,12 +16,14 @@ void main() {
     File(p.join(root, 'lib', 'main.dart'))
       ..createSync(recursive: true)
       ..writeAsStringSync('void main() {}');
-    Link(p.join(root, 'lib', 'linked'))
-        .createSync(p.join(temp.path, 'outside'));
+    Link(
+      p.join(root, 'lib', 'linked'),
+    ).createSync(p.join(temp.path, 'outside'));
 
     expect([for (final f in extractIr(root)) f['f']], ['lib/main.dart']);
-    expect([for (final u in Project.load(root).units) u.path], [
-      'lib/main.dart',
-    ]);
+    expect(
+      [for (final u in Project.load(root).units) u.path],
+      ['lib/main.dart'],
+    );
   });
 }

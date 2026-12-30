@@ -51,7 +51,7 @@ class Text {
 
   /// A part known only at run time, shown as `{label}`.
   Text.hole(String label, {Set<AstNode> needs = const {}})
-      : this('{$label}', needs: needs);
+    : this('{$label}', needs: needs);
 
   final String text;
 
@@ -62,14 +62,14 @@ class Text {
   final Set<AstNode> needs;
 
   Text operator +(Text other) => Text(
-        text + other.text,
-        literal: literal + other.literal,
-        needs: needs.isEmpty
-            ? other.needs
-            : other.needs.isEmpty
-                ? needs
-                : {...needs, ...other.needs},
-      );
+    text + other.text,
+    literal: literal + other.literal,
+    needs: needs.isEmpty
+        ? other.needs
+        : other.needs.isEmpty
+        ? needs
+        : {...needs, ...other.needs},
+  );
 
   static final RegExp _origin = RegExp(r'^\w+://[^/?]*');
   static final RegExp _letter = RegExp('[A-Za-z0-9]');
@@ -117,9 +117,9 @@ class Evaluator {
   }
 
   List<Text> _join(List<Text> a, List<Text> b) => [
-        for (final x in a)
-          for (final y in b) x + y,
-      ].take(_maxAlternatives).toList();
+    for (final x in a)
+      for (final y in b) x + y,
+  ].take(_maxAlternatives).toList();
 
   List<Text> _eval(Expression e, Env env, int depth) {
     if (depth > _maxDepth) return _hole(e);
@@ -162,9 +162,10 @@ class Evaluator {
       case AssignmentExpression():
         return next(e.rightHandSide);
       case ConditionalExpression():
-        return [...next(e.thenExpression), ...next(e.elseExpression)]
-            .take(_maxAlternatives)
-            .toList();
+        return [
+          ...next(e.thenExpression),
+          ...next(e.elseExpression),
+        ].take(_maxAlternatives).toList();
       case SwitchExpression():
         return [
           for (final c in e.cases) ...next(c.expression),
@@ -201,8 +202,7 @@ class Evaluator {
         if (built != null) return [built];
         final values = [
           for (final v in declaration.values)
-            if (!identical(v, e) && !_within(e, v))
-              ..._eval(v, env, depth + 1),
+            if (!identical(v, e) && !_within(e, v)) ..._eval(v, env, depth + 1),
         ];
         if (values.isEmpty) return _hole(e);
         return values.take(_maxAlternatives).toList();
@@ -250,8 +250,8 @@ class Evaluator {
     ];
   }
 
-  final Map<FunctionBody, Map<String, List<AssignmentExpression>>> _assignments =
-      {};
+  final Map<FunctionBody, Map<String, List<AssignmentExpression>>>
+  _assignments = {};
 
   static Map<String, List<AssignmentExpression>> _collectAssignments(
     FunctionBody body,
@@ -294,13 +294,7 @@ class Evaluator {
   }
 
   /// The value of a condition, or `null` when only run time knows.
-  bool? _truth(
-    Expression e,
-    Env env,
-    String target,
-    Text current,
-    int depth,
-  ) {
+  bool? _truth(Expression e, Env env, String target, Text current, int depth) {
     bool? of(Expression x) => _truth(x, env, target, current, depth);
     if (e is ParenthesizedExpression) return of(e.expression);
     if (e is PrefixExpression && e.operator.lexeme == '!') {
@@ -344,8 +338,8 @@ class Evaluator {
     return value == 'true'
         ? true
         : value == 'false'
-            ? false
-            : null;
+        ? false
+        : null;
   }
 
   /// Whether the parameter [e] names was left out of the bound call.
@@ -400,8 +394,8 @@ class Evaluator {
     final owner = variable.owner;
     if (owner == null) return _hole(e);
     for (final ctor in owner.constructors.values) {
-      for (final parameter in ctor.parameters?.parameters ??
-          <FormalParameter>[]) {
+      for (final parameter
+          in ctor.parameters?.parameters ?? <FormalParameter>[]) {
         if (parameter is FieldFormalParameter &&
             parameter.name.lexeme == variable.name) {
           return _parameter(
@@ -468,7 +462,9 @@ class Evaluator {
     if (type == 'Uri' && name == 'path') {
       return [
         for (final uri in _eval(target, env, depth + 1))
-          uri.literal.contains('?') ? Text.fixed(uri.text.split('?').first) : uri,
+          uri.literal.contains('?')
+              ? Text.fixed(uri.text.split('?').first)
+              : uri,
       ];
     }
     if (type != null) {
@@ -477,8 +473,7 @@ class Evaluator {
       if (cls != null && cls.isEnum) {
         final held = _eval(target, env, depth + 1).first.literal;
         if (cls.constants.containsKey(held)) {
-          final values =
-              _constantMember(whole, cls, held, name, env, depth);
+          final values = _constantMember(whole, cls, held, name, env, depth);
           if (!values.first.isUnknown) return values;
         }
       }
@@ -647,9 +642,7 @@ class Evaluator {
         result = [
           for (final head in result)
             for (final tail in next(path))
-              head +
-                  Text.fixed(tail.text.startsWith('/') ? '' : '/') +
-                  tail,
+              head + Text.fixed(tail.text.startsWith('/') ? '' : '/') + tail,
         ];
       }
       return _query(result, call.at(2), env, depth);
@@ -660,12 +653,9 @@ class Evaluator {
     if (host != null) {
       final scheme = call.named('scheme');
       result = _join(
-        _join(
-          scheme == null
-              ? [const Text.fixed('https')]
-              : next(scheme),
-          [const Text.fixed('://')],
-        ),
+        _join(scheme == null ? [const Text.fixed('https')] : next(scheme), [
+          const Text.fixed('://'),
+        ]),
         _join(next(host), result),
       );
     }

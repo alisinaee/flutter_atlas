@@ -8,6 +8,8 @@ import 'dart:math' as math;
 
 import 'package:path/path.dart' as p;
 
+import '../texts/package_texts.dart';
+import '../types/analysis.dart';
 import 'ir_types.dart';
 import 'symbol_index.dart';
 
@@ -41,10 +43,7 @@ class LanguageCoverage {
 
 /// A sample translation key with its values across representative locales.
 class TranslationSample {
-  const TranslationSample({
-    required this.key,
-    required this.values,
-  });
+  const TranslationSample({required this.key, required this.values});
 
   final String key;
   final Map<String, String?> values;
@@ -75,7 +74,11 @@ class TranslationAnalysis {
     required this.hardcodedTexts,
     required this.i18n,
     required this.localizationKeyPattern,
+    this.packageUses = const [],
   });
+
+  /// Keys of translation packages, where they are used.
+  final List<TextUse> packageUses;
 
   final List<HardcodedText> hardcodedTexts;
   final I18nSummary? i18n;
@@ -87,6 +90,8 @@ TranslationAnalysis analyzeTranslations({
   required SymbolIndex index,
   required Map<String, String> sourceByFile,
   required String projectRoot,
+  List<Map<String, Object?>> rawIr = const [],
+  Analysis? analysis,
 }) {
   final accessors = index.findLocalizationsAccessors();
   final escapedAccessors = accessors.map(RegExp.escape).join('|');
@@ -98,12 +103,17 @@ TranslationAnalysis analyzeTranslations({
   );
 
   final hardcoded = _extractHardcodedTexts(index, skipLocPattern);
-  final i18n = _analyzeArbFiles(projectRoot, sourceByFile);
+  final package = PackageTexts.read(projectRoot, rawIr, analysis);
+  final packageUses = package.uses(sourceByFile, rawIr);
+  final i18n =
+      _analyzeArbFiles(projectRoot, sourceByFile) ??
+      _summarizePackage(package.tables, packageUses);
 
   return TranslationAnalysis(
     hardcodedTexts: hardcoded,
     i18n: i18n,
     localizationKeyPattern: locKeyPattern,
+    packageUses: packageUses,
   );
 }
 
@@ -146,16 +156,19 @@ List<HardcodedText> _extractHardcodedTexts(
       final isWidget = owner != null && index.widgets.contains(owner);
       final isShowCall = _showWidgetOrToastPattern.hasMatch(call);
 
-      final matchesShow = isShowCall &&
+      final matchesShow =
+          isShowCall &&
           (arg.isEmpty ||
               _labelArgs.contains(arg) ||
               arg == 'text' ||
               (arg == '#1' && call.contains('nack')));
-      final matchesLabeledCall = _labelArgs.contains(arg) &&
+      final matchesLabeledCall =
+          _labelArgs.contains(arg) &&
           call.isNotEmpty &&
           !_ignoredLogOrKeyPattern.hasMatch(call) &&
           _widgetOrShowCallPattern.hasMatch(call);
-      final matchesBoundVar = isWidget &&
+      final matchesBoundVar =
+          isWidget &&
           nonEmpty(str.bind) != null &&
           _sentenceLikePattern.hasMatch(stripped.trim()) &&
           _textBindNamePattern.hasMatch(str.bind!);
@@ -184,9 +197,9 @@ List<HardcodedText> _extractHardcodedTexts(
       ? file.readAsStringSync()
       : '';
   String? value(String key) => RegExp(
-        '^$key:[ \t]*["\']?([^"\'#\r\n]+)',
-        multiLine: true,
-      ).firstMatch(text)?.group(1)?.trim();
+    '^$key:[ \t]*["\']?([^"\'#\r\n]+)',
+    multiLine: true,
+  ).firstMatch(text)?.group(1)?.trim();
   return (
     arbDir: value('arb-dir') ?? p.join('lib', 'l10n'),
     template: value('template-arb-file') ?? 'app_en.arb',
@@ -195,9 +208,9 @@ List<HardcodedText> _extractHardcodedTexts(
 
 /// Whether [entity] stays in the project after following links.
 bool _isInside(String projectRoot, FileSystemEntity entity) => p.isWithin(
-      Directory(projectRoot).resolveSymbolicLinksSync(),
-      entity.resolveSymbolicLinksSync(),
-    );
+  Directory(projectRoot).resolveSymbolicLinksSync(),
+  entity.resolveSymbolicLinksSync(),
+);
 
 I18nSummary? _analyzeArbFiles(
   String projectRoot,
@@ -207,12 +220,13 @@ I18nSummary? _analyzeArbFiles(
   final l10nDir = Directory(p.join(projectRoot, config.arbDir));
   if (!l10nDir.existsSync() || !_isInside(projectRoot, l10nDir)) return null;
 
-  final arbFiles = l10nDir
-      .listSync(followLinks: false)
-      .whereType<File>()
-      .where((f) => f.path.endsWith('.arb'))
-      .toList()
-    ..sort((a, b) => a.path.compareTo(b.path));
+  final arbFiles =
+      l10nDir
+          .listSync(followLinks: false)
+          .whereType<File>()
+          .where((f) => f.path.endsWith('.arb'))
+          .toList()
+        ..sort((a, b) => a.path.compareTo(b.path));
 
   if (arbFiles.isEmpty) return null;
 
@@ -223,8 +237,9 @@ I18nSummary? _analyzeArbFiles(
     final baseName = p.basename(file.path);
     final stem = baseName.substring(0, baseName.length - 4);
     final underscoreIdx = stem.indexOf('_');
-    final locale =
-        underscoreIdx >= 0 ? stem.substring(underscoreIdx + 1) : stem;
+    final locale = underscoreIdx >= 0
+        ? stem.substring(underscoreIdx + 1)
+        : stem;
     if (baseName == config.template) templateLocale = locale;
     final decoded = jsonDecode(file.readAsStringSync());
     if (decoded is! Map<Object?, Object?>) continue;
@@ -236,13 +251,29 @@ I18nSummary? _analyzeArbFiles(
   }
 
   if (tables.isEmpty) return null;
-  final baseTable =
-      tables[templateLocale] ?? tables['en'] ?? tables.values.first;
   final allSource = sourceByFile.values.join(' ');
   final usedIds = <String>{
     for (final m in _memberAccessPattern.allMatches(allSource)) m.group(1)!,
   };
 
+  return _summarize(tables, templateLocale, usedIds);
+}
+
+/// The summary of a translation package's files, used when there are no ARB
+/// files.
+I18nSummary? _summarizePackage(TranslationTables found, List<TextUse> uses) {
+  if (found.byLanguage.isEmpty) return null;
+  final used = {for (final use in uses) use.key};
+  return _summarize(found.byLanguage, found.baseLanguage, used);
+}
+
+I18nSummary _summarize(
+  Map<String, Map<String, String>> tables,
+  String? templateLocale,
+  Set<String> usedIds,
+) {
+  final baseTable =
+      tables[templateLocale] ?? tables['en'] ?? tables.values.first;
   final unusedKeys = [
     for (final key in baseTable.keys)
       if (!usedIds.contains(key)) key,
@@ -252,12 +283,12 @@ I18nSummary? _analyzeArbFiles(
     for (final entry in tables.entries)
       LanguageCoverage(
         code: entry.key,
-        translatedCount:
-            entry.value.keys.where(baseTable.containsKey).length,
+        translatedCount: entry.value.keys.where(baseTable.containsKey).length,
         sameAsBaseCount: entry.value.entries
-            .where((e) =>
-                baseTable.containsKey(e.key) &&
-                e.value == baseTable[e.key])
+            .where(
+              (e) =>
+                  baseTable.containsKey(e.key) && e.value == baseTable[e.key],
+            )
             .length,
       ),
   ];
@@ -274,8 +305,9 @@ I18nSummary? _analyzeArbFiles(
     if (!usedIds.contains(key)) continue;
     if (value.length <= 8 || value.length >= 48) continue;
     if (value.contains('{')) continue;
-    final presentIn =
-        tables.values.where((table) => table.containsKey(key)).length;
+    final presentIn = tables.values
+        .where((table) => table.containsKey(key))
+        .length;
     if (presentIn >= threshold) {
       candidateKeys.add(key);
     }
@@ -295,9 +327,7 @@ I18nSummary? _analyzeArbFiles(
     for (final key in picked)
       TranslationSample(
         key: key,
-        values: {
-          for (final code in displayLocales) code: tables[code]?[key],
-        },
+        values: {for (final code in displayLocales) code: tables[code]?[key]},
       ),
   ];
 
@@ -369,9 +399,12 @@ final RegExp _showWidgetOrToastPattern = RegExp(
 final RegExp _ignoredLogOrKeyPattern = RegExp(
   r'(^|\.)(log|print|debugPrint|severe|warning|fine|info|Exception|RegExp|Key|ValueKey|Uri)$',
 );
-final RegExp _widgetOrShowCallPattern =
-    RegExp(r'^(?:(.*\.)?_?[A-Z]\w*(\.\w+)?$|show)');
+final RegExp _widgetOrShowCallPattern = RegExp(
+  r'^(?:(.*\.)?_?[A-Z]\w*(\.\w+)?$|show)',
+);
 final RegExp _sentenceLikePattern = RegExp(r'^[A-Z].* ');
-final RegExp _textBindNamePattern =
-    RegExp(r'message|text|title|label|error', caseSensitive: false);
+final RegExp _textBindNamePattern = RegExp(
+  r'message|text|title|label|error',
+  caseSensitive: false,
+);
 final RegExp _memberAccessPattern = RegExp(r'\.\s*(\w+)');

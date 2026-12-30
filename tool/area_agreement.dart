@@ -21,7 +21,9 @@ void main(List<String> args) {
   for (final app in apps) {
     final repo = _referenceRepos[app];
     if (repo == null) {
-      stderr.writeln('Unknown app "$app" (expected one of ${_referenceRepos.keys.join(', ')})');
+      stderr.writeln(
+        'Unknown app "$app" (expected one of ${_referenceRepos.keys.join(', ')})',
+      );
       exitCode = 64;
       return;
     }
@@ -36,9 +38,7 @@ void _evaluateApp(String app, String repo) {
   final projectRoot = '.reference/apps/$repo';
 
   final rawIr = jsonDecode(irFile.readAsStringSync()) as List<Object?>;
-  final ir = [
-    for (final item in rawIr) Map<String, Object?>.from(item as Map),
-  ];
+  final ir = [for (final item in rawIr) Map<String, Object?>.from(item as Map)];
   final map = Map<String, Object?>.from(
     jsonDecode(mapFile.readAsStringSync()) as Map,
   );
@@ -61,8 +61,10 @@ void _evaluateApp(String app, String repo) {
   var layerAgree = 0;
   var total = 0;
 
-  final areaDisagreements = <(String folder, String expected, String got), int>{};
-  final layerDisagreements = <(String folder, String expected, String got), int>{};
+  final areaDisagreements =
+      <(String folder, String expected, String got), int>{};
+  final layerDisagreements =
+      <(String folder, String expected, String got), int>{};
 
   for (final entry in actualFiles) {
     final file = entry['f'] as String;

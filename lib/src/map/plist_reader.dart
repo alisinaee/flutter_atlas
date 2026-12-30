@@ -54,11 +54,10 @@ class _PlistParser {
 
     final rawTag = _src.substring(tagStart + 1, tagEnd).trim();
     final selfClosing = rawTag.endsWith('/');
-    final tagName = (selfClosing
-            ? rawTag.substring(0, rawTag.length - 1).trim()
-            : rawTag)
-        .split(RegExp(r'\s+'))
-        .first;
+    final tagName =
+        (selfClosing ? rawTag.substring(0, rawTag.length - 1).trim() : rawTag)
+            .split(RegExp(r'\s+'))
+            .first;
     _pos = tagEnd + 1;
 
     switch (tagName) {
@@ -198,6 +197,5 @@ class _PlistParser {
         });
   }
 
-  static final RegExp _numericEntityPattern =
-      RegExp(r'&#(x)?([0-9a-fA-F]+);');
+  static final RegExp _numericEntityPattern = RegExp(r'&#(x)?([0-9a-fA-F]+);');
 }

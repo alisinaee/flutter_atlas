@@ -23,9 +23,7 @@ void main(List<String> args) {
   final outPath = args[3];
 
   final rawIr = jsonDecode(File(irPath).readAsStringSync()) as List<Object?>;
-  final ir = [
-    for (final item in rawIr) Map<String, Object?>.from(item as Map),
-  ];
+  final ir = [for (final item in rawIr) Map<String, Object?>.from(item as Map)];
   final map = Map<String, Object?>.from(
     jsonDecode(File(mapPath).readAsStringSync()) as Map,
   );

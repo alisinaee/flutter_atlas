@@ -1,0 +1,11 @@
+name: custom_patterns
+description: A sample app with its own router, API client, state base and storage.
+publish_to: none
+environment:
+  sdk: ^3.0.0
+dependencies:
+  flutter:
+    sdk: flutter
+  http: ^1.0.0
+  house_kit:
+    path: ../house_kit # deliberately not on disk

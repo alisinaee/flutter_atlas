@@ -102,14 +102,16 @@ class _Reader {
     String name,
     void Function(Expression?) next,
   ) {
-    final type = target is SimpleIdentifier &&
+    final type =
+        target is SimpleIdentifier &&
             analysis.project.classNamed(target.name) != null
         ? target.name
         : analysis.resolver.typeOf(target)?.name;
     if (type == null) return;
     next(analysis.project.field(type, name)?.initializer);
-    returnedExpressions(analysis.project.method(type, name)?.body)
-        .forEach(next);
+    returnedExpressions(
+      analysis.project.method(type, name)?.body,
+    ).forEach(next);
   }
 
   void _element(CollectionElement element, String parent, int depth) {
@@ -139,11 +141,13 @@ class _Reader {
         call.named('pageBuilder'),
       ]) {
         if (builder == null) continue;
-        table.add(RouteEntry(
-          screens: table.finder.find(builder).screens,
-          system: 'go_router shell',
-          at: call.node,
-        ));
+        table.add(
+          RouteEntry(
+            screens: table.finder.find(builder).screens,
+            system: 'go_router shell',
+            at: call.node,
+          ),
+        );
       }
       for (final label in ['routes', 'branches']) {
         final children = call.named(label);
@@ -183,14 +187,16 @@ class _Reader {
       screens.addAll(table.finder.find(builder).screens);
       argument ??= RouteTable.argumentType(builder);
     }
-    table.add(RouteEntry(
-      screens: screens,
-      system: 'go_router',
-      at: call.node,
-      path: path,
-      name: routeName == null ? null : evaluator.text(routeName).text,
-      argument: argument,
-    ));
+    table.add(
+      RouteEntry(
+        screens: screens,
+        system: 'go_router',
+        at: call.node,
+        path: path,
+        name: routeName == null ? null : evaluator.text(routeName).text,
+        argument: argument,
+      ),
+    );
     redirect(call.named('redirect'));
     final children = call.named('routes');
     if (children != null) walk(children, path, depth + 1);
@@ -203,8 +209,7 @@ class _Reader {
     if (redirect is FunctionExpression) {
       returned = returnedExpressions(redirect.body);
     } else if (redirect is SimpleIdentifier) {
-      final declaration =
-          analysis.resolver.lookup(redirect.name, redirect);
+      final declaration = analysis.resolver.lookup(redirect.name, redirect);
       returned = declaration is FunctionRef
           ? returnedExpressions(declaration.function.body)
           : const [];
@@ -226,11 +231,13 @@ class _Reader {
 
   void fallback(Expression? builder) {
     if (builder == null) return;
-    table.add(RouteEntry(
-      screens: table.finder.find(builder).screens,
-      system: 'errorBuilder',
-      at: builder,
-    ));
+    table.add(
+      RouteEntry(
+        screens: table.finder.find(builder).screens,
+        system: 'errorBuilder',
+        at: builder,
+      ),
+    );
   }
 }
 
@@ -246,12 +253,7 @@ void _readTypedRoutes(RouteTable table) {
     if (screens.isNotEmpty) table.finder.routeClasses[cls.name] = screens;
   }
 
-  void typed(
-    String? type,
-    ArgumentList? arguments,
-    String parent,
-    AstNode at,
-  ) {
+  void typed(String? type, ArgumentList? arguments, String parent, AstNode at) {
     var path = parent;
     Expression? routes;
     String? name;
@@ -271,19 +273,25 @@ void _readTypedRoutes(RouteTable table) {
     }
     final screens = table.finder.routeClasses[type];
     if (screens != null) {
-      table.add(RouteEntry(
-        screens: screens,
-        system: 'go_router typed',
-        at: at,
-        path: path,
-        name: name,
-      ));
+      table.add(
+        RouteEntry(
+          screens: screens,
+          system: 'go_router typed',
+          at: at,
+          path: path,
+          name: name,
+        ),
+      );
     }
     if (routes is! ListLiteral) return;
     for (final element in routes.elements) {
       if (element is MethodInvocation) {
-        typed(_typeArgument(element.typeArguments), element.argumentList,
-            path, element);
+        typed(
+          _typeArgument(element.typeArguments),
+          element.argumentList,
+          path,
+          element,
+        );
       } else if (element is InstanceCreationExpression) {
         typed(
           _typeArgument(element.constructorName.type.typeArguments),

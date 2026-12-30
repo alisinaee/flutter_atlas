@@ -51,6 +51,33 @@ void main() {
     expect(File(fixture.path('.gitignore')).existsSync(), isFalse);
   });
 
+  test('--languages filters the report, not the saved map', () async {
+    for (final language in ['en', 'de']) {
+      File(fixture.path('lib/l10n/app_$language.arb'))
+        ..createSync(recursive: true)
+        ..writeAsStringSync('{"greeting": "greeting-$language"}');
+    }
+
+    expect(await run(['scan', fixture.root, '--languages', 'en,xx']), 0);
+
+    expect(err.toString(), contains('no translations for xx'));
+    expect(err.toString(), contains('Available: de, en.'));
+    final page = read('.flutter_atlas/atlas.html');
+    expect(page, contains('greeting-en'));
+    expect(page, isNot(contains('greeting-de')));
+    expect(page, contains('"omitted":["de"]'));
+    expect(read('.flutter_atlas/atlas.json'), contains('greeting-de'));
+  });
+
+  test('--languages that match nothing stop with exit 2', () async {
+    expect(await run(['scan', fixture.root, '--languages', 'xx']), 2);
+    expect(err.toString(), contains('No language matches --languages'));
+    expect(
+      File(fixture.path('.flutter_atlas/atlas.html')).existsSync(),
+      isFalse,
+    );
+  });
+
   test('open goes to a file through a redirect page', () async {
     await run(['scan', fixture.root]);
     expect(await run(['open', fixture.root, '--file', 'lib/main.dart']), 0);

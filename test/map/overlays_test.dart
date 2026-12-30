@@ -28,8 +28,10 @@ class HomeScreen extends StatelessWidget {
 
     final overlays = listOf(map, 'ovl');
     expect(map['overlays'], 2);
-    expect(overlays.map((o) => o['n']),
-        unorderedEquals(['showDialog', 'showModalBottomSheet']));
+    expect(
+      overlays.map((o) => o['n']),
+      unorderedEquals(['showDialog', 'showModalBottomSheet']),
+    );
     expect(overlays.every((o) => o['w'] == 'HomeScreen'), isTrue);
     expect(overlays.firstWhere((o) => o['n'] == 'showDialog')['k'], 'dialog');
   });

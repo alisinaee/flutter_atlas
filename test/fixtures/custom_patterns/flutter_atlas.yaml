@@ -1,0 +1,40 @@
+# Teaches the scanner the helpers of this app.
+nav_helpers:
+  - call: AppNav.open
+    target_arg: 0
+  - call: AppNav.replace
+    target_arg: page
+    route_kind: replace
+  - call: openModal
+    target_arg: 0
+    route_kind: modal
+  - call: AppRouter.goTo
+    target_arg: 1
+api_clients:
+  - call: GatewayClient.send
+    path_arg: 0
+    method_arg: method
+    body_arg: payload
+    query_arg: query
+  - call: Gateway.post
+    path_arg: path
+    method: POST
+  - call: LegacyApi.load
+    path_arg: 0
+    method: GET
+state_bases:
+  - base: BaseController
+    kind: Controller
+storage_clients:
+  - call: AppKv.write
+    op: write
+    key_arg: 0
+  - call: AppKv.read
+    op: read
+    key_arg: 0
+  - call: AppKv.delete
+    op: delete
+    key_arg: 0
+  - call: rememberFlag
+    op: write
+    key_arg: 0

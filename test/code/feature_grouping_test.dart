@@ -3,7 +3,10 @@ import 'package:test/test.dart';
 
 void main() {
   test('joins one feature from every layer folder', () {
-    const screens = {'lib/ui/car_loan/start/start_screen.dart', 'lib/ui/card/card_screen.dart'};
+    const screens = {
+      'lib/ui/car_loan/start/start_screen.dart',
+      'lib/ui/card/card_screen.dart',
+    };
     final areas = groupByFeature([
       ...screens,
       'lib/controller/car_loan/start_controller.dart',
@@ -20,11 +23,12 @@ void main() {
   });
 
   test('looks inside a folder that only wraps an architecture', () {
-    const screen = 'lib/rebuild/features/bill/presentation/pages/bill_page.dart';
-    final areas = groupByFeature([
-      screen,
-      'lib/rebuild/core/theme/colors.dart',
-    ], {screen});
+    const screen =
+        'lib/rebuild/features/bill/presentation/pages/bill_page.dart';
+    final areas = groupByFeature(
+      [screen, 'lib/rebuild/core/theme/colors.dart'],
+      {screen},
+    );
     expect(areas[screen], 'bill');
     expect(areas['lib/rebuild/core/theme/colors.dart'], 'core');
   });
@@ -34,6 +38,11 @@ void main() {
       for (final name in ['a', 'b', 'c', 'd'])
         for (var i = 0; i < 25; i++) 'lib/ui/process/$name/file$i.dart',
     ];
-    expect(groupByFeature(files, {files.first}).values.toSet(), {'a', 'b', 'c', 'd'});
+    expect(groupByFeature(files, {files.first}).values.toSet(), {
+      'a',
+      'b',
+      'c',
+      'd',
+    });
   });
 }

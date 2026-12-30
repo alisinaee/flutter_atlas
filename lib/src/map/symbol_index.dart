@@ -161,12 +161,14 @@ class SymbolIndex {
         final cls = classes[clsName]!;
         for (final method in cls.methods) {
           for (final op in method.ops) {
-            ops.add(OwnedOp(
-              op: op,
-              ownerClass: clsName,
-              ownerMethod: method.name,
-              file: cls.file,
-            ));
+            ops.add(
+              OwnedOp(
+                op: op,
+                ownerClass: clsName,
+                ownerMethod: method.name,
+                file: cls.file,
+              ),
+            );
           }
         }
       }
@@ -202,11 +204,11 @@ class SymbolIndex {
     }
 
     Set<String> calledHelpers(List<OwnedOp> ops) => {
-          for (final owned in ops)
-            if (helperFunctions.containsKey(owned.op.name) &&
-                nonEmpty(owned.op.target) == null)
-              owned.op.name,
-        };
+      for (final owned in ops)
+        if (helperFunctions.containsKey(owned.op.name) &&
+            nonEmpty(owned.op.target) == null)
+          owned.op.name,
+    };
 
     for (final widget in widgets) {
       composition[widget]!.addAll(calledHelpers(widgetOps[widget]!));
@@ -410,7 +412,9 @@ class SymbolIndex {
     final candidates = <String>{};
     for (final r in refs) {
       final cls = r.enclosingClass;
-      if (cls == null || widgets.contains(cls) || stateToWidget.containsKey(cls)) {
+      if (cls == null ||
+          widgets.contains(cls) ||
+          stateToWidget.containsKey(cls)) {
         continue;
       }
       if (_corePlatformRefPattern.hasMatch(r.ref)) {
@@ -433,13 +437,19 @@ class SymbolIndex {
     'GetWidget',
   };
 
-  static final RegExp _stateSuperPattern = RegExp(r'^(?:Consumer)?State<(\w+)>');
-  static final RegExp _widgetSuffixPattern =
-      RegExp(r'(StatelessWidget|StatefulWidget|GetItWidget)$');
+  static final RegExp _stateSuperPattern = RegExp(
+    r'^(?:Consumer)?State<(\w+)>',
+  );
+  static final RegExp _widgetSuffixPattern = RegExp(
+    r'(StatelessWidget|StatefulWidget|GetItWidget)$',
+  );
   static final RegExp _genericTailPattern = RegExp(r'<.*');
-  static final RegExp _diLookupPattern = RegExp(r'(?:read|watch|sl|get|of)<(\w+)>\(');
+  static final RegExp _diLookupPattern = RegExp(
+    r'(?:read|watch|sl|get|of)<(\w+)>\(',
+  );
   static final RegExp _refLookupPattern = RegExp(r'ref\.(?:read|watch)\((\w+)');
   static final RegExp _leadingAwaitPattern = RegExp(r'^await ');
-  static final RegExp _corePlatformRefPattern =
-      RegExp(r'^(?:kIsWeb|Platform\.is\w+|TargetPlatform\.\w+)$');
+  static final RegExp _corePlatformRefPattern = RegExp(
+    r'^(?:kIsWeb|Platform\.is\w+|TargetPlatform\.\w+)$',
+  );
 }

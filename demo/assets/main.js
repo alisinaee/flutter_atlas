@@ -47,20 +47,20 @@
     },
     {
       tab: 'network',
-      title: 'Swagger API Explorer',
-      desc: 'Grouped endpoints, method badges, headers/query/body, request/response models & example JSON.',
+      title: 'Swagger API & OpenAPI 3.1',
+      desc: 'REST, WS, Firestore & Supabase calls, @JsonKey wire names, DTO schemas & OpenAPI 3.1 export.',
       icon: 'M4 12h16M12 4a15 15 0 0 1 0 16M12 4a15 15 0 0 0 0 16M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20',
     },
     {
       tab: 'data',
       title: 'Models & Storage',
-      desc: 'Freezed DTOs, enums, field types & defaults alongside SharedPreferences, Hive & SQLite keys.',
+      desc: 'Freezed DTOs, JSON wire names, SharedPrefs, Hive, Drift, Isar, ObjectBox & HydratedBloc.',
       icon: 'M12 3c4.97 0 9 1.79 9 4s-4.03 4-9 4-9-1.79-9-4 4.03-4 9-4zm-9 4v10c0 2.21 4.03 4 9 4s9-1.79 9-4V7',
     },
     {
       tab: 'texts',
       title: 'Texts Studio (RTL/LTR)',
-      desc: 'Hardcoded vs l10n strings with language/direction filters, inline key copy & source jumps.',
+      desc: 'ARB, Slang, easy_localization (YAML/CSV) & GetX Translations with direction filters & key copy.',
       icon: 'M4 7h16M9 7v10M15 7v10M6 17h12',
     },
     {
@@ -72,19 +72,19 @@
     {
       tab: 'state',
       title: 'State Management',
-      desc: 'Riverpod providers, BLoCs, Cubits, ChangeNotifiers, and the screens observing each holder.',
+      desc: 'Riverpod, BLoC, Cubit, Signals, Hooks, Redux, ChangeNotifier & observing screens.',
       icon: 'M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4',
     },
     {
-      tab: 'packages',
-      title: 'Packages & Platforms',
-      desc: 'Pub dependencies by category, import counts, and Android/iOS/macOS permission branches.',
-      icon: 'M12 2l9 5-9 5-9-5 9-5zm-9 10l9 5 9-5M3 17l9 5 9-5',
+      tab: 'diagrams',
+      title: 'Engineering Diagrams',
+      desc: '8 inline diagrams: context, layers, matrix, classes, hotspots, navigation, sequence & state.',
+      icon: 'M8 3h4v4H8zM3 13h4v4H3zM13 13h4v4h-4zM10 7v3M5 13v-3h10v3',
     },
     {
       tab: 'health',
-      title: 'Health Rules & Bugs',
-      desc: 'Whole-project static checks for import cycles, dead screens, missing route args & API bugs.',
+      title: 'Health Rules & SARIF',
+      desc: '35 static rules (cycles, deep links, secrets, ref-after-await, deny_imports) + SARIF 2.1.0.',
       icon: 'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10zM9 12l2 2 4-4',
     },
     {

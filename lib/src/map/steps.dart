@@ -102,12 +102,14 @@ final RegExp _stepName = RegExp('step|page|index|stage', caseSensitive: false);
     final result = screens[entry.key] = ScreenSteps();
     for (final container in found) {
       for (final (cls, at, i) in container.pages) {
-        result.steps.add(ScreenStep(
-          cls.id,
-          i,
-          analysis.project.unitOf(at).path,
-          analysis.project.lineOf(at),
-        ));
+        result.steps.add(
+          ScreenStep(
+            cls.id,
+            i,
+            analysis.project.unitOf(at).path,
+            analysis.project.lineOf(at),
+          ),
+        );
       }
       for (final move in moves.where((m) => m.holder == container.holder)) {
         used.add(move);
@@ -239,14 +241,33 @@ class _Steps {
     return int.tryParse(analysis.evaluator.text(e, env).text);
   }
 
+  late final Map<String, List<ClassInfo>> _classesByOwner = () {
+    final byOwner = <String, List<ClassInfo>>{};
+    for (final cls in project.allClasses) {
+      (byOwner[index.ownerWidget(cls.id)] ??= []).add(cls);
+    }
+    return byOwner;
+  }();
+
+  final Map<String, _Containers> _writtenIn = {};
+
+  /// What the classes of widget [id] write; screens share most widgets.
+  _Containers _written(String id) => _writtenIn.putIfAbsent(id, () {
+    final collector = _Containers();
+    for (final cls in _classesByOwner[id] ?? const <ClassInfo>[]) {
+      cls.node.accept(collector);
+    }
+    return collector;
+  });
+
   /// The page containers written in the classes of [widgets].
   List<_Container> containers(Set<String> widgets) {
     final found = <_Container>[];
     final collector = _Containers();
     for (final id in widgets) {
-      for (final cls in project.allClasses) {
-        if (index.ownerWidget(cls.id) == id) cls.node.accept(collector);
-      }
+      final written = _written(id);
+      collector.found.addAll(written.found);
+      collector.switches.addAll(written.switches);
     }
     for (final (name, node) in collector.found) {
       final call = analysis.calls.callAt(node);
@@ -314,8 +335,8 @@ class _Steps {
       final values = switch (declaration) {
         LocalDeclaration() => declaration.values,
         FieldDeclarationRef(variable: final v) => [
-            if (v.initializer != null) v.initializer!,
-          ],
+          if (v.initializer != null) v.initializer!,
+        ],
         FunctionRef() => returnedExpressions(declaration.function.body),
         _ => const <Expression>[],
       };
@@ -325,9 +346,10 @@ class _Steps {
       }
     }
     final call = analysis.calls.callAt(list);
-    for (final function in call == null
-        ? const <FunctionInfo>[]
-        : analysis.calls.targets(call)) {
+    for (final function
+        in call == null
+            ? const <FunctionInfo>[]
+            : analysis.calls.targets(call)) {
       for (final value in returnedExpressions(function.body)) {
         final pages = _pages(value, depth + 1);
         if (pages.isNotEmpty) return pages;
@@ -366,14 +388,16 @@ class _Steps {
     for (final (from, to) in edges) {
       if (to < 0 || to >= last || from == to) continue;
       added = true;
-      result.edges.add(StepEdge(
-        from: from,
-        to: to,
-        method: method,
-        file: file,
-        line: line,
-        condition: findEnclosingBranch(move.at).ifCondition,
-      ));
+      result.edges.add(
+        StepEdge(
+          from: from,
+          to: to,
+          method: method,
+          file: file,
+          line: line,
+          condition: findEnclosingBranch(move.at).ifCondition,
+        ),
+      );
     }
     if (!added && edges.isEmpty) {
       unknown[(file, line)] = (

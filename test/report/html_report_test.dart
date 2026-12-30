@@ -25,7 +25,8 @@ Atlas _makeAtlas({
       repositoryUrl: repositoryUrl,
       fileHashes: const {'lib/main.dart': 'abc123'},
     ),
-    map: map ??
+    map:
+        map ??
         const {
           'nfiles': 1,
           'lines': 10,
@@ -46,7 +47,8 @@ Atlas _makeAtlas({
             'callbacks': 0,
           },
         },
-    code: code ??
+    code:
+        code ??
         const {
           'files': [
             {
@@ -104,7 +106,10 @@ void main() {
 
       final html = renderHtml(atlas);
 
-      expect(html, contains('<title>Bad &lt;Title&gt; &amp; &quot;Quotes&quot;'));
+      expect(
+        html,
+        contains('<title>Bad &lt;Title&gt; &amp; &quot;Quotes&quot;'),
+      );
       final scriptMatch = RegExp(
         r'<script id="atlas-data" type="application/json">(.*?)</script>',
         dotAll: true,
@@ -121,7 +126,8 @@ void main() {
 
       final payload = jsonDecode(rawJson) as Map<String, Object?>;
       final finding =
-          (payload['findings']! as List<Object?>).single as Map<String, Object?>;
+          (payload['findings']! as List<Object?>).single
+              as Map<String, Object?>;
       expect(finding['title'], hostile);
       expect(finding['detail'], 'Also /*__ATLAS_JS__*/ and __ATLAS_TITLE__');
     });
@@ -137,17 +143,16 @@ void main() {
           'script-src \'unsafe-inline\'; img-src data:;">',
         ),
       );
-      expect(
-        RegExp(r'<link\b', caseSensitive: false).hasMatch(html),
-        isFalse,
-      );
+      expect(RegExp(r'<link\b', caseSensitive: false).hasMatch(html), isFalse);
       expect(
         RegExp(r'<script\b[^>]*\bsrc\s*=', caseSensitive: false).hasMatch(html),
         isFalse,
       );
       expect(
-        RegExp(r'<img\b[^>]*\bsrc\s*=\s*["\x27]?https?:', caseSensitive: false)
-            .hasMatch(html),
+        RegExp(
+          r'<img\b[^>]*\bsrc\s*=\s*["\x27]?https?:',
+          caseSensitive: false,
+        ).hasMatch(html),
         isFalse,
       );
       expect(
@@ -229,10 +234,11 @@ void main() {
     });
 
     test('generated assets.g.dart is up to date with web/*', () {
-      final result = Process.runSync(
-        Platform.resolvedExecutable,
-        ['run', 'tool/embed_assets.dart', '--check'],
-      );
+      final result = Process.runSync(Platform.resolvedExecutable, [
+        'run',
+        'tool/embed_assets.dart',
+        '--check',
+      ]);
       expect(
         result.exitCode,
         0,

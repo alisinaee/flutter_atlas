@@ -32,8 +32,7 @@ void readGeneratedRoutes(RouteTable table) {
   for (final call in table.analysis.calls.calls) {
     final generator = call.named('onGenerateRoute');
     if (generator is! FunctionExpression) continue;
-    final name =
-        generator.parameters?.parameters.firstOrNull?.name?.lexeme;
+    final name = generator.parameters?.parameters.firstOrNull?.name?.lexeme;
     if (name != null) readers.add((generator.body, name, false));
   }
   _findDispatchers(table, readers);
@@ -101,8 +100,8 @@ class _Passed extends RecursiveAstVisitor<void> {
         final parameter = label != null
             ? parameters.where((p) => p.name?.lexeme == label).firstOrNull
             : at! < positional.length
-                ? positional[at]
-                : null;
+            ? positional[at]
+            : null;
         final name = parameter?.name?.lexeme;
         if (name != null) handed.add((function, name));
       }
@@ -225,9 +224,7 @@ class _Reader extends RecursiveAstVisitor<void> {
       case ParenthesizedExpression():
         return _subject(e.expression, next);
       case BinaryExpression():
-        return e.operator.lexeme == '??'
-            ? _subject(e.leftOperand, next)
-            : null;
+        return e.operator.lexeme == '??' ? _subject(e.leftOperand, next) : null;
       case IndexExpression():
         final list = _subject(e.realTarget, next);
         final index = e.index;
@@ -245,8 +242,7 @@ class _Reader extends RecursiveAstVisitor<void> {
         return _subject(argument, next) ?? _subject(e.realTarget, next);
       case SimpleIdentifier():
         if (isName && e.name == settings) return (segment: 0, split: false);
-        final declaration =
-            table.analysis.resolver.lookup(e.name, e);
+        final declaration = table.analysis.resolver.lookup(e.name, e);
         if (declaration is! LocalDeclaration) return null;
         for (final value in declaration.values) {
           final found = _subject(value, next);
@@ -274,8 +270,13 @@ class _Reader extends RecursiveAstVisitor<void> {
     return ('/${'*/' * skipped}$value', true);
   }
 
-  void _add(Expression label, _Subject subject, List<AstNode> bodies,
-      AstNode at, {bool starts = false}) {
+  void _add(
+    Expression label,
+    _Subject subject,
+    List<AstNode> bodies,
+    AstNode at, {
+    bool starts = false,
+  }) {
     final value = table.analysis.evaluator.text(label);
     if (value.isUnknown) return;
     final collector = _Shown();
@@ -290,15 +291,17 @@ class _Reader extends RecursiveAstVisitor<void> {
     for (final body in bodies) {
       argument ??= RouteTable.argumentType(body);
     }
-    table.add(RouteEntry(
-      screens: screens,
-      system: 'onGenerateRoute',
-      at: at,
-      path: path,
-      name: subject.segment == 0 ? value.text : null,
-      prefix: prefix || starts && path.split('/').any((s) => s.isNotEmpty),
-      argument: argument,
-    ));
+    table.add(
+      RouteEntry(
+        screens: screens,
+        system: 'onGenerateRoute',
+        at: at,
+        path: path,
+        name: subject.segment == 0 ? value.text : null,
+        prefix: prefix || starts && path.split('/').any((s) => s.isNotEmpty),
+        argument: argument,
+      ),
+    );
   }
 
   @override
@@ -309,7 +312,7 @@ class _Reader extends RecursiveAstVisitor<void> {
       for (final member in node.members) {
         final label = switch (member) {
           SwitchPatternCase(
-            guardedPattern: GuardedPattern(pattern: ConstantPattern p)
+            guardedPattern: GuardedPattern(pattern: ConstantPattern p),
           ) =>
             p.expression,
           SwitchCase() => member.expression,

@@ -5,11 +5,16 @@ import '../scan/version.dart';
 import 'check_command.dart';
 import 'cli_context.dart';
 import 'diff_command.dart';
+import 'explain_command.dart';
+import 'export_command.dart';
 import 'init_ai_command.dart';
+import 'inspect_command.dart';
 import 'mcp_command.dart';
 import 'open_command.dart';
+import 'render_command.dart';
 import 'scan_command.dart';
 import 'serve_command.dart';
+import 'validate_command.dart';
 
 /// Exit code for wrong usage and for errors.
 const int errorExitCode = 2;
@@ -34,13 +39,18 @@ Future<int> runCli(List<String> arguments, {CliContext? context}) async {
           'Maps a Flutter project without running it.\n'
               'Add --verbose to see error details; --version prints the version.',
         )
-        ..addCommand(ScanCommand(io))
-        ..addCommand(OpenCommand(io))
         ..addCommand(CheckCommand(io))
         ..addCommand(DiffCommand(io))
-        ..addCommand(ServeCommand(io))
+        ..addCommand(ExplainCommand(io))
+        ..addCommand(ExportCommand(io))
+        ..addCommand(InitAiCommand(io))
+        ..addCommand(InspectCommand(io))
         ..addCommand(McpCommand(io))
-        ..addCommand(InitAiCommand(io));
+        ..addCommand(OpenCommand(io))
+        ..addCommand(RenderCommand(io))
+        ..addCommand(ScanCommand(io))
+        ..addCommand(ServeCommand(io))
+        ..addCommand(ValidateCommand(io));
   try {
     return await runner.run(args) ?? 0;
   } on UsageException catch (error) {

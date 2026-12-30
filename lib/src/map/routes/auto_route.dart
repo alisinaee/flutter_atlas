@@ -20,12 +20,12 @@ void readAutoRoute(RouteTable table) {
   final paths = <Call, String>{};
 
   String pathOf(Call call) => paths[call] ??= () {
-        final parent = _parent(analysis, call);
-        final own = call.named('path');
-        final base = parent == null ? '' : pathOf(parent);
-        if (own == null) return base;
-        return RouteTable.join(base, analysis.evaluator.text(own).text);
-      }();
+    final parent = _parent(analysis, call);
+    final own = call.named('path');
+    final base = parent == null ? '' : pathOf(parent);
+    if (own == null) return base;
+    return RouteTable.join(base, analysis.evaluator.text(own).text);
+  }();
 
   for (final call in routes) {
     final path = pathOf(call);
@@ -44,12 +44,14 @@ void readAutoRoute(RouteTable table) {
     }
     final screens = _pageScreens(table, call.named('page')!);
     if (screens.isEmpty) continue;
-    table.add(RouteEntry(
-      screens: screens,
-      system: 'auto_route',
-      at: call.node,
-      path: path.isEmpty ? null : path,
-    ));
+    table.add(
+      RouteEntry(
+        screens: screens,
+        system: 'auto_route',
+        at: call.node,
+        path: path.isEmpty ? null : path,
+      ),
+    );
     final initial = call.named('initial')?.toSource() == 'true';
     if (initial || path == '/' && _parent(analysis, call) == null) {
       table.hasInitialLocation = true;
@@ -84,7 +86,8 @@ void _registerPages(RouteTable table) {
   final project = table.analysis.project;
   var replace = 'Page|Screen,Route';
   for (final cls in project.allClasses) {
-    final config = cls.annotation('AutoRouterConfig') ??
+    final config =
+        cls.annotation('AutoRouterConfig') ??
         cls.annotation('MaterialAutoRouter') ??
         cls.annotation('CupertinoAutoRouter') ??
         cls.annotation('AdaptiveAutoRouter');

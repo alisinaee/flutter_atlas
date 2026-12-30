@@ -1,18 +1,25 @@
 import '../atlas.dart';
+import 'bloc_event_rules.dart';
 import 'code_rules.dart';
 import 'context.dart';
+import 'denied_import_rule.dart';
+import 'deeplink_rules.dart';
 import 'di_rules.dart';
 import 'navigation_rules.dart';
 import 'platform_rules.dart';
 import 'provider_rules.dart';
 import 'resource_rules.dart';
+import 'secret_rules.dart';
 import 'security_rules.dart';
+import 'subscription_rules.dart';
 import 'ui_action_rules.dart';
 import 'ui_context_await_rule.dart';
 import 'ui_controller_rules.dart';
 import 'ui_error_state_rule.dart';
+import 'ui_ref_after_await_rule.dart';
 
 export 'context.dart' show RuleContext;
+export 'rule_limits.dart';
 
 /// Base contract for a whole-project health rule.
 abstract class Rule {
@@ -35,12 +42,16 @@ const List<Rule> defaultRules = [
   RouteArgumentTypeRule(),
   RouteNotRegisteredRule(),
   ScreenWithoutEntryRule(),
+  DeeplinkRouteMismatchRule(),
   // UI and widget lifecycle
   ActionUnimplementedRule(),
   EmptyHandlerRule(),
   ErrorStateNotShownRule(),
+  BlocEventUnhandledRule(),
   ControllerNotDisposedRule(),
+  StreamSubscriptionNotCancelledRule(),
   ContextAfterAwaitRule(),
+  RiverpodRefAfterDisposeRule(),
   // Dependency injection
   ProviderMissingRule(),
   ServiceNotRegisteredRule(),
@@ -56,6 +67,7 @@ const List<Rule> defaultRules = [
   // Storage, security & network
   StorageKeyReadNeverWrittenRule(),
   TokenStoredUnencryptedRule(),
+  HardcodedSecretKeyRule(),
   SensitiveDataLoggedRule(),
   CleartextHttpUrlRule(),
   LocalServerUrlRule(),
@@ -66,6 +78,8 @@ const List<Rule> defaultRules = [
   HotspotWithoutTestRule(),
   NoTestsRule(),
   UnusedPackageRule(),
+  // Limits the project sets itself; last, so SARIF rule indexes stay put.
+  DeniedImportRule(),
 ];
 
 /// Runs all enabled [rules] (defaulting to [defaultRules]) against [context].

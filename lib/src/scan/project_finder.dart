@@ -4,6 +4,7 @@ import 'package:path/path.dart' as p;
 import 'package:yaml/yaml.dart';
 
 import 'atlas_exception.dart';
+import 'workspace_finder.dart';
 
 /// How many folder levels are searched for packages of a monorepo.
 const int _searchDepth = 4;
@@ -52,7 +53,8 @@ FlutterProject findProject(String path) {
     throw AtlasException(
       '$root is not a Flutter package itself, but these folders are:\n$list\n'
       'Run the command again with one of them, such as: '
-      'flutter_atlas scan ${p.relative(nested.first)}',
+      'flutter_atlas scan ${p.relative(nested.first)}'
+      '${_workspaceHint(root)}',
     );
   }
   throw AtlasException(
@@ -60,6 +62,12 @@ FlutterProject findProject(String path) {
     'flutter dependency). Pass the folder of a Flutter project.',
   );
 }
+
+String _workspaceHint(String root) =>
+    findWorkspace(root).workspace?.root == root
+    ? '\nThis is a workspace; scan every member with: '
+          'flutter_atlas scan --workspace ${p.relative(root)}'
+    : '';
 
 FlutterProject? _readFlutterProject(String root) {
   final file = File(p.join(root, 'pubspec.yaml'));

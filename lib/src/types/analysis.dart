@@ -3,6 +3,7 @@ library;
 
 import 'package:analyzer/dart/ast/ast.dart';
 
+import '../scan/parsed_sources.dart';
 import 'calls.dart';
 import 'evaluator.dart';
 import 'project.dart';
@@ -20,8 +21,9 @@ class Analysis {
     evaluator = Evaluator(project, resolver, calls);
   }
 
-  /// Analyses the project at [root].
-  factory Analysis.load(String root) => Analysis(Project.load(root));
+  /// Analyses the project at [root], reusing [sources] of it when given.
+  factory Analysis.load(String root, {ParsedSources? sources}) =>
+      Analysis(Project.load(root, sources: sources));
 
   /// Analyses `path -> content` pairs, for tests.
   factory Analysis.fromSources(Map<String, String> sources) =>
@@ -30,8 +32,7 @@ class Analysis {
   /// Property reads of the given names.
   Iterable<({Expression node, Expression target, String name})> memberReads(
     Set<String> names,
-  ) =>
-      calls.memberReads.where((r) => names.contains(r.name));
+  ) => calls.memberReads.where((r) => names.contains(r.name));
 
   final Project project;
   final Resolver resolver;

@@ -4,6 +4,7 @@ import 'package:path/path.dart' as p;
 
 import '../atlas.dart';
 import '../code/code_map.dart';
+import '../code/workspace_section.dart';
 import '../health/health.dart';
 import '../ir/ir_extractor.dart';
 import '../map/map_builder.dart';
@@ -12,8 +13,10 @@ import '../texts/text_catalog.dart';
 import 'atlas_config.dart';
 import 'atlas_exception.dart';
 import 'git_info.dart';
+import 'parsed_sources.dart';
 import 'project_finder.dart';
 import 'version.dart';
+import 'workspace_finder.dart';
 
 /// Scans the Flutter project at [root].
 ///
@@ -32,8 +35,10 @@ Atlas scanProjectSync(String root, {AtlasConfig? config}) {
     );
   }
 
+  // Read and parsed once; dropped with this scan.
+  final sources = ParsedSources.load(project.root);
   final ir = [
-    for (final file in extractIr(project.root))
+    for (final file in extractIr(project.root, sources: sources))
       if (!settings.isExcluded(file['f']! as String)) file,
   ];
   final git = readGitInfo(project.root);
@@ -45,7 +50,10 @@ Atlas scanProjectSync(String root, {AtlasConfig? config}) {
       name: name,
       repo: _repositorySlug(git.repositoryUrl),
       description: project.description,
+      commit: git.commit ?? '',
     ),
+    adapters: settings.adapters,
+    sources: sources,
   );
   final code = buildCodeMap(
     ir: ir,
@@ -53,14 +61,38 @@ Atlas scanProjectSync(String root, {AtlasConfig? config}) {
     projectRoot: project.root,
     areaOverride: settings.areaOf,
     layerOverride: settings.layerOf,
+    sources: sources,
   );
   code['texts'] = buildTextCatalog(
     projectRoot: project.root,
     files: [for (final file in code['files']! as List) '${(file as Map)['f']}'],
     ir: ir,
+    parsed: sources,
   );
+  if (findWorkspace(project.root).workspace case final workspace?) {
+    code['ws'] = buildWorkspaceSection(
+      workspace: workspace,
+      packageRoot: project.root,
+      files: [
+        for (final file in code['files']! as List) '${(file as Map)['f']}',
+      ],
+      ir: ir,
+      sources: sources,
+    );
+  }
   final findings = runRules(
-    RuleContext(ir: ir, map: map, code: code, projectRoot: project.root),
+    RuleContext(
+      ir: ir,
+      map: map,
+      code: code,
+      projectRoot: project.root,
+      sources: sources,
+      limits: RuleLimits(
+        denyImports: settings.denyImports,
+        maxImportCycles: settings.maxImportCycles,
+        minTranslationCoverage: settings.minTranslationCoverage,
+      ),
+    ),
     disabled: settings.disabledRules,
   );
 

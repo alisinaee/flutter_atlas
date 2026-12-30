@@ -1,6 +1,8 @@
 import 'dart:convert';
 
 import '../atlas.dart';
+import '../project/project_layer.dart';
+import '../texts/language_filter.dart';
 import 'assets.g.dart';
 
 final RegExp _placeholderPattern = RegExp(
@@ -12,7 +14,26 @@ final RegExp _placeholderPattern = RegExp(
 /// CSS, JavaScript, and report data are all inlined so the file works without
 /// network access or companion files. When [projectRoot] is provided, source
 /// links can open files in VS Code, Cursor, or Android Studio / IntelliJ.
-String renderHtml(Atlas atlas, {String? projectRoot}) {
+/// [languages] limits the translations in the page; null keeps all of them.
+///
+/// A non-empty [project] replaces the map and findings of [atlas] with its own
+/// and adds its views, coverage and problems. [panel] is `{landing?,
+/// hiddenTabs, order}` and [notes] are stored notes as `AtlasNote.toJson()`
+/// writes them. Without the three the page data is the same as before.
+String renderHtml(
+  Atlas atlas, {
+  String? projectRoot,
+  List<String>? languages,
+  ProjectView? project,
+  Map<String, Object?>? panel,
+  List<Map<String, Object?>> notes = const [],
+}) {
+  final layer = project == null || project.isEmpty ? null : project;
+  final map = layer?.map ?? atlas.map;
+  final findings = layer?.findings ?? atlas.findings;
+  final shown = languages == null
+      ? (map: map, code: atlas.code)
+      : filterLanguages(map: map, code: atlas.code, languages: languages);
   final normalizedRoot = _normalizeProjectRoot(projectRoot);
   final safeRepoUrl = sanitizeRepositoryUrl(atlas.meta.repositoryUrl);
   final payload = <String, Object?>{
@@ -26,10 +47,13 @@ String renderHtml(Atlas atlas, {String? projectRoot}) {
       'dirty': atlas.meta.dirty,
       'repositoryUrl': ?safeRepoUrl,
     },
-    'map': atlas.map,
-    'code': atlas.code,
-    'findings': [for (final finding in atlas.findings) finding.toJson()],
+    'map': shown.map,
+    'code': shown.code,
+    'findings': [for (final finding in findings) finding.toJson()],
     'projectRoot': ?normalizedRoot,
+    if (layer != null) 'project': layer.toPayload(),
+    if (_hasSettings(panel)) 'panel': panel,
+    if (notes.isNotEmpty) 'notes': notes,
   };
 
   final replacements = <String, String>{
@@ -75,6 +99,12 @@ String? sanitizeRepositoryUrl(String? raw) {
   final port = uri.hasPort && uri.port != 443 ? ':${uri.port}' : '';
   return 'https://${uri.host}$port$path';
 }
+
+bool _hasSettings(Map<String, Object?>? panel) =>
+    panel != null &&
+    panel.values.any(
+      (value) => value != null && !(value is List && value.isEmpty),
+    );
 
 String? _normalizeProjectRoot(String? raw) {
   if (raw == null) return null;

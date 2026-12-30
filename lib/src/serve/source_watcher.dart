@@ -3,7 +3,8 @@ import 'dart:io';
 
 import 'package:path/path.dart' as p;
 
-/// Calls [onChange] after the project's sources change and then stay quiet.
+/// Calls [onChange] after the project's sources or project files change and
+/// then stay quiet.
 ///
 /// Polls, because recursive file events are not available on every platform.
 class SourceWatcher {
@@ -47,29 +48,42 @@ class SourceWatcher {
   }
 
   /// Path, size and change time of every watched file.
-  String fingerprint() {
-    final files = <File>[
-      File(p.join(root, 'pubspec.yaml')),
-      File(p.join(root, 'flutter_atlas.yaml')),
-    ];
-    try {
-      final lib = Directory(p.join(root, 'lib'));
-      if (lib.existsSync()) {
-        files.addAll(
-          lib.listSync(recursive: true, followLinks: false).whereType<File>(),
-        );
-      }
-    } on FileSystemException {
-      // A file vanished while listing; the next look sees the settled state.
+  String fingerprint() => _describe([
+    File(p.join(root, 'flutter_atlas.yaml')),
+    File(p.join(root, '.flutter_atlas', 'notes.json')),
+    ..._below(root, 'flutter_atlas'),
+  ], sourceFingerprint(root));
+}
+
+/// Path, size and change time of the files a scan reads: `pubspec.yaml` and
+/// `lib/`.
+String sourceFingerprint(String root) =>
+    _describe([File(p.join(root, 'pubspec.yaml')), ..._below(root, 'lib')]);
+
+List<File> _below(String root, String folder) {
+  final path = p.join(root, folder);
+  try {
+    // A link is not followed: it may lead anywhere on the machine.
+    if (!FileSystemEntity.isLinkSync(path) && Directory(path).existsSync()) {
+      return Directory(path)
+          .listSync(recursive: true, followLinks: false)
+          .whereType<File>()
+          .toList();
     }
-    final entries = <String>[];
-    for (final file in files) {
-      final stat = file.statSync();
-      if (stat.type == FileSystemEntityType.notFound) continue;
-      entries.add(
-        '${file.path} ${stat.size} ${stat.modified.microsecondsSinceEpoch}',
-      );
-    }
-    return (entries..sort()).join('\n');
+  } on FileSystemException {
+    // A file vanished while listing; the next look sees the settled state.
   }
+  return const [];
+}
+
+String _describe(List<File> files, [String more = '']) {
+  final entries = <String>[];
+  for (final file in files) {
+    final stat = file.statSync();
+    if (stat.type == FileSystemEntityType.notFound) continue;
+    entries.add(
+      '${file.path} ${stat.size} ${stat.modified.microsecondsSinceEpoch}',
+    );
+  }
+  return [...entries..sort(), more].join('\n');
 }

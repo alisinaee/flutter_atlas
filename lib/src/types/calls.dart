@@ -48,9 +48,9 @@ class Call {
 
   /// Positional arguments in order.
   List<Expression> get positional => [
-        for (final a in arguments.arguments)
-          if (a is! NamedArgument) a.argumentExpression,
-      ];
+    for (final a in arguments.arguments)
+      if (a is! NamedArgument) a.argumentExpression,
+  ];
 
   /// The positional argument at [index], if given.
   Expression? at(int index) {
@@ -94,7 +94,8 @@ class CallIndex {
   Call? callAt(Expression node) => _byNode[node];
 
   /// Calls that create [className].
-  List<Call> constructionsOf(String className) => _byClass[className] ?? const [];
+  List<Call> constructionsOf(String className) =>
+      _byClass[className] ?? const [];
 
   /// Calls of any method or function called [name].
   List<Call> named(String name) => _byName[name] ?? const [];
@@ -122,7 +123,8 @@ class CallIndex {
     }
     final node = call.node;
     // `list..add(x)` runs on the cascade's target, not on anything in scope.
-    final target = call.target ??
+    final target =
+        call.target ??
         (node is MethodInvocation && node.isCascaded ? node.realTarget : null);
     if (target == null) {
       final declaration = resolver.lookup(call.name, call.node);
@@ -250,44 +252,52 @@ class _Collector extends RecursiveAstVisitor<void> {
       name = className;
       className = prefix;
     }
-    index._add(Call(
-      node: node,
-      name: name,
-      target: null,
-      arguments: node.argumentList,
-      unit: unit,
-      constructed: className,
-      typeArguments: type.typeArguments,
-    ));
+    index._add(
+      Call(
+        node: node,
+        name: name,
+        target: null,
+        arguments: node.argumentList,
+        unit: unit,
+        constructed: className,
+        typeArguments: type.typeArguments,
+      ),
+    );
     super.visitInstanceCreationExpression(node);
   }
 
   @override
   void visitPrefixedIdentifier(PrefixedIdentifier node) {
-    index.memberReads.add(
-      (node: node, target: node.prefix, name: node.identifier.name),
-    );
+    index.memberReads.add((
+      node: node,
+      target: node.prefix,
+      name: node.identifier.name,
+    ));
     super.visitPrefixedIdentifier(node);
   }
 
   @override
   void visitPropertyAccess(PropertyAccess node) {
-    index.memberReads.add(
-      (node: node, target: node.realTarget, name: node.propertyName.name),
-    );
+    index.memberReads.add((
+      node: node,
+      target: node.realTarget,
+      name: node.propertyName.name,
+    ));
     super.visitPropertyAccess(node);
   }
 
   @override
   void visitFunctionExpressionInvocation(FunctionExpressionInvocation node) {
-    index._add(Call(
-      node: node,
-      name: 'call',
-      target: node.function,
-      arguments: node.argumentList,
-      unit: unit,
-      typeArguments: node.typeArguments,
-    ));
+    index._add(
+      Call(
+        node: node,
+        name: 'call',
+        target: node.function,
+        arguments: node.argumentList,
+        unit: unit,
+        typeArguments: node.typeArguments,
+      ),
+    );
     super.visitFunctionExpressionInvocation(node);
   }
 }

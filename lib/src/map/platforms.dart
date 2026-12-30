@@ -150,7 +150,11 @@ PlatformAnalysis analyzePlatforms({
           : '',
       sourceLine: snippet,
     );
-    dedupBranches.putIfAbsent((branch.ref, branch.file, branch.line), () => branch);
+    dedupBranches.putIfAbsent((
+      branch.ref,
+      branch.file,
+      branch.line,
+    ), () => branch);
   }
 
   final allBranches = dedupBranches.values.toList();
@@ -176,7 +180,8 @@ AndroidPlatformInfo _readAndroid(String projectRoot) {
   final debugManifest = _stripXmlComments(
     _readFileOrEmpty(projectRoot, 'android/app/src/debug/AndroidManifest.xml'),
   );
-  final gradle = _readFileOrEmpty(projectRoot, 'android/app/build.gradle') +
+  final gradle =
+      _readFileOrEmpty(projectRoot, 'android/app/build.gradle') +
       _readFileOrEmpty(projectRoot, 'android/app/build.gradle.kts');
 
   String gradleValue(String key) {
@@ -196,12 +201,10 @@ AndroidPlatformInfo _readAndroid(String projectRoot) {
 
   final hosts = {
     for (final m in _androidHostPattern.allMatches(mainManifest)) m.group(1)!,
-  }.toList()
-    ..sort();
+  }.toList()..sort();
   final schemes = {
     for (final m in _androidSchemePattern.allMatches(mainManifest)) m.group(1)!,
-  }.toList()
-    ..sort();
+  }.toList()..sort();
   final links = <String>[
     ...hosts,
     for (final s in schemes)
@@ -236,7 +239,8 @@ IosPlatformInfo _readIos(String projectRoot) {
     'ios/Runner.xcodeproj/project.pbxproj',
   );
 
-  final displayName = nonEmpty(_asString(infoPlist['CFBundleDisplayName'])) ??
+  final displayName =
+      nonEmpty(_asString(infoPlist['CFBundleDisplayName'])) ??
       _asString(infoPlist['CFBundleName']);
   final bundleId = _bundleIdPattern.firstMatch(pbxproj)?.group(1) ?? '';
   final minVersion = _iosDeployPattern.firstMatch(pbxproj)?.group(1) ?? '';
@@ -349,17 +353,21 @@ const List<String> _platformDirs = [
 
 final RegExp _xmlCommentPattern = RegExp(r'<!--.*?-->', dotAll: true);
 final RegExp _androidLabelPattern = RegExp(r'android:label="([^"]+)"');
-final RegExp _androidPermPattern =
-    RegExp(r'uses-permission[^>]*android:name="([^"]+)"');
+final RegExp _androidPermPattern = RegExp(
+  r'uses-permission[^>]*android:name="([^"]+)"',
+);
 final RegExp _androidHostPattern = RegExp(r'android:host="([^"]+)"');
 final RegExp _androidSchemePattern = RegExp(r'android:scheme="([^"]+)"');
 final RegExp _androidCompPattern = RegExp(
   r'<(?:service|receiver|provider)[^>]*android:name="([^"]+)"',
   dotAll: true,
 );
-final RegExp _bundleIdPattern =
-    RegExp(r'PRODUCT_BUNDLE_IDENTIFIER = "?([\w.\-]+)');
-final RegExp _iosDeployPattern =
-    RegExp(r'IPHONEOS_DEPLOYMENT_TARGET = ([\d.]+)');
-final RegExp _macosDeployPattern =
-    RegExp(r'MACOSX_DEPLOYMENT_TARGET = ([\d.]+)');
+final RegExp _bundleIdPattern = RegExp(
+  r'PRODUCT_BUNDLE_IDENTIFIER = "?([\w.\-]+)',
+);
+final RegExp _iosDeployPattern = RegExp(
+  r'IPHONEOS_DEPLOYMENT_TARGET = ([\d.]+)',
+);
+final RegExp _macosDeployPattern = RegExp(
+  r'MACOSX_DEPLOYMENT_TARGET = ([\d.]+)',
+);

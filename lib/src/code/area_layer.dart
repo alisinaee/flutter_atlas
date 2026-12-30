@@ -26,7 +26,9 @@ final RegExp _interfacePriorityRx = RegExp(
 final RegExp _dataRx = RegExp(
   r'/(?:data|network|networking|db|database|api|apis|data_sources|datasources|repositories|repository|services|storage)/|repository|_service\.dart|_storage\.dart|_preferences\.dart|_(?:api|dao|datasource)\.dart',
 );
-final RegExp _blocFolderRx = RegExp(r'/(?:bloc|cubit|blocs|cubits|controllers|notifiers|providers|view_models|viewmodels)/');
+final RegExp _blocFolderRx = RegExp(
+  r'/(?:bloc|cubit|blocs|cubits|controllers|notifiers|providers|view_models|viewmodels)/',
+);
 final RegExp _interfaceSecondaryRx = RegExp(
   r'/(?:view|views|ui|screens)/|_(?:screen|view|page)\.dart$',
 );

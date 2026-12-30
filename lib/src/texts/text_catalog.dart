@@ -7,6 +7,10 @@ import 'dart:io';
 
 import 'package:path/path.dart' as p;
 
+import '../scan/parsed_sources.dart';
+import 'line_finder.dart';
+import 'package_texts.dart';
+
 final RegExp _member = RegExp(r'\.\s*([A-Za-z_]\w*)');
 final RegExp _lookup = RegExp(
   r'''(?:\btr\(\s*|\btranslate\(\s*|\bt\(\s*)?(['"])([\w.\-]+)\1(?:\.tr\b|\s*[,)])''',
@@ -24,20 +28,25 @@ final RegExp _localeAfterPrefix = RegExp(
 /// Builds the `texts` section of the code map.
 ///
 /// [files] is the ordered file list of the map; places are written as
-/// `[file index, line]`. [ir] supplies the string literals.
+/// `[file index, line]`. [ir] supplies the string literals, and [parsed], when
+/// given, the text of the files it holds.
 Map<String, Object?> buildTextCatalog({
   required String projectRoot,
   required List<String> files,
   required List<Map<String, Object?>> ir,
+  ParsedSources? parsed,
 }) {
   final tables = _readTranslations(projectRoot);
   final keys = {for (final table in tables.values) ...table.keys};
+  final package = PackageTexts.read(projectRoot, ir, null, parsed);
   final uses = <String, List<List<int>>>{};
   final receivers = <String, _ReceiverUse>{};
   final sources = <int, String>{};
 
   for (var i = 0; i < files.length; i++) {
-    final source = _readInside(projectRoot, p.join(projectRoot, files[i]));
+    final source =
+        parsed?.content(files[i]) ??
+        _readInside(projectRoot, p.join(projectRoot, files[i]));
     if (source == null || _isGeneratedLocalization(source)) continue;
     sources[i] = source;
     if (keys.isEmpty) continue;
@@ -55,6 +64,16 @@ Map<String, Object?> buildTextCatalog({
     });
   }
 
+  final looked = _addPackageTexts(
+    package,
+    ir,
+    files,
+    sources,
+    tables,
+    keys,
+    uses,
+  );
+
   final languages = tables.keys.toList()
     ..sort((a, b) => tables[b]!.length.compareTo(tables[a]!.length));
   return {
@@ -71,8 +90,47 @@ Map<String, Object?> buildTextCatalog({
           if (uses[key] case final List<List<int>> places) 'u': places,
         },
     ],
-    'fixed': _fixedTexts(files, ir, sources),
+    'fixed': _fixedTexts(files, ir, sources, package.tableLines, looked),
+    if (package.tables.problems.isNotEmpty)
+      'unres': [
+        for (final problem in package.tables.problems)
+          {'f': problem.file, 'l': problem.line, 'why': problem.why},
+      ],
   };
+}
+
+/// Merges the translations and uses of translation packages into the catalog.
+/// Returns the keys each place looks up.
+Set<(String, String, int)> _addPackageTexts(
+  PackageTexts package,
+  List<Map<String, Object?>> ir,
+  List<String> files,
+  Map<int, String> sources,
+  Map<String, Map<String, String>> tables,
+  Set<String> keys,
+  Map<String, List<List<int>>> uses,
+) {
+  if (package.tables.byLanguage.isEmpty) return const {};
+  for (final MapEntry(key: language, value: texts)
+      in package.tables.byLanguage.entries) {
+    (tables[language] ??= {}).addAll(texts);
+  }
+  keys.addAll(package.tables.keys);
+  final indexOf = {for (var i = 0; i < files.length; i++) files[i]: i};
+  final found = package.uses({
+    for (final entry in sources.entries) files[entry.key]: entry.value,
+  }, ir);
+  for (final use in found) {
+    final place = [indexOf[use.file]!, use.line];
+    final places = uses.putIfAbsent(use.key, () => []);
+    if (!places.any((p) => p[0] == place[0] && p[1] == place[1])) {
+      places.add(place);
+    }
+  }
+  for (final places in uses.values) {
+    places.sort((a, b) => a[0] != b[0] ? a[0] - b[0] : a[1] - b[1]);
+  }
+  return {for (final use in found) (use.key, use.file, use.line)};
 }
 
 /// How often the members read from one name are translation keys.
@@ -103,7 +161,7 @@ void _collectUses(
   Map<String, _ReceiverUse> receivers,
   Map<String, List<List<int>>> uses,
 ) {
-  final lines = _LineFinder(source);
+  final lines = LineFinder(source);
   final seen = <(String, int)>{};
   void add(String key, int offset) {
     final line = lines.lineAt(offset);
@@ -131,7 +189,8 @@ void _collectUses(
 /// The name a member is read from: `l10n` in `context.l10n?.title`, `of` in
 /// `S.of(context)!.title`. [dot] is the offset of the dot.
 String? _receiverBefore(String source, int dot) {
-  bool isSpace(int unit) => unit == 0x20 || unit == 0x0a || unit == 0x0d || unit == 0x09;
+  bool isSpace(int unit) =>
+      unit == 0x20 || unit == 0x0a || unit == 0x0d || unit == 0x09;
   bool isWord(int unit) =>
       (unit >= 0x30 && unit <= 0x39) ||
       (unit >= 0x41 && unit <= 0x5a) ||
@@ -156,41 +215,12 @@ String? _receiverBefore(String source, int dot) {
   return start == end ? null : source.substring(start, end);
 }
 
-/// Finds line numbers by offset.
-class _LineFinder {
-  _LineFinder(this._source) {
-    for (var i = 0; i < _source.length; i++) {
-      if (_source.codeUnitAt(i) == 0x0a) _starts.add(i + 1);
-    }
-  }
-
-  final String _source;
-  final List<int> _starts = [0];
-
-  int lineAt(int offset) {
-    var low = 0;
-    var high = _starts.length - 1;
-    while (low < high) {
-      final middle = (low + high + 1) >> 1;
-      if (_starts[middle] <= offset) {
-        low = middle;
-      } else {
-        high = middle - 1;
-      }
-    }
-    return low + 1;
-  }
-
-  bool isComment(int offset) => _source
-      .substring(_starts[lineAt(offset) - 1], offset)
-      .trimLeft()
-      .startsWith('//');
-}
-
 List<Map<String, Object?>> _fixedTexts(
   List<String> files,
   List<Map<String, Object?>> ir,
   Map<int, String> sources,
+  TableLines tableLines,
+  Set<(String, String, int)> looked,
 ) {
   final indexOf = {for (var i = 0; i < files.length; i++) files[i]: i};
   final seen = <(int, int, String)>{};
@@ -202,7 +232,12 @@ List<Map<String, Object?>> _fixedTexts(
       if (raw is! Map) continue;
       final text = '${raw['s'] ?? raw['v'] ?? ''}'.trim();
       final line = raw['l'];
-      if (line is! int || !_isShownText(text, raw)) continue;
+      if (line is! int ||
+          !_isShownText(text, raw) ||
+          tableLines.contains((file: files[index], line: line)) ||
+          looked.contains((text, files[index], line))) {
+        continue;
+      }
       if (seen.add((index, line, text))) {
         result.add({'s': text, 'q': index, 'l': line});
       }
@@ -212,11 +247,25 @@ List<Map<String, Object?>> _fixedTexts(
 }
 
 const Set<String> _textCalls = {
-  'Text', 'SelectableText', 'AutoSizeText', 'TextSpan', 'RichText',
+  'Text',
+  'SelectableText',
+  'AutoSizeText',
+  'TextSpan',
+  'RichText',
 };
 const Set<String> _textArguments = {
-  'title', 'titleText', 'label', 'labelText', 'hintText', 'helperText',
-  'errorText', 'subtitle', 'message', 'tooltip', 'semanticLabel', 'content',
+  'title',
+  'titleText',
+  'label',
+  'labelText',
+  'hintText',
+  'helperText',
+  'errorText',
+  'subtitle',
+  'message',
+  'tooltip',
+  'semanticLabel',
+  'content',
 };
 
 /// Texts in another script are written for people. Latin ones count only where
@@ -224,8 +273,10 @@ const Set<String> _textArguments = {
 bool _isShownText(String text, Map<Object?, Object?> slot) {
   if (text.isEmpty || !_letters.hasMatch(text)) return false;
   final call = '${slot['call'] ?? slot['c'] ?? ''}'.split('.').first;
-  if (RegExp(r'^(?:log|print|debugPrint|RegExp)', caseSensitive: false)
-      .hasMatch(call)) {
+  if (RegExp(
+    r'^(?:log|print|debugPrint|RegExp)',
+    caseSensitive: false,
+  ).hasMatch(call)) {
     return false;
   }
   if (_nonLatinLetters.hasMatch(text)) return true;
@@ -248,8 +299,15 @@ Map<String, Map<String, String>> _readTranslations(String root) {
   final folders = [
     ?configured,
     for (final folder in const [
-      'lib/l10n', 'l10n', 'assets/translations', 'assets/i18n', 'assets/lang',
-      'assets/langs', 'assets/locales', 'assets/l10n', 'assets/language',
+      'lib/l10n',
+      'l10n',
+      'assets/translations',
+      'assets/i18n',
+      'assets/lang',
+      'assets/langs',
+      'assets/locales',
+      'assets/l10n',
+      'assets/language',
       'lib/i18n',
     ])
       if (folder != configured) folder,
@@ -267,18 +325,19 @@ String? _configuredFolder(String root) {
   final text = _readInside(root, p.join(root, 'l10n.yaml'));
   return text == null
       ? null
-      : RegExp(r'''^arb-dir:[ \t]*["']?([^"'#\r\n]+)''', multiLine: true)
-            .firstMatch(text)
-            ?.group(1)
-            ?.trim();
+      : RegExp(
+          r'''^arb-dir:[ \t]*["']?([^"'#\r\n]+)''',
+          multiLine: true,
+        ).firstMatch(text)?.group(1)?.trim();
 }
 
 Map<String, Map<String, String>> _readFolder(String root, String folder) {
   final directory = Directory(p.join(root, folder));
   if (!directory.existsSync()) return {};
   final tables = <String, Map<String, String>>{};
-  final entries = directory.listSync(followLinks: false).whereType<File>()
-    .toList()..sort((a, b) => a.path.compareTo(b.path));
+  final entries =
+      directory.listSync(followLinks: false).whereType<File>().toList()
+        ..sort((a, b) => a.path.compareTo(b.path));
   for (final file in entries) {
     final extension = p.extension(file.path);
     if (extension != '.arb' && extension != '.json') continue;
@@ -298,7 +357,11 @@ Map<String, Map<String, String>> _readFolder(String root, String folder) {
   return tables;
 }
 
-void _flatten(Map<Object?, Object?> node, String prefix, Map<String, String> out) {
+void _flatten(
+  Map<Object?, Object?> node,
+  String prefix,
+  Map<String, String> out,
+) {
   node.forEach((key, value) {
     if ('$key'.startsWith('@')) return;
     if (value is String) out['$prefix$key'] = value;

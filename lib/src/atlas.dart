@@ -44,16 +44,16 @@ class Finding {
   });
 
   factory Finding.fromJson(Map<String, Object?> json) => Finding(
-        rule: json['rule']! as String,
-        severity: Severity.values.byName(json['severity']! as String),
-        title: json['title']! as String,
-        detail: json['detail']! as String,
-        evidence: [
-          for (final item in json['evidence']! as List<Object?>)
-            Evidence.fromJson(item! as Map<String, Object?>),
-        ],
-        fix: json['fix'] as String?,
-      );
+    rule: json['rule']! as String,
+    severity: Severity.values.byName(json['severity']! as String),
+    title: json['title']! as String,
+    detail: json['detail']! as String,
+    evidence: [
+      for (final item in json['evidence']! as List<Object?>)
+        Evidence.fromJson(item! as Map<String, Object?>),
+    ],
+    fix: json['fix'] as String?,
+  );
 
   /// Stable id such as `route-missing-argument`.
   final String rule;
@@ -68,13 +68,13 @@ class Finding {
   final String? fix;
 
   Map<String, Object?> toJson() => {
-        'rule': rule,
-        'severity': severity.name,
-        'title': title,
-        'detail': detail,
-        'evidence': [for (final item in evidence) item.toJson()],
-        if (fix != null) 'fix': fix,
-      };
+    'rule': rule,
+    'severity': severity.name,
+    'title': title,
+    'detail': detail,
+    'evidence': [for (final item in evidence) item.toJson()],
+    if (fix != null) 'fix': fix,
+  };
 }
 
 /// Facts about the scan itself.
@@ -91,16 +91,16 @@ class AtlasMeta {
   });
 
   factory AtlasMeta.fromJson(Map<String, Object?> json) => AtlasMeta(
-        name: json['name']! as String,
-        package: json['package']! as String,
-        generatedAt: DateTime.parse(json['generatedAt']! as String),
-        toolVersion: json['toolVersion']! as String,
-        commit: json['commit'] as String?,
-        dirty: json['dirty'] as bool? ?? false,
-        repositoryUrl: json['repositoryUrl'] as String?,
-        fileHashes:
-            (json['fileHashes'] as Map<String, Object?>? ?? const {}).cast(),
-      );
+    name: json['name']! as String,
+    package: json['package']! as String,
+    generatedAt: DateTime.parse(json['generatedAt']! as String),
+    toolVersion: json['toolVersion']! as String,
+    commit: json['commit'] as String?,
+    dirty: json['dirty'] as bool? ?? false,
+    repositoryUrl: json['repositoryUrl'] as String?,
+    fileHashes: (json['fileHashes'] as Map<String, Object?>? ?? const {})
+        .cast(),
+  );
 
   final String name;
   final String package;
@@ -118,15 +118,15 @@ class AtlasMeta {
   final Map<String, String> fileHashes;
 
   Map<String, Object?> toJson() => {
-        'name': name,
-        'package': package,
-        'generatedAt': generatedAt.toUtc().toIso8601String(),
-        'toolVersion': toolVersion,
-        if (commit != null) 'commit': commit,
-        'dirty': dirty,
-        if (repositoryUrl != null) 'repositoryUrl': repositoryUrl,
-        'fileHashes': fileHashes,
-      };
+    'name': name,
+    'package': package,
+    'generatedAt': generatedAt.toUtc().toIso8601String(),
+    'toolVersion': toolVersion,
+    if (commit != null) 'commit': commit,
+    'dirty': dirty,
+    if (repositoryUrl != null) 'repositoryUrl': repositoryUrl,
+    'fileHashes': fileHashes,
+  };
 }
 
 /// The complete result of one scan.
@@ -160,8 +160,8 @@ class Atlas {
 
   /// Reads a map written by [save].
   factory Atlas.load(String path) => Atlas.fromJson(
-        jsonDecode(File(path).readAsStringSync()) as Map<String, Object?>,
-      );
+    jsonDecode(File(path).readAsStringSync()) as Map<String, Object?>,
+  );
 
   final AtlasMeta meta;
   final Map<String, Object?> map;
@@ -173,12 +173,12 @@ class Atlas {
       p.join(projectRoot, '.flutter_atlas', 'atlas.json');
 
   Map<String, Object?> toJson() => {
-        'schema': atlasSchemaVersion,
-        'meta': meta.toJson(),
-        'map': map,
-        'code': code,
-        'findings': [for (final item in findings) item.toJson()],
-      };
+    'schema': atlasSchemaVersion,
+    'meta': meta.toJson(),
+    'map': map,
+    'code': code,
+    'findings': [for (final item in findings) item.toJson()],
+  };
 
   void save(String path) {
     final file = File(path)..parent.createSync(recursive: true);

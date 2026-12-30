@@ -430,6 +430,13 @@ marker.down path { fill: var(--end); }
   .cv-zoom button:hover, .row:hover, .go:hover { background: var(--hover); }
 }
 
+/* Mid widths: the toolbars wrap onto several rows, so the minimap moves to the
+   corner under the inspector, which leaves room for it. */
+@media (min-width: 821px) and (max-width: 1050px) {
+  .minimap { right: 14px; bottom: 14px; }
+  .minimap:not([hidden]) ~ .insp { max-height: calc(100% - 148px); }
+}
+
 @media (max-width: 820px) {
   .cv-top, .cv-bottom { right: 14px; }
   .cv-list { padding: 120px 14px 72px; }

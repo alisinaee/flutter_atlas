@@ -1,15 +1,13 @@
 import 'dart:async';
 import 'dart:io';
-import 'dart:isolate';
 
-import '../report/html_report.dart';
-import '../scan/atlas_config.dart';
 import '../scan/atlas_exception.dart';
 import '../scan/project_finder.dart';
-import '../scan/scan_service.dart';
 import '../serve/report_server.dart';
+import '../serve/report_session.dart';
 import '../serve/source_watcher.dart';
 import 'cli_context.dart';
+import 'output.dart';
 
 const int _defaultPort = 4040;
 
@@ -38,12 +36,10 @@ class ServeCommand extends AtlasCommand {
     }
     final project = findProject(pathArgument);
     loadConfig(project);
+    final session = ReportSession(project.root);
     final ReportServer server;
     try {
-      server = await ReportServer.start(
-        await _render(project.root),
-        port: port,
-      );
+      server = await ReportServer.start(await _page(session), port: port);
     } on SocketException {
       throw AtlasException(
         'Port $port is not available. Pass --port <number> (0 picks one).',
@@ -51,8 +47,11 @@ class ServeCommand extends AtlasCommand {
     }
     final watcher = SourceWatcher(project.root, () async {
       try {
-        server.update(await _render(project.root));
-        context.out.writeln('Rescanned.');
+        final scans = session.scans;
+        server.update(await _page(session));
+        context.out.writeln(
+          session.scans > scans ? 'Rescanned.' : 'Rendered again.',
+        );
       } on Exception catch (error) {
         context.err.writeln('Rescan failed, keeping the last page: $error');
       }
@@ -65,14 +64,12 @@ class ServeCommand extends AtlasCommand {
     return 0;
   }
 
-  /// Scans in another isolate, so the server keeps answering.
-  Future<String> _render(String root) => _renderInBackground(root);
+  /// The next page of [session]; what is wrong with project files is printed.
+  Future<String> _page(ReportSession session) async {
+    final report = await session.refresh();
+    for (final warning in report.warnings) {
+      context.err.writeln(oneLine(warning));
+    }
+    return report.html;
+  }
 }
-
-// Top level, so the isolate does not capture the command and its streams.
-Future<String> _renderInBackground(String root) => Isolate.run(
-  () => renderHtml(
-    scanProjectSync(root, config: AtlasConfig.load(root)),
-    projectRoot: root,
-  ),
-);

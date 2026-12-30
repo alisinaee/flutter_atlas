@@ -6,6 +6,11 @@ import 'package:path/path.dart' as p;
 import '../atlas.dart';
 import '../diff/baseline.dart';
 import '../diff/finding_id.dart';
+import '../export/sarif_exporter.dart';
+import '../health/import_selector.dart';
+import '../project/project_file_loader.dart';
+import '../project/project_layer.dart';
+import '../scan/atlas_config.dart';
 import '../scan/project_finder.dart';
 import '../scan/scan_service.dart';
 import 'cli_context.dart';
@@ -22,7 +27,14 @@ class CheckCommand extends AtlasCommand {
         help: 'Lowest severity that fails the check.',
       )
       ..addFlag('json', negatable: false, help: 'Print JSON.')
-      ..addOption('format', allowed: ['text', 'github'], defaultsTo: 'text')
+      ..addOption(
+        'format',
+        allowed: ['text', 'github', 'sarif'],
+        defaultsTo: 'text',
+        help:
+            'sarif holds every finding that is not in the baseline, including '
+            'those below --fail-on. The exit code still follows --fail-on.',
+      )
       ..addOption(
         'baseline',
         help: 'Ignore the findings recorded in this file.',
@@ -45,22 +57,28 @@ class CheckCommand extends AtlasCommand {
   Future<int> run() async {
     final args = argResults!;
     final project = findProject(pathArgument);
-    final atlas = await scanProject(project.root, config: loadConfig(project));
+    final config = loadConfig(project);
+    final atlas = await scanProject(project.root, config: config);
+    _warnAboutDenyImports(atlas, project.root, config.denyImports);
+    final view = _projectView(atlas, project.root);
+    final findings = view.findings;
+    final suppressed = view.suppressed.length;
     final baselinePath = args.option('baseline');
 
     if (args.flag('write-baseline')) {
       final path = baselinePath ?? p.join(project.root, defaultBaselineName);
-      Baseline.of(atlas.findings).save(path);
+      Baseline.of(findings).save(path);
       context.out.writeln(
-        'Recorded ${atlas.findings.length} findings in $path',
+        'Recorded ${findings.length} findings in $path'
+        '${suppressed > 0 ? ' ($suppressed suppressed left out)' : ''}',
       );
       return 0;
     }
 
     final failOn = Severity.values.byName(args.option('fail-on')!);
     final fresh = baselinePath == null
-        ? atlas.findings
-        : Baseline.load(baselinePath).newFindings(atlas.findings);
+        ? findings
+        : Baseline.load(baselinePath).newFindings(findings);
     final failing = [
       for (final finding in fresh)
         if (finding.severity.index <= failOn.index) finding,
@@ -70,14 +88,18 @@ class CheckCommand extends AtlasCommand {
       context.out.writeln(
         jsonEncode({
           'failOn': failOn.name,
-          'total': atlas.findings.length,
-          'baselined': atlas.findings.length - fresh.length,
+          'total': findings.length,
+          'baselined': findings.length - fresh.length,
+          if (suppressed > 0) 'suppressed': suppressed,
           'findings': [
             for (final finding in failing)
               {...finding.toJson(), 'ids': findingIds(finding).keys.toList()},
           ],
         }),
       );
+    } else if (args.option('format') == 'sarif') {
+      final prefix = _pathInRepository(project.root);
+      context.out.writeln(jsonEncode(sarifLog(fresh, pathPrefix: prefix)));
     } else if (args.option('format') == 'github') {
       final prefix = _pathInRepository(project.root);
       for (final finding in failing) {
@@ -87,13 +109,50 @@ class CheckCommand extends AtlasCommand {
       for (final finding in failing) {
         context.out.writeln(findingLine(finding));
       }
-      final known = atlas.findings.length - fresh.length;
+      final known = findings.length - fresh.length;
       context.out.writeln(
-        '${failing.length} of ${atlas.findings.length} findings fail '
-        '(--fail-on ${failOn.name}${known > 0 ? ', $known in baseline' : ''}).',
+        '${failing.length} of ${findings.length} findings fail '
+        '(--fail-on ${failOn.name}${known > 0 ? ', $known in baseline' : ''}'
+        '${suppressed > 0 ? ', $suppressed suppressed' : ''}).',
       );
     }
     return failing.isEmpty ? 0 : 1;
+  }
+
+  /// [atlas] without what the overrides suppress. Problems of the overrides
+  /// are printed as warnings.
+  ProjectView _projectView(Atlas atlas, String root) {
+    final view = applyProjectLayer(
+      atlas,
+      ProjectLayer.load(root),
+      projectRoot: root,
+    );
+    for (final problem in view.problems) {
+      if (problem.file == overridesPath) {
+        context.err.writeln(oneLine('$problem'));
+      }
+    }
+    return view;
+  }
+
+  /// A `from` or `to` that names nothing would pass the check unnoticed.
+  void _warnAboutDenyImports(
+    Atlas atlas,
+    String root,
+    List<DenyImport> entries,
+  ) {
+    final areas = {
+      for (final file in atlas.code['files']! as List<Object?>)
+        if (file case {'a': final String area}) area,
+    };
+    final packages = knownPackages(root, workspace: atlas.code['ws']);
+    for (final warning in denyImportWarnings(
+      entries,
+      areas,
+      packages: packages,
+    )) {
+      context.err.writeln('Warning: ${oneLine(warning)}');
+    }
   }
 
   /// Folder of the project inside its repository, so annotations find files.

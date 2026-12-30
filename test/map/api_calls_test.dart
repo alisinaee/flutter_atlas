@@ -18,8 +18,10 @@ class Repo {
     });
 
     final calls = listOf(map, 'api');
-    expect(calls.map((c) => '${c['v']} ${c['u']}'),
-        unorderedEquals(['GET /api/items', 'POST /api/items']));
+    expect(
+      calls.map((c) => '${c['v']} ${c['u']}'),
+      unorderedEquals(['GET /api/items', 'POST /api/items']),
+    );
     final load = calls.firstWhere((c) => c['m'] == 'load');
     expect(load['c'], 'Repo');
     expect(load['f'], 'lib/repo.dart');
@@ -54,10 +56,12 @@ class Repo {
     expect(listOf(map, 'api'), isEmpty);
   });
 
-  test('extracts queryParams, headers, auth, request/response models and methodParams', () {
-    final map = mapOfProject({
-      'pubspec.yaml': 'name: demo\n',
-      'lib/models.dart': r'''
+  test(
+    'extracts queryParams, headers, auth, request/response models and methodParams',
+    () {
+      final map = mapOfProject({
+        'pubspec.yaml': 'name: demo\n',
+        'lib/models.dart': r'''
 class CreateOrderRequest {
   const CreateOrderRequest({required this.itemId, required this.qty});
   final String itemId;
@@ -73,7 +77,7 @@ class OrderResponse {
       OrderResponse(id: json['id'] as String, total: 0);
 }
 ''',
-      'lib/repo.dart': r'''
+        'lib/repo.dart': r'''
 import 'package:dio/dio.dart';
 import 'models.dart';
 
@@ -90,18 +94,19 @@ class OrderRepo {
   }
 }
 ''',
-    });
+      });
 
-    final call = listOf(map, 'api').single;
-    expect(call['v'], 'POST');
-    expect(call['req'], 'CreateOrderRequest');
-    expect(call['res'], 'OrderResponse');
-    expect(call['auth'], isTrue);
-    expect(call['qp'], containsPair('dryRun', 'true'));
-    expect(call['hdr'], containsPair('X-Client', 'app'));
-    expect(call['bk'], unorderedEquals(['itemId', 'qty']));
-    expect(call['mp'], isNotEmpty);
-  });
+      final call = listOf(map, 'api').single;
+      expect(call['v'], 'POST');
+      expect(call['req'], 'CreateOrderRequest');
+      expect(call['res'], 'OrderResponse');
+      expect(call['auth'], isTrue);
+      expect(call['qp'], containsPair('dryRun', 'true'));
+      expect(call['hdr'], containsPair('X-Client', 'app'));
+      expect(call['bk'], unorderedEquals(['itemId', 'qty']));
+      expect(call['mp'], isNotEmpty);
+    },
+  );
 
   test('resolves String.fromEnvironment defaultValue inside URLs', () {
     final map = mapOfProject({

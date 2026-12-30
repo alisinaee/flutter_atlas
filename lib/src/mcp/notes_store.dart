@@ -75,16 +75,16 @@ class AtlasNote {
   bool get verified => false;
 
   Map<String, Object?> toJson() => <String, Object?>{
-        'id': id,
-        'kind': kind,
-        'verified': verified,
-        'text': text,
-        'createdAt': createdAt,
-        if (targetKind != null) 'targetKind': targetKind,
-        if (targetId != null) 'targetId': targetId,
-        if (file != null) 'file': file,
-        if (line != null) 'line': line,
-      };
+    'id': id,
+    'kind': kind,
+    'verified': verified,
+    'text': text,
+    'createdAt': createdAt,
+    if (targetKind != null) 'targetKind': targetKind,
+    if (targetId != null) 'targetId': targetId,
+    if (file != null) 'file': file,
+    if (line != null) 'line': line,
+  };
 }
 
 /// Manages `.flutter_atlas/notes.json` inside a project root.

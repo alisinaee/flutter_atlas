@@ -10,6 +10,7 @@ import 'findings.dart';
 import 'models.dart';
 import 'overlays.dart';
 import 'packages.dart';
+import 'project_adapters.dart';
 import 'platforms.dart';
 import 'reactions.dart';
 import 'screens_nav.dart';
@@ -103,7 +104,11 @@ class ProjectMapData {
     required this.externalNavs,
     required this.selfNavs,
     this.hubs = const [],
+    this.adapterUsage = const [],
   });
+
+  /// Matches per configured adapter; empty without adapters.
+  final List<AdapterUsage> adapterUsage;
 
   final String name;
   final String repo;

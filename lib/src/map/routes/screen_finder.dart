@@ -108,8 +108,8 @@ class ScreenFinder {
       case PropertyAccess():
         _member(e.realTarget, e.propertyName.name, next);
       case MethodInvocation() ||
-            InstanceCreationExpression() ||
-            FunctionExpressionInvocation():
+          InstanceCreationExpression() ||
+          FunctionExpressionInvocation():
         _call(e, env, next, out);
       default:
         break;
@@ -141,8 +141,7 @@ class ScreenFinder {
           if (e.offset < v.offset || e.offset > v.end) next(v);
         }
       case ParameterDeclaration():
-        final found =
-            env.argument(declaration.parameter, declaration.function);
+        final found = env.argument(declaration.parameter, declaration.function);
         if (found.bound) {
           next(found.argument ?? declaration.parameter.defaultClause?.value);
         } else if (analysis.project.functionAt(declaration.function) != null) {
@@ -167,10 +166,10 @@ class ScreenFinder {
       next(variable.initializer);
       return;
     }
-    for (final ctor in variable.owner?.constructors.values ??
-        <FunctionInfo>[]) {
-      for (final parameter in ctor.parameters?.parameters ??
-          <FormalParameter>[]) {
+    for (final ctor
+        in variable.owner?.constructors.values ?? <FunctionInfo>[]) {
+      for (final parameter
+          in ctor.parameters?.parameters ?? <FormalParameter>[]) {
         if ((parameter is FieldFormalParameter ||
                 ctor.node is PrimaryConstructorDeclaration) &&
             parameter.name?.lexeme == variable.name) {
@@ -191,7 +190,8 @@ class ScreenFinder {
     String name,
     void Function(Expression?, [Env?]) next,
   ) {
-    final type = target is SimpleIdentifier &&
+    final type =
+        target is SimpleIdentifier &&
             analysis.project.classNamed(target.name) != null
         ? target.name
         : analysis.resolver.typeOf(target)?.name;
@@ -296,8 +296,9 @@ class ScreenFinder {
           _contentLabel.hasMatch(argument.name.lexeme)) {
         return true;
       }
-      final value =
-          argument is NamedArgument ? argument.argumentExpression : argument;
+      final value = argument is NamedArgument
+          ? argument.argumentExpression
+          : argument;
       if (value is! Expression) continue;
       final built = analysis.calls.callAt(value)?.constructed;
       final cls = built == null ? null : project.classNamed(built);
@@ -350,8 +351,10 @@ class ScreenFinder {
     // A builder the widget was given: `routeBuilder(context)`.
     final invoked = e is MethodInvocation && e.target == null ? e : null;
     if (invoked != null) {
-      final declaration =
-          analysis.resolver.lookup(invoked.methodName.name, invoked);
+      final declaration = analysis.resolver.lookup(
+        invoked.methodName.name,
+        invoked,
+      );
       if (declaration is FieldDeclarationRef ||
           declaration is ParameterDeclaration) {
         _name(invoked.methodName, env, next, out);
@@ -366,7 +369,8 @@ class ScreenFinder {
   void _wrapper(Call call, void Function(Expression?, [Env?]) next) {
     final name = call.constructed ?? call.name;
     final project = analysis.project;
-    final isRoute = project.isA(name, 'Route') ||
+    final isRoute =
+        project.isA(name, 'Route') ||
         project.isA(name, 'Page') ||
         name.endsWith('Route') ||
         name.endsWith('Page') ||
@@ -375,7 +379,8 @@ class ScreenFinder {
     for (final a in call.arguments.arguments) {
       if (a is NamedArgument) {
         final label = a.name.lexeme;
-        if (isRoute || _wrapperArguments.contains(label) ||
+        if (isRoute ||
+            _wrapperArguments.contains(label) ||
             label.endsWith('Builder') && label != 'itemBuilder' ||
             label == 'handlerFunc') {
           if (label != 'transitionsBuilder' &&

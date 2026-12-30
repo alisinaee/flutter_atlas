@@ -1,20 +1,18 @@
 /// The project-wide type table, built from syntax only.
 library;
 
-import 'dart:io';
-
 import 'package:analyzer/dart/analysis/features.dart';
 import 'package:analyzer/dart/analysis/utilities.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:path/path.dart' as p;
 
 import '../ir/ast_helpers.dart';
+import '../scan/parsed_sources.dart';
 import 'declarations.dart';
 import 'known_types.dart';
 
 export 'declarations.dart';
 
-final RegExp _generated = RegExp(r'\.(g|freezed)\.dart$');
 final RegExp _nonWord = RegExp(r'\W');
 final RegExp _protobuf = RegExp(r'\.pb(\w*)?\.dart$');
 
@@ -22,37 +20,16 @@ final RegExp _protobuf = RegExp(r'\.pb(\w*)?\.dart$');
 class Project {
   Project._(this.units);
 
-  /// Parses all non-generated Dart files under `<root>/lib`.
-  factory Project.load(String root) {
-    final lib = Directory(p.join(p.normalize(p.absolute(root)), 'lib'));
-    final sources = <String, String>{};
-    if (lib.existsSync() &&
-        p.isWithin(
-          Directory(root).resolveSymbolicLinksSync(),
-          lib.resolveSymbolicLinksSync(),
-        )) {
-      final files = lib
-          .listSync(recursive: true, followLinks: false)
-          .whereType<File>()
-          .toList()
-        ..sort((a, b) => a.path.compareTo(b.path));
-      for (final file in files) {
-        final path = p.posix.joinAll(
-          p.split(p.relative(file.path, from: p.dirname(lib.path))),
-        );
-        if (!path.endsWith('.dart') ||
-            _generated.hasMatch(path) ||
-            path.startsWith('lib/l10n')) {
-          continue;
-        }
-        try {
-          sources[path] = file.readAsStringSync();
-        } on Object {
-          continue; // Unreadable files are already reported by the IR stage.
-        }
-      }
-    }
-    return Project.fromSources(sources);
+  /// Parses all non-generated Dart files under `<root>/lib`, or takes them from
+  /// [sources] of the same project.
+  factory Project.load(String root, {ParsedSources? sources}) {
+    final parsed = sources ?? ParsedSources.load(root);
+    // Unreadable files are already reported by the IR stage.
+    return Project._([
+      for (final file in parsed.files)
+        if (file.result case final result?)
+          SourceUnit(file.path, result.unit, result.lineInfo),
+    ]).._index();
   }
 
   /// Builds the table from `path -> content` pairs.
@@ -97,31 +74,49 @@ class Project {
   /// Files that some `main` imports, directly or not. Development scripts that
   /// nothing ships are left out. Without a `lib/main*.dart` every file counts.
   Set<SourceUnit> reachableFromMain() => _reachable ??= () {
-        final byPath = {for (final u in units) u.path: u};
-        final queue = [
-          for (final u in units)
-            if (RegExp(r'^lib/main\w*\.dart$').hasMatch(u.path)) u,
+    final byPath = {for (final u in units) u.path: u};
+    final queue = [
+      for (final u in units)
+        if (RegExp(r'^lib/main\w*\.dart$').hasMatch(u.path)) u,
+    ];
+    if (queue.isEmpty) return units.toSet();
+    final seen = <SourceUnit>{};
+    while (queue.isNotEmpty) {
+      final unit = queue.removeLast();
+      if (!seen.add(unit)) continue;
+      for (final d in unit.unit.directives) {
+        if (d is! UriBasedDirective) continue;
+        final uris = [
+          d.uri.stringValue,
+          if (d is NamespaceDirective)
+            for (final c in d.configurations) c.uri.stringValue,
         ];
-        if (queue.isEmpty) return units.toSet();
-        final seen = <SourceUnit>{};
-        while (queue.isNotEmpty) {
-          final unit = queue.removeLast();
-          if (!seen.add(unit)) continue;
-          for (final d in unit.unit.directives) {
-            if (d is! UriBasedDirective) continue;
-            final uris = [
-              d.uri.stringValue,
-              if (d is NamespaceDirective)
-                for (final c in d.configurations) c.uri.stringValue,
-            ];
-            for (final uri in uris) {
-              final next = byPath[_importedPath(unit, uri ?? '')];
-              if (next != null) queue.add(next);
-            }
-          }
+        for (final uri in uris) {
+          final next = byPath[_importedPath(unit, uri ?? '')];
+          if (next != null) queue.add(next);
         }
-        return seen;
-      }();
+      }
+    }
+    return seen;
+  }();
+
+  /// Whether [name], written in [unit], means the class or function of one of
+  /// [packages]: the file imports the package, and neither it nor a project
+  /// file it imports directly declares that name.
+  bool fromPackage(String name, SourceUnit unit, List<String> packages) {
+    if (!packages.any(unit.importsPackage)) return false;
+    final declared = [
+      for (final cls in classes[name] ?? const <ClassInfo>[]) cls.unit,
+      for (final function in functions[name] ?? const <FunctionInfo>[])
+        function.unit,
+    ];
+    if (declared.isEmpty) return true;
+    final visible = {
+      unit.path,
+      for (final uri in unit.imports) _importedPath(unit, uri),
+    };
+    return !declared.any((other) => visible.contains(other.path));
+  }
 
   /// The project file [uri] names, seen from [from]. A `package:` URI is
   /// matched by its path, so the project's own package name is not needed.
@@ -309,7 +304,8 @@ class Project {
           ...?alias?.implementsClause?.interfaces,
         ],
         metadata: d.metadata,
-        isAbstract: alias == null &&
+        isAbstract:
+            alias == null &&
             (d.abstractKeyword != null || d.sealedKeyword != null),
       );
       final part = d.namePart;
@@ -363,13 +359,15 @@ class Project {
       (functions[info.name] ??= []).add(info);
     } else if (d is TopLevelVariableDeclaration) {
       for (final v in d.variables.variables) {
-        (variables[v.name.lexeme] ??= []).add(VariableInfo(
-          name: v.name.lexeme,
-          type: TypeRef.of(d.variables.type),
-          initializer: v.initializer,
-          node: v,
-          unit: unit,
-        ));
+        (variables[v.name.lexeme] ??= []).add(
+          VariableInfo(
+            name: v.name.lexeme,
+            type: TypeRef.of(d.variables.type),
+            initializer: v.initializer,
+            node: v,
+            unit: unit,
+          ),
+        );
       }
     } else if (d is ClassTypeAlias) {
       if (published[d.superclass.name.lexeme] != d) {
@@ -401,8 +399,9 @@ class Project {
     bool isAbstract = false,
     bool isEnum = false,
   }) {
-    List<TypeRef> refs(List<NamedType>? types) =>
-        [for (final t in types ?? <NamedType>[]) TypeRef.of(t)!];
+    List<TypeRef> refs(List<NamedType>? types) => [
+      for (final t in types ?? <NamedType>[]) TypeRef.of(t)!,
+    ];
     final cls = ClassInfo(
       name: name,
       id: idOf(name, unit),
@@ -434,8 +433,8 @@ class Project {
     _functionByNode[part] = info;
     for (final parameter in part.formalParameters.parameters) {
       final name = parameter.name?.lexeme;
-      if (name == null || parameter.finalKeyword == null &&
-          parameter.varKeyword == null) {
+      if (name == null ||
+          parameter.finalKeyword == null && parameter.varKeyword == null) {
         continue;
       }
       cls.fields[name] = VariableInfo(

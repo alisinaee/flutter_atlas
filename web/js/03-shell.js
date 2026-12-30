@@ -28,6 +28,7 @@
     light: 'M10 7a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM10 2v2M10 16v2M2 10h2M16 10h2M4.5 4.5l1.3 1.3M14.2 14.2l1.3 1.3M4.5 15.5l1.3-1.3M14.2 5.8l1.3-1.3',
     dark: 'M16.5 11.5A7 7 0 0 1 8.5 3.5a7 7 0 1 0 8 8z',
     system: 'M3 4h14v9H3zM7 16.5h6',
+    custom: 'M5 2.5h7l4 4v11H5zM12 2.5v4h4M8 10.5h5M8 14h5',
   };
 
   const NAV_GROUPS = [
@@ -185,7 +186,7 @@
     };
 
     const bugCount = FINDINGS.filter(function (f) { return f.severity === 'bug'; }).length;
-    replaceAll($('nav'), NAV_GROUPS.map(function (group) {
+    replaceAll($('nav'), navGroups().map(function (group) {
       return el('div', { class: 'nav-group' },
         group[0] ? el('p', {}, group[0]) : null,
         group[1].map(function (key) {
@@ -196,7 +197,7 @@
             'aria-current': key === state.tab ? 'page' : null,
             onclick: function () { setMenu(false); navigateTab(key); },
           },
-          icon(key),
+          icon(ICONS[key] ? key : 'custom'),
           el('span', {}, tabLabel(key)),
           count ? el('small', { class: isBuggyHealth ? 'bug-count' : null }, count.toLocaleString()) : null);
         })

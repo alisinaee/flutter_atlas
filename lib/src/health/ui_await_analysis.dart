@@ -14,9 +14,18 @@ class AsyncBlockAnalyzer {
     required this.contextNames,
     required this.allowBareMounted,
     required this.lineOf,
-  });
+    Set<String>? guardNames,
+    this.memberUsesOnly = false,
+  }) : guardNames = guardNames ?? contextNames;
 
+  /// Names whose use after an await is a violation.
   final Set<String> contextNames;
+
+  /// Names whose `.mounted` guards a use.
+  final Set<String> guardNames;
+
+  /// Whether only member access (`x.foo`) counts as a use.
+  final bool memberUsesOnly;
   final bool allowBareMounted;
   final int Function(AstNode) lineOf;
   final List<AwaitViolation> violations = [];
@@ -139,6 +148,8 @@ class AsyncBlockAnalyzer {
   int? _analyzeExpression(Expression expr, int? awaitLine) {
     final scanner = ExprAwaitAndContextScanner(
       contextNames: contextNames,
+      guardNames: guardNames,
+      memberUsesOnly: memberUsesOnly,
       allowBareMounted: allowBareMounted,
       initialAwaitLine: awaitLine,
       lineOf: lineOf,
@@ -194,13 +205,13 @@ class AsyncBlockAnalyzer {
     }
     if (expr is PrefixedIdentifier &&
         expr.identifier.name == 'mounted' &&
-        contextNames.contains(expr.prefix.name)) {
+        guardNames.contains(expr.prefix.name)) {
       return true;
     }
     if (expr is PropertyAccess &&
         expr.propertyName.name == 'mounted' &&
         expr.target is SimpleIdentifier &&
-        contextNames.contains((expr.target as SimpleIdentifier).name)) {
+        guardNames.contains((expr.target as SimpleIdentifier).name)) {
       return true;
     }
     return false;
@@ -233,9 +244,14 @@ class ExprAwaitAndContextScanner extends RecursiveAstVisitor<void> {
     required int? initialAwaitLine,
     required this.lineOf,
     required this.violations,
-  }) : awaitLine = initialAwaitLine;
+    Set<String>? guardNames,
+    this.memberUsesOnly = false,
+  }) : awaitLine = initialAwaitLine,
+       guardNames = guardNames ?? contextNames;
 
   final Set<String> contextNames;
+  final Set<String> guardNames;
+  final bool memberUsesOnly;
   final bool allowBareMounted;
   int? awaitLine;
   final int Function(AstNode) lineOf;
@@ -290,7 +306,7 @@ class ExprAwaitAndContextScanner extends RecursiveAstVisitor<void> {
   void visitPrefixedIdentifier(PrefixedIdentifier node) {
     // `context.mounted` is a safe guard check, not an unsafe use.
     if (node.identifier.name == 'mounted' &&
-        contextNames.contains(node.prefix.name)) {
+        guardNames.contains(node.prefix.name)) {
       return;
     }
     super.visitPrefixedIdentifier(node);
@@ -300,7 +316,7 @@ class ExprAwaitAndContextScanner extends RecursiveAstVisitor<void> {
   void visitPropertyAccess(PropertyAccess node) {
     if (node.propertyName.name == 'mounted' &&
         node.target is SimpleIdentifier &&
-        contextNames.contains((node.target as SimpleIdentifier).name)) {
+        guardNames.contains((node.target as SimpleIdentifier).name)) {
       return;
     }
     super.visitPropertyAccess(node);
@@ -323,7 +339,15 @@ class ExprAwaitAndContextScanner extends RecursiveAstVisitor<void> {
     if (parent is NamedArgument && identical(parent.name, node)) {
       return;
     }
+    if (memberUsesOnly && !_isMemberTarget(node)) return;
     violations.add(AwaitViolation(awaitLine!, lineOf(node)));
+  }
+
+  bool _isMemberTarget(SimpleIdentifier node) {
+    final parent = node.parent;
+    return parent is PrefixedIdentifier ||
+        parent is PropertyAccess ||
+        parent is MethodInvocation && identical(parent.target, node);
   }
 
   bool _isMountedCheck(Expression expr) {
@@ -337,7 +361,7 @@ class ExprAwaitAndContextScanner extends RecursiveAstVisitor<void> {
     }
     if (expr is PrefixedIdentifier &&
         expr.identifier.name == 'mounted' &&
-        contextNames.contains(expr.prefix.name)) {
+        guardNames.contains(expr.prefix.name)) {
       return true;
     }
     return false;

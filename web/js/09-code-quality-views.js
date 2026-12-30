@@ -125,9 +125,33 @@
   }
 
   /* ---------- packages */
+  /* The packages of this workspace that are imported here; nothing outside a workspace. */
+  function workspaceImports() {
+    const ws = X.ws;
+    if (!ws || !asArray(ws.imp).length) return null;
+    const files = asArray(X.files);
+    const cards = asArray(ws.members).map(function (member) {
+      const uses = asArray(ws.imp).filter(function (use) { return use[2] === member.n; });
+      if (!uses.length) return null;
+      const count = new Set(uses.map(function (use) { return use[0]; })).size;
+      return el('article', { class: 'card' },
+        el('div', { class: 'card-head' }, el('h3', {}, member.n), el('span', { class: 'chip' }, countLabel(count, 'file'))),
+        el('div', { class: 'sm mut' }, member.p),
+        el('details', {}, el('summary', {}, countLabel(uses.length, 'import')),
+          uses.map(function (use) {
+            const file = (files[use[0]] || {}).f || '';
+            return el('div', { class: 'sm' }, makeSourceLink(file, use[1]), use[3] ? ' → ' + use[3] : ' → file not found');
+          })));
+    }).filter(Boolean);
+    return el('section', { style: 'margin-bottom:20px' },
+      el('h3', { style: 'margin:0 0 10px;font-size:16px' }, 'Workspace packages this app imports'),
+      el('div', { class: 'grid' }, cards));
+  }
+
   function viewPackages(main) {
     const packages = asArray(D.pk);
     appendAll(main, makeSectionHead(countLabel(packages.length, 'package'), 'Grouped by job. Bar length shows how many files import the package directly.'));
+    appendAll(main, workspaceImports());
     if (!packages.length) { appendAll(main, el('div', { class: 'empty-state' }, 'No packages were listed.')); return; }
 
     const cats = Array.from(new Set(packages.map(function (p) { return p.cat || 'Other'; }))).sort();
@@ -271,7 +295,10 @@
     const bySeverity = function (a, b) { return (SEVERITY_ORDER[a.severity] ?? 9) - (SEVERITY_ORDER[b.severity] ?? 9); };
     const count = function (sev) { return FINDINGS.filter(function (f) { return f.severity === sev; }).length; };
     appendAll(main, makeSectionHead('Health', 'Findings from static rules, each backed by exact file:line evidence. Treat them as leads to verify, not verdicts.'));
-    if (!FINDINGS.length) { appendAll(main, el('div', { class: 'empty-state' }, 'No problems found by the current rules.')); return; }
+    if (!FINDINGS.length) {
+      appendAll(main, el('div', { class: 'empty-state' }, 'No problems found by the current rules.'), suppressedGroup());
+      return;
+    }
 
     let query = '', areaFilter = 'all', expandAll = null;
     const host = el('div', { class: 'findings' });
@@ -336,20 +363,75 @@
         );
       }));
     };
-    appendAll(main, toolbar.node, host);
+    appendAll(main, toolbar.node, host, suppressedGroup());
     syncToolbar();
     draw();
+  }
+
+  /** Findings the project says are wrong: closed by default, with the reason. */
+  function suppressedGroup() {
+    const list = asArray(PROJECT && PROJECT.suppressed);
+    if (!list.length) return null;
+    return el('div', { class: 'findings mt' }, el('details', {},
+      el('summary', {}, el('b', {}, 'Suppressed (' + list.length + ')')),
+      list.map(function (finding) {
+        return el('article', {},
+          el('h3', {}, finding.title),
+          el('p', { class: 'mut', dir: 'auto' }, 'Reason: ' + finding.reason),
+          el('p', { class: 'links' },
+            el('span', { class: 'badge ' + finding.severity }, SEVERITY_LABELS[finding.severity] || finding.severity),
+            asArray(finding.evidence).slice(0, 12).map(function (ev) { return makeSourceLink(ev.file, ev.line); })));
+      })));
+  }
+
+  /** "static 41 of 50, plus 6 by override", or null when nothing was added. */
+  function overrideCoverage(key) {
+    const entry = PROJECT && PROJECT.coverage && PROJECT.coverage[key];
+    if (!entry || !entry.byOverride) return null;
+    return 'static ' + entry.resolved + ' of ' + entry.total + ', plus ' + entry.byOverride + ' by override';
+  }
+
+  /** What the flutter_atlas files of the project did, and what they could not. */
+  function projectFilesReport() {
+    if (!PROJECT) return null;
+    const status = PROJECT.status || {};
+    const stale = asArray(PROJECT.stale);
+    const problems = asArray(PROJECT.problems).filter(function (p) { return !String(p.message).startsWith('stale, not applied'); });
+    /* A problem's line is in the file its evidence names, not in this one, so it is not shown. */
+    const place = function (file, entry) {
+      return [makeSourceLink(file, null, file), entry ? el('code', { class: 'sm mut' }, ' ' + entry) : null];
+    };
+    const list = function (title, rows) {
+      return rows.length ? [el('h3', { class: 'mt' }, title + ' (' + rows.length + ')'), el('ul', { class: 'plain sm' }, rows)] : null;
+    };
+    return el('div', { class: 'card mb' },
+      el('h3', {}, 'Project layer'),
+      el('p', { class: 'sm' }, ['applied', 'stale', 'invalid', 'suppressed'].map(function (key) {
+        return [el('span', { class: 'chip' }, (status[key] || 0) + ' ' + key), ' '];
+      })),
+      list('Stale entries, not applied', stale.map(function (entry) {
+        return el('li', {},
+          place(entry.file, entry.entry),
+          el('div', { dir: 'auto' }, entry.message),
+          el('div', { class: 'mut', dir: 'auto' }, 'Reason given: ' + entry.reason));
+      })),
+      list('Problems', problems.map(function (problem) {
+        return el('li', {},
+          el('span', { class: 'badge ' + (problem.severity === 'error' ? 'err' : 'warn') }, problem.severity === 'error' ? 'Invalid' : 'Warning'), ' ',
+          place(problem.file, problem.entry),
+          el('div', { dir: 'auto' }, problem.message));
+      })));
   }
 
   /* ---------- coverage (always per category, never combined!) */
   function viewCoverage(main) {
     const cov = D.cov || {};
-    const makeRow = function (label, pair, note) {
+    const makeRow = function (label, pair, note, added) {
       if (!Array.isArray(pair) || pair.length < 2) return null;
       const total = pair[0], resolved = pair[1];
       const w = total ? (resolved / total) * 100 : 0;
       return el('div', { class: 'cov-mini-row' },
-        el('div', { class: 'cov-mini-top' }, el('span', {}, label), el('b', {}, pct(resolved, total) + ' (' + resolved + ' of ' + total + ')')),
+        el('div', { class: 'cov-mini-top' }, el('span', {}, label), el('b', {}, added || pct(resolved, total) + ' (' + resolved + ' of ' + total + ')')),
         el('div', { class: 'bar ' + (total && w >= 90 ? 'ok' : w < 90 && total ? 'warn' : '') }, el('i', { style: 'width:' + w + '%' })),
         note ? el('div', { class: 'sm mut' }, note) : null
       );
@@ -367,8 +449,8 @@
         el('div', { class: 'card' },
           el('h3', { style: 'margin-bottom:12px' }, 'Resolved per category'),
           makeRow('Files parsed without errors', cov.files),
-          makeRow('Navigation calls matched to a screen', cov.routes, routeNote),
-          makeRow('API calls with a known address', cov.api),
+          makeRow('Navigation calls matched to a screen', cov.routes, routeNote, overrideCoverage('routes')),
+          makeRow('API calls with a known address', cov.api, null, overrideCoverage('api')),
           makeRow('Recognised logic calls traced', cov.trig, trigNote)
         ),
         el('div', { class: 'card' },
@@ -382,6 +464,10 @@
         )
       )
     );
+
+    appendAll(main,
+      projectFilesReport(),
+      NOTES.length ? el('div', { class: 'card mb' }, el('h3', {}, 'Notes (' + NOTES.length + ')'), inferredNotes(NOTES)) : null);
 
     appendAll(main, el('h3', { style: 'margin:0 0 10px;font-size:16px' }, 'Unresolved links ', el('span', { class: 'chip' }, unresolved.length)));
     if (!unresolved.length) { appendAll(main, el('div', { class: 'empty-state' }, 'No unresolved navigation links recorded.')); return; }
@@ -422,23 +508,37 @@
   /* ---------- engineering diagrams */
   function viewDiagrams(main) {
     const box = el('div', { class: 'card mt' });
+    const renderers = {
+      context: drawContextDiagram,
+      layers: drawLayersDiagram,
+      matrix: drawMatrixDiagram,
+      classes: drawClassesDiagram,
+      hot: drawHotspotsDiagram,
+      nav: drawNavigationDiagram,
+      sequence: drawSequenceDiagram,
+      state: drawStateDiagram,
+    };
+    const active = Object.prototype.hasOwnProperty.call(renderers, state.diagram) ? state.diagram : 'context';
+    state.diagram = active;
     const cards = el('div', { class: 'cards' },
       DIAGRAM_LIST.map(function (entry) {
         return el('button', {
           type: 'button', class: 'abox',
-          'aria-pressed': entry[0] === state.diagram ? 'true' : 'false',
+          'aria-pressed': entry[0] === active ? 'true' : 'false',
           onclick: function () { state.diagram = entry[0]; main.replaceChildren(); viewDiagrams(main); },
         }, el('b', {}, entry[1]), el('span', { class: 'sm mut' }, entry[2]));
-      }),
-      [['map', 'Navigation graph', 'How do I reach a screen?'], ['flows', 'Sequence', 'What happens after a tap?'], ['state', 'State machine', 'Which states can it reach?']].map(function (entry) {
-        return el('button', { type: 'button', class: 'abox', onclick: function () { navigateTab(entry[0]); } },
-          el('b', {}, entry[1]), el('span', { class: 'sm mut' }, entry[2]));
       })
     );
-    appendAll(main, makeSectionHead('Engineering diagrams', 'Generated directly from parsed code and git change history.'), cards, box);
-    const renderers = { context: drawContextDiagram, layers: drawLayersDiagram, matrix: drawMatrixDiagram, classes: drawClassesDiagram, hot: drawHotspotsDiagram };
+    appendAll(main, makeSectionHead('Engineering diagrams', 'All diagrams stay inside this section so you never lose your flow.'), cards, box);
     state.redraw = null;
-    renderers[state.diagram](box);
+    renderers[active](box);
+  }
+
+  function makeDiagramBar(description, fullLabel, fullTab) {
+    return el('div', { class: 'card-head', style: 'align-items:center;margin-bottom:10px;gap:12px;flex-wrap:wrap' },
+      el('p', { class: 'sm mut', style: 'margin:0' }, description),
+      el('button', { type: 'button', class: 'btn sm', onclick: function () { navigateTab(fullTab); } }, fullLabel + ' ↗')
+    );
   }
 
   function drawContextDiagram(container) {
@@ -551,6 +651,23 @@
     const select = el('select', { 'aria-label': 'Feature', onchange: function (ev) { state.diagramArea = ev.target.value; container.replaceChildren(); drawClassesDiagram(container); } },
       names.map(function (name) { return el('option', { value: name, selected: name === state.diagramArea }, titleCase(name) + ' (' + byArea[name].length + ')'); }));
     const canvasHost = el('div', { class: 'scroll' });
+    const detailHost = el('div', { class: 'alert mt', style: 'display:none', 'aria-live': 'polite' });
+    const showClassDetail = function (cls) {
+      detailHost.style.display = 'block';
+      const fileEntry = files()[cls.q];
+      const rel = fileEntry ? fileEntry.f : null;
+      replaceAll(detailHost,
+        el('div', { style: 'display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap' },
+          el('div', {},
+            el('b', {}, cls.n),
+            cls.x ? el('span', { class: 'sm mut' }, ' extends ', cls.x) : null,
+            asArray(cls.i).length ? el('span', { class: 'sm mut' }, ' implements ', asArray(cls.i).join(', ')) : null,
+            rel ? el('div', { class: 'sm mt', style: 'margin-top:4px' }, makeSourceLink(rel, cls.l || null)) : null
+          ),
+          el('button', { type: 'button', class: 'btn sm', onclick: function () { zoomTo('~' + cls.q); } }, 'Open file in App map →')
+        )
+      );
+    };
     const toolbar = makeSectionToolbar({
       id: 'classes-search',
       placeholder: 'Filter classes in this feature…',
@@ -587,7 +704,7 @@
         const colItems = picked.filter(function (c) { return levels[c.n] === d; });
         if (!colItems.length) continue;
         appendAll(root, el('div', { class: 'col' }, colItems.map(function (cls) {
-          const btn = el('button', { type: 'button', class: 'cls', onclick: function () { zoomTo('~' + cls.q); } },
+          const btn = el('button', { type: 'button', class: 'cls', onclick: function () { showClassDetail(cls); } },
             el('b', {}, cls.n),
             cls.x ? el('span', { class: 'mut sm' }, 'extends ' + cut(cls.x, 30)) : null,
             asArray(cls.fl).slice(0, 7).map(function (f) { return el('span', { class: 'sm' }, el('code', {}, f[0]), el('span', { class: 'mut' }, ' ' + cut(f[1], 24))); }),
@@ -604,7 +721,7 @@
       };
       if (picked.length) window.requestAnimationFrame(state.redraw);
     };
-    appendAll(container, toolbar.node, el('p', { class: 'sm mut' }, 'Solid blue = extends/implements. Dashed amber = holds field of that type.'), canvasHost);
+    appendAll(container, toolbar.node, el('p', { class: 'sm mut' }, 'Solid blue = extends/implements. Dashed amber = holds field of that type. Click a class to inspect it inline.'), detailHost, canvasHost);
     renderDiagram();
   }
 
@@ -622,17 +739,157 @@
     appendAll(svg, svgEl('path', { d: 'M60 20V' + (height - 40) + 'H' + (width - 20), fill: 'none', stroke: 'var(--mut)' }),
       svgEl('text', { x: width - 20, y: height - 14, 'text-anchor': 'end', 'font-size': 12.5 }, 'More changes/yr → (max ' + maxCh + ')'),
       svgEl('text', { x: 66, y: 16, 'font-size': 12.5 }, '↑ More decision points (max ' + maxCx + ')'));
+    const detailHost = el('div', { class: 'alert mt', style: 'display:none', 'aria-live': 'polite' });
+    const showHotspot = function (file) {
+      detailHost.style.display = 'block';
+      replaceAll(detailHost,
+        el('div', { style: 'display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap' },
+          el('div', {},
+            makeSourceLink(file.f, null),
+            el('div', { class: 'sm mut', style: 'margin-top:4px' }, file.x + ' decision points · ' + countLabel(file.ch, 'change') + '/yr' + (file.n ? ' · ' + file.n + ' lines' : ''))
+          ),
+          el('button', { type: 'button', class: 'btn sm', onclick: function () { openFileOnMap(file.f); } }, 'Open file in App map →')
+        )
+      );
+    };
     entries.slice().sort(function (a, b) { return Number(topSet.has(a[1])) - Number(topSet.has(b[1])); }).forEach(function (pair) {
       const file = pair[0], idx = pair[1], isTop = topSet.has(idx);
       const circle = svgEl('circle', { cx: xOf(file.ch), cy: yOf(file.x), r: Math.max(isTop ? 11 : 0, 3 + Math.sqrt(file.n || 0) / 7), fill: isTop ? 'var(--red)' : 'var(--accent)', 'fill-opacity': isTop ? 1 : 0.32, tabindex: '0', role: 'button', 'aria-label': file.f });
       circle.style.cursor = 'pointer';
       circle.append(svgEl('title', {}, file.f + ': ' + file.ch + ' changes, ' + file.x + ' decisions'));
-      circle.onclick = function () { openFileOnMap(file.f); };
+      circle.onclick = function () { showHotspot(file); };
+      circle.onkeydown = function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); showHotspot(file); } };
       appendAll(svg, circle);
     });
     top.forEach(function (pair, i) {
       appendAll(svg, svgEl('text', { x: xOf(pair[0].ch), y: yOf(pair[0].x) + 4.5, 'text-anchor': 'middle', 'font-size': 12.5, 'font-weight': 700, style: 'fill:var(--card);pointer-events:none' }, i + 1));
     });
-    appendAll(container, el('p', {}, 'Top-right files are both complex and frequently modified — highest risk for regressions.'), el('div', { class: 'scroll' }, svg),
+    appendAll(container, el('p', {}, 'Top-right files are both complex and frequently modified — highest risk for regressions. Click a dot to inspect it inline.'), detailHost, el('div', { class: 'scroll' }, svg),
       el('ol', { class: 'hotl mt' }, top.map(function (p) { return el('li', {}, makeFileButton(p[1]), el('span', { class: 'mut sm' }, ' ' + p[0].x + ' decisions, ' + countLabel(p[0].ch, 'change'))); })));
+  }
+
+  function drawNavigationDiagram(container) {
+    const screens = asArray(D.screens);
+    if (!screens.length) {
+      appendAll(container, makeDiagramBar('No screens were found in this project.', 'Open full Screens view', 'map'));
+      return;
+    }
+    const levels = computeScreenLevels();
+    const edges = allPageLinks();
+    const areaNames = Array.from(new Set(screens.map(function (s) { return areaOf(s.f); }).filter(Boolean))).sort();
+    let areaFilter = 'all', query = '', selectedId = null;
+
+    const canvasHost = el('div', { class: 'scroll' });
+    const detailHost = el('div', { class: 'alert mt', style: 'display:none', 'aria-live': 'polite' });
+    const toolbar = makeSectionToolbar({
+      id: 'diag-nav-search',
+      placeholder: 'Filter screens or routes…',
+      onSearch: function (val) { query = val.trim().toLowerCase(); draw(); },
+    });
+    if (areaNames.length > 1) {
+      toolbar.setFilters(makeAreaSelect(areaFilter, function (v) { areaFilter = v; draw(); }, 'Filter screens by feature'));
+    }
+
+    const showScreenDetail = function (scr) {
+      selectedId = scr.id;
+      const incoming = Array.from(new Set(edges.filter(function (e) { return e.b === scr.id && levels.byId[e.a]; }).map(function (e) { return e.a; })));
+      const outgoing = Array.from(new Set(edges.filter(function (e) { return e.a === scr.id && levels.byId[e.b]; }).map(function (e) { return e.b; })));
+      const chipRow = function (label, ids) {
+        if (!ids.length) return null;
+        return el('p', { class: 'sm', style: 'margin:6px 0 0' },
+          el('b', {}, label + ': '),
+          ids.slice(0, 10).map(function (id) {
+            return el('button', { type: 'button', class: 'chip', style: 'margin:2px 4px 2px 0;cursor:pointer', onclick: function () { showScreenDetail(levels.byId[id]); } }, niceName(id));
+          })
+        );
+      };
+      detailHost.style.display = 'block';
+      replaceAll(detailHost,
+        el('div', { style: 'display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap' },
+          el('div', { style: 'min-width:0' },
+            el('b', {}, niceName(scr.id)),
+            scr.route ? el('code', { class: 'sm', style: 'margin-left:8px' }, scr.route) : null,
+            scr.f ? el('div', { class: 'sm', style: 'margin-top:4px' }, makeSourceLink(scr.f, scr.l || null)) : null,
+            chipRow('From', incoming),
+            chipRow('Opens', outgoing)
+          ),
+          el('button', { type: 'button', class: 'btn sm', onclick: function () { openScreen(scr.id); } }, 'Open in Screens view →')
+        )
+      );
+    };
+
+    const draw = function () {
+      const keep = function (scr) {
+        if (areaFilter !== 'all' && areaOf(scr.f) !== areaFilter) return false;
+        if (!query) return true;
+        return (scr.id + ' ' + niceName(scr.id) + ' ' + (scr.route || '') + ' ' + (scr.f || '')).toLowerCase().includes(query);
+      };
+      const cols = levels.cols.map(function (col) { return col.filter(keep); }).filter(function (col) { return col.length; });
+      const lost = levels.lost.filter(keep);
+      if (lost.length) cols.push(lost);
+      const visible = new Set();
+      cols.forEach(function (col) { col.forEach(function (scr) { visible.add(scr.id); }); });
+      toolbar.setCount(visible.size, screens.length, 'screens');
+      if (!visible.size) {
+        replaceAll(canvasHost, el('div', { class: 'empty-state' }, 'No screens match this filter.'));
+        state.redraw = null;
+        return;
+      }
+      const elements = {};
+      const svg = svgEl('svg', { 'aria-hidden': 'true' });
+      const root = el('div', { class: 'map cmap' }, svg);
+      cols.forEach(function (colItems) {
+        appendAll(root, el('div', { class: 'col' }, colItems.slice(0, 24).map(function (scr) {
+          const btn = el('button', {
+            type: 'button',
+            class: 'cls',
+            'aria-pressed': scr.id === selectedId ? 'true' : 'false',
+            onclick: function () { showScreenDetail(scr); },
+          },
+            el('b', {}, niceName(scr.id)),
+            scr.route ? el('span', { class: 'sm mut' }, cut(scr.route, 28)) : null,
+            scr.f ? el('span', { class: 'sm mut' }, baseName(scr.f)) : null
+          );
+          elements[scr.id] = btn;
+          return btn;
+        })));
+      });
+      replaceAll(canvasHost, root);
+      const drawnEdges = edges.filter(function (e) { return elements[e.a] && elements[e.b] && e.a !== e.b; });
+      state.redraw = function () {
+        drawWires(root, svg, drawnEdges.slice(0, 180).map(function (e) {
+          return { a: e.a, b: e.b, c: 'var(--accent)', w: 1.4 };
+        }), function (k) { return elements[k]; });
+      };
+      window.requestAnimationFrame(state.redraw);
+    };
+
+    appendAll(
+      container,
+      makeDiagramBar(countLabel(screens.length, 'screen') + ' · ' + countLabel(edges.length, 'navigation link') + ' — click any screen to inspect it inline.', 'Open full Screens view', 'map'),
+      toolbar.node,
+      detailHost,
+      canvasHost
+    );
+    draw();
+  }
+
+  function drawSequenceDiagram(container) {
+    const host = el('div');
+    appendAll(
+      container,
+      makeDiagramBar('Trace UI taps through controllers, API calls, and storage without leaving Diagrams.', 'Open full Actions view', 'flows'),
+      host
+    );
+    viewFlows(host, null, { embedded: true });
+  }
+
+  function drawStateDiagram(container) {
+    const host = el('div');
+    appendAll(
+      container,
+      makeDiagramBar('Inspect state holders and state machines inline without leaving Diagrams.', 'Open full State view', 'state'),
+      host
+    );
+    viewState(host, { embedded: true });
   }

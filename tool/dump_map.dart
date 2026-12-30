@@ -2,17 +2,24 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_atlas/src/map/map_builder.dart';
+import 'package:flutter_atlas/src/scan/atlas_config.dart';
 
 /// CLI helper that builds `<app>.map.json` from an IR JSON file and project
 /// checkout.
 ///
 /// Usage:
-/// `dart run tool/dump_map.dart <ir.json> <projectRoot> <name> <repo> <description> <out.json>`
+/// ```
+/// dart run tool/dump_map.dart <ir.json> <projectRoot> <name> <repo>
+///     <description> <out.json> [config.yaml]
+/// ```
+///
+/// The optional configuration applies its `exclude` patterns and adapters.
 void main(List<String> args) {
-  if (args.length != 6) {
+  if (args.length != 6 && args.length != 7) {
     stderr.writeln(
       'Usage: dart run tool/dump_map.dart '
-      '<ir.json> <projectRoot> <name> <repo> <description> <out.json>',
+      '<ir.json> <projectRoot> <name> <repo> <description> <out.json> '
+      '[config.yaml]',
     );
     exitCode = 64;
     return;
@@ -32,9 +39,15 @@ void main(List<String> args) {
     return;
   }
 
+  final config = args.length == 7
+      ? AtlasConfig.parse(File(args[6]).readAsStringSync())
+      : AtlasConfig();
+  for (final warning in config.warnings) {
+    stderr.writeln('Warning: $warning');
+  }
   final ir = <Map<String, Object?>>[
     for (final item in decoded)
-      if (item is Map<Object?, Object?>)
+      if (item is Map<Object?, Object?> && !config.isExcluded('${item['f']}'))
         {for (final e in item.entries) e.key.toString(): e.value},
   ];
 
@@ -42,6 +55,7 @@ void main(List<String> args) {
     ir: ir,
     projectRoot: projectRoot,
     info: ProjectInfo(name: name, repo: repo, description: description),
+    adapters: config.adapters,
   );
 
   final outFile = File(outPath);

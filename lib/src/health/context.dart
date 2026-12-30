@@ -9,6 +9,8 @@ import 'package:path/path.dart' as p;
 import 'package:yaml/yaml.dart';
 
 import '../atlas.dart';
+import '../scan/parsed_sources.dart';
+import 'rule_limits.dart';
 
 /// Shared read-only inputs and lazily built indexes passed to each health rule.
 class RuleContext {
@@ -18,6 +20,8 @@ class RuleContext {
     required this.code,
     required this.projectRoot,
     this.pubCacheDir,
+    this.sources,
+    this.limits = const RuleLimits(),
   });
 
   /// Per-file IR records produced by the IR stage.
@@ -34,6 +38,12 @@ class RuleContext {
 
   /// Optional override for the local pub cache directory (mainly for tests).
   final String? pubCacheDir;
+
+  /// Already parsed files of [projectRoot]; others are read on demand.
+  final ParsedSources? sources;
+
+  /// The limits of the project's configuration.
+  final RuleLimits limits;
 
   bool? _hasProjectDir;
   Map<String, Map<String, Object?>>? _irByFile;
@@ -249,6 +259,8 @@ class RuleContext {
   String? readFile(String relativePath) {
     final normalized = normalizeRelPath(relativePath);
     if (_fileCache.containsKey(normalized)) return _fileCache[normalized];
+    final known = sources?.content(normalized);
+    if (known != null) return _fileCache[normalized] = known;
     if (!hasProjectDir || normalized.isEmpty) {
       return _fileCache[normalized] = null;
     }
@@ -271,6 +283,8 @@ class RuleContext {
   ParseStringResult? parseFile(String relativePath) {
     final normalized = normalizeRelPath(relativePath);
     if (_astCache.containsKey(normalized)) return _astCache[normalized];
+    final known = sources?[normalized]?.result;
+    if (known != null) return _astCache[normalized] = known;
     final content = readFile(normalized);
     if (content == null) return _astCache[normalized] = null;
     try {

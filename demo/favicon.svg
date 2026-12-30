@@ -1,15 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 80 80">
   <defs>
-    <linearGradient id="atlas-fg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#a78bfa"/>
-      <stop offset="0.52" stop-color="#6366f1"/>
-      <stop offset="1" stop-color="#38bdf8"/>
+    <linearGradient id="atlas-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8b5cf6"/>
+      <stop offset="0.5" stop-color="#6366f1"/>
+      <stop offset="1" stop-color="#0ea5e9"/>
     </linearGradient>
   </defs>
-  <rect width="80" height="80" rx="20" fill="url(#atlas-fg)"/>
-  <path d="M26 42 L40 25 L54 42 L40 56 Z" fill="none" stroke="#fff" stroke-width="5.5" stroke-linejoin="round"/>
-  <circle cx="40" cy="25" r="6" fill="#fff"/>
-  <circle cx="26" cy="42" r="5.5" fill="#fff"/>
-  <circle cx="54" cy="42" r="5.5" fill="#fff"/>
-  <circle cx="40" cy="56" r="6" fill="#fff"/>
+  <rect width="80" height="80" rx="20" fill="url(#atlas-bg)"/>
+  <circle cx="40" cy="40" r="23.5" fill="none" stroke="#ffffff" stroke-opacity="0.95" stroke-width="6.5"/>
+  <path d="M54 26 L44.5 44.5 L35.5 35.5 Z" fill="#ffffff"/>
+  <path d="M26 54 L35.5 35.5 L44.5 44.5 Z" fill="#bae6fd" fill-opacity="0.85"/>
+  <circle cx="40" cy="40" r="3.4" fill="#4f46e5"/>
 </svg>

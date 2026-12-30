@@ -11,9 +11,7 @@ const int maxEvidenceLineLength = 400;
 final RegExp _bidiCharsRegex = RegExp(
   r'[\u061C\u200E\u200F\u202A-\u202E\u2066-\u2069]',
 );
-final RegExp _controlCharsRegex = RegExp(
-  r'[\u0000-\u001F\u007F-\u009F]',
-);
+final RegExp _controlCharsRegex = RegExp(r'[\u0000-\u001F\u007F-\u009F]');
 final RegExp _whitespaceCollapseRegex = RegExp(r'[\r\n\t]+');
 
 final List<(RegExp, String)> _secretPatterns = <(RegExp, String)>[
@@ -27,46 +25,22 @@ final List<(RegExp, String)> _secretPatterns = <(RegExp, String)>[
     RegExp(r'-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----.*'),
     '[REDACTED PRIVATE KEY]',
   ),
-  (
-    RegExp(r'\b(Bearer|Basic)\s+[A-Za-z0-9\-._~+/]+=*'),
-    r'$1 [REDACTED]',
-  ),
+  (RegExp(r'\b(Bearer|Basic)\s+[A-Za-z0-9\-._~+/]+=*'), r'$1 [REDACTED]'),
   (
     RegExp(r'\beyJ[A-Za-z0-9_-]{8,}\.eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}'),
     '[REDACTED_JWT]',
   ),
-  (
-    RegExp(r'\b(gh[pousr]_[A-Za-z0-9_]{16,})\b'),
-    '[REDACTED_TOKEN]',
-  ),
+  (RegExp(r'\b(gh[pousr]_[A-Za-z0-9_]{16,})\b'), '[REDACTED_TOKEN]'),
   (
     RegExp(r'\b((?:sk|pk|rk)_(?:live|test)_[A-Za-z0-9]{12,})\b'),
     '[REDACTED_KEY]',
   ),
-  (
-    RegExp(r'\b(sk-[A-Za-z0-9_-]{16,})\b'),
-    '[REDACTED_KEY]',
-  ),
-  (
-    RegExp(r'\b(AIza[0-9A-Za-z\-_]{30,})\b'),
-    '[REDACTED_KEY]',
-  ),
-  (
-    RegExp(r'\b(AKIA[0-9A-Z]{16})\b'),
-    '[REDACTED_KEY]',
-  ),
-  (
-    RegExp(r'\b(xox[baprs]-[0-9A-Za-z\-]{10,})\b'),
-    '[REDACTED_TOKEN]',
-  ),
-  (
-    RegExp(r'\b(ya29\.[0-9A-Za-z\-_]{16,})\b'),
-    '[REDACTED_TOKEN]',
-  ),
-  (
-    RegExp(r'(https?://)([^:\s/@]+):([^@\s/]+)@'),
-    r'$1[REDACTED]@',
-  ),
+  (RegExp(r'\b(sk-[A-Za-z0-9_-]{16,})\b'), '[REDACTED_KEY]'),
+  (RegExp(r'\b(AIza[0-9A-Za-z\-_]{30,})\b'), '[REDACTED_KEY]'),
+  (RegExp(r'\b(AKIA[0-9A-Z]{16})\b'), '[REDACTED_KEY]'),
+  (RegExp(r'\b(xox[baprs]-[0-9A-Za-z\-]{10,})\b'), '[REDACTED_TOKEN]'),
+  (RegExp(r'\b(ya29\.[0-9A-Za-z\-_]{16,})\b'), '[REDACTED_TOKEN]'),
+  (RegExp(r'(https?://)([^:\s/@]+):([^@\s/]+)@'), r'$1[REDACTED]@'),
   (
     RegExp(
       r'''(\b(?:api[_-]?key|api[_-]?secret|access[_-]?token|auth[_-]?token|refresh[_-]?token|bearer[_-]?token|secret[_-]?key|private[_-]?key|client[_-]?secret|signing[_-]?key|encryption[_-]?key|password|passwd|pwd)\b\s*[:=]\s*)(['"])[^'"]{4,}\2''',
@@ -235,9 +209,7 @@ SafeProjectPath resolveSafeProjectPath({
   if (p.isAbsolute(inputPath)) {
     candidateAbs = p.normalize(inputPath);
     if (!p.isWithin(resolvedRoot, candidateAbs)) {
-      throw UnsafePathException(
-        'Path escapes project root: $inputPath',
-      );
+      throw UnsafePathException('Path escapes project root: $inputPath');
     }
     final relFromRoot = p
         .relative(candidateAbs, from: resolvedRoot)
@@ -264,9 +236,7 @@ SafeProjectPath resolveSafeProjectPath({
     }
     candidateAbs = p.normalize(p.join(resolvedRoot, normalizedInput));
     if (!p.isWithin(resolvedRoot, candidateAbs)) {
-      throw UnsafePathException(
-        'Path escapes project root: $inputPath',
-      );
+      throw UnsafePathException('Path escapes project root: $inputPath');
     }
   }
 
@@ -278,16 +248,16 @@ SafeProjectPath resolveSafeProjectPath({
   );
 
   if (!p.isWithin(resolvedRoot, resolvedAbs)) {
-    throw UnsafePathException(
-      'Resolved path escapes project root: $inputPath',
-    );
+    throw UnsafePathException('Resolved path escapes project root: $inputPath');
   }
 
   final relFromResolved = p
       .relative(resolvedAbs, from: resolvedRoot)
       .replaceAll(p.separator, '/');
-  final resolvedSegments =
-      relFromResolved.split('/').where((s) => s.isNotEmpty).toList();
+  final resolvedSegments = relFromResolved
+      .split('/')
+      .where((s) => s.isNotEmpty)
+      .toList();
   if (resolvedSegments.isEmpty) {
     throw UnsafePathException('Path must point to a file inside project root.');
   }
@@ -308,7 +278,10 @@ String _resolveExistingOrAncestorSymlinks({
   required bool mustExist,
   required String rawInput,
 }) {
-  final entityType = FileSystemEntity.typeSync(candidateAbs, followLinks: false);
+  final entityType = FileSystemEntity.typeSync(
+    candidateAbs,
+    followLinks: false,
+  );
   if (entityType == FileSystemEntityType.notFound) {
     if (mustExist) {
       throw UnsafePathException('File does not exist: $rawInput');
@@ -323,8 +296,8 @@ String _resolveExistingOrAncestorSymlinks({
       trailing.add(p.basename(probe));
       probe = p.dirname(probe);
     }
-    final resolvedAncestor = FileSystemEntity.typeSync(probe) !=
-            FileSystemEntityType.notFound
+    final resolvedAncestor =
+        FileSystemEntity.typeSync(probe) != FileSystemEntityType.notFound
         ? Directory(probe).resolveSymbolicLinksSync()
         : probe;
     if (resolvedAncestor != resolvedRoot &&
@@ -341,7 +314,10 @@ String _resolveExistingOrAncestorSymlinks({
   }
 
   if (entityType == FileSystemEntityType.link) {
-    final targetType = FileSystemEntity.typeSync(candidateAbs, followLinks: true);
+    final targetType = FileSystemEntity.typeSync(
+      candidateAbs,
+      followLinks: true,
+    );
     if (targetType == FileSystemEntityType.notFound) {
       throw UnsafePathException('Dangling symlink is not allowed: $rawInput');
     }

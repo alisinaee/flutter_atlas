@@ -6,6 +6,10 @@ import 'dart:math' as math;
 import 'package:path/path.dart' as p;
 
 import '../atlas.dart';
+import '../diff/baseline.dart';
+import '../project/overrides.dart';
+import '../project/project_layer.dart';
+import '../scan/atlas_exception.dart';
 import 'atlas_expanders.dart';
 import 'notes_store.dart';
 import 'safety.dart';
@@ -29,15 +33,40 @@ class ToolInputException implements Exception {
 
 /// Indexed, expanded view over an [Atlas] snapshot for MCP queries.
 class AtlasIndex {
-  AtlasIndex({
-    required this.atlas,
-    required this.projectRoot,
-  }) {
+  AtlasIndex({required this.atlas, required this.projectRoot}) {
+    final layer = ProjectLayer.load(projectRoot);
+    view = applyProjectLayer(atlas, layer, projectRoot: projectRoot);
+    evidenceFiles = <String>{
+      for (final entry in <OverrideEntry>[
+        ...layer.overrides.screens,
+        ...layer.overrides.edges,
+        ...layer.overrides.api,
+      ])
+        ?_safeEvidenceFile(entry.evidence.file),
+    };
     _build();
   }
 
+  String? _safeEvidenceFile(String file) {
+    try {
+      return resolveSafeProjectPath(
+        projectRoot: projectRoot,
+        inputPath: file,
+      ).relativePath;
+    } on UnsafePathException {
+      return null;
+    }
+  }
+
+  /// The scanned map, without the project layer.
   final Atlas atlas;
   final String projectRoot;
+
+  /// [atlas] with the project layer applied; every query reads this.
+  late final ProjectView view;
+
+  /// The source files the overrides cite; a change there can make one stale.
+  late final Set<String> evidenceFiles;
 
   final Map<String, String> _fileArea = <String, String>{};
   final Map<String, int> _fileIndexByPath = <String, int>{};
@@ -60,8 +89,7 @@ class AtlasIndex {
   final List<Map<String, Object?>> _storageCalls = <Map<String, Object?>>[];
   final List<Map<String, Object?>> _models = <Map<String, Object?>>[];
   final List<Map<String, Object?>> _overlays = <Map<String, Object?>>[];
-  final List<Map<String, Object?>> _hardcodedTexts =
-      <Map<String, Object?>>[];
+  final List<Map<String, Object?>> _hardcodedTexts = <Map<String, Object?>>[];
   final List<Map<String, Object?>> _packages = <Map<String, Object?>>[];
   final List<Map<String, Object?>> _findings = <Map<String, Object?>>[];
 
@@ -113,10 +141,13 @@ class AtlasIndex {
       _classes.add(expandClassEntry(rawCls, file: file));
     }
 
-    for (final rawScreen in readMapList(atlas.map, 'screens')) {
+    for (final rawScreen in readMapList(view.map, 'screens')) {
       final file = readString(rawScreen, 'f') ?? '';
       _recordKnownFile(file);
-      final expanded = expandScreen(rawScreen, area: _fileArea[file]);
+      final expanded = expandScreen(
+        rawScreen,
+        area: readString(rawScreen, 'area') ?? _fileArea[file],
+      );
       _screens.add(expanded);
 
       final route = expanded['route'] as String?;
@@ -135,13 +166,16 @@ class AtlasIndex {
       }
     }
 
-    for (final rawEdge in readMapList(atlas.map, 'edges')) {
+    for (final rawEdge in readMapList(view.map, 'edges')) {
       final edge = expandEdge(rawEdge);
-      _recordKnownFile(edge['file'] as String? ?? '');
+      // A link added by an override must not make its file readable.
+      if (rawEdge['src'] == null) {
+        _recordKnownFile(edge['file'] as String? ?? '');
+      }
       _edges.add(edge);
     }
 
-    for (final rawExt in readMapList(atlas.map, 'ext')) {
+    for (final rawExt in readMapList(view.map, 'ext')) {
       final file = readString(rawExt, 'f') ?? '';
       _recordKnownFile(file);
       _externalOpens.add(<String, Object?>{
@@ -151,7 +185,7 @@ class AtlasIndex {
       });
     }
 
-    for (final rawSelf in readMapList(atlas.map, 'selfl')) {
+    for (final rawSelf in readMapList(view.map, 'selfl')) {
       final file = readString(rawSelf, 'f') ?? '';
       _recordKnownFile(file);
       _selfLoops.add(<String, Object?>{
@@ -162,25 +196,25 @@ class AtlasIndex {
       });
     }
 
-    for (final rawUnres in readMapList(atlas.map, 'unres')) {
+    for (final rawUnres in readMapList(view.map, 'unres')) {
       final expanded = expandUnresolved(rawUnres);
       _recordKnownFile(expanded['file'] as String? ?? '');
       _unresolved.add(expanded);
     }
 
-    for (final rawLogic in readMapList(atlas.map, 'logic')) {
+    for (final rawLogic in readMapList(view.map, 'logic')) {
       final file = readString(rawLogic, 'f') ?? '';
       _recordKnownFile(file);
       _stateHolders.add(expandStateHolder(rawLogic, area: _fileArea[file]));
     }
 
-    for (final rawTrig in readMapList(atlas.map, 'trig')) {
+    for (final rawTrig in readMapList(view.map, 'trig')) {
       final trig = expandTrigger(rawTrig);
       _recordKnownFile(trig['file'] as String? ?? '');
       _triggers.add(trig);
     }
 
-    final rawRx = atlas.map['rx'];
+    final rawRx = view.map['rx'];
     if (rawRx is Map) {
       for (final entry in rawRx.entries) {
         final stateName = sanitizeText(entry.key.toString());
@@ -205,7 +239,7 @@ class AtlasIndex {
       }
     }
 
-    final rawApis = readMapList(atlas.map, 'api');
+    final rawApis = readMapList(view.map, 'api');
     final apiKeyCounts = <String, int>{};
     for (final rawApi in rawApis) {
       final baseId =
@@ -226,7 +260,7 @@ class AtlasIndex {
       _apiCalls.add(expandApiCall(rawApi, id: id, area: _fileArea[file]));
     }
 
-    for (final rawStore in readMapList(atlas.map, 'store')) {
+    for (final rawStore in readMapList(view.map, 'store')) {
       final file = readString(rawStore, 'f') ?? '';
       final line = readInt(rawStore, 'l');
       _recordKnownFile(file);
@@ -239,13 +273,13 @@ class AtlasIndex {
       );
     }
 
-    for (final rawModel in readMapList(atlas.map, 'models')) {
+    for (final rawModel in readMapList(view.map, 'models')) {
       final file = readString(rawModel, 'f') ?? '';
       _recordKnownFile(file);
       _models.add(expandModel(rawModel, area: _fileArea[file]));
     }
 
-    for (final rawOvl in readMapList(atlas.map, 'ovl')) {
+    for (final rawOvl in readMapList(view.map, 'ovl')) {
       final file = readString(rawOvl, 'f') ?? '';
       final line = readInt(rawOvl, 'l');
       _recordKnownFile(file);
@@ -255,7 +289,7 @@ class AtlasIndex {
       _overlays.add(expandOverlay(rawOvl, id: id, area: _fileArea[file]));
     }
 
-    for (final rawHard in readMapList(atlas.map, 'hard')) {
+    for (final rawHard in readMapList(view.map, 'hard')) {
       final file = readString(rawHard, 'f') ?? '';
       _recordKnownFile(file);
       _hardcodedTexts.add(<String, Object?>{
@@ -268,7 +302,7 @@ class AtlasIndex {
     }
 
     final pubspecLines = _readPubspecLines();
-    for (final rawPk in readMapList(atlas.map, 'pk')) {
+    for (final rawPk in readMapList(view.map, 'pk')) {
       final name = readString(rawPk, 'n') ?? '';
       final file = readString(rawPk, 'f') ?? 'pubspec.yaml';
       final line = readInt(rawPk, 'l') ?? pubspecLines[name];
@@ -307,32 +341,34 @@ class AtlasIndex {
 
   void _buildFindings() {
     if (atlas.findings.isNotEmpty) {
-      for (final finding in atlas.findings) {
+      for (final finding in view.findings) {
         final first = finding.evidence.first;
         _recordKnownFile(first.file);
-        _findings.add(<String, Object?>{
-          'id': '${finding.rule} (${first.file}:${first.line})',
-          'rule': sanitizeText(finding.rule),
-          'severity': finding.severity.name,
-          'title': sanitizeText(finding.title),
-          'detail': sanitizeText(finding.detail),
-          if (finding.fix != null) 'fix': sanitizeText(finding.fix!),
-          'area': _fileArea[first.file],
-          'file': sanitizeText(first.file),
-          'line': first.line,
-          'evidence': <Map<String, Object?>>[
-            for (final ev in finding.evidence)
-              <String, Object?>{
-                'file': sanitizeText(ev.file),
-                'line': ev.line,
-              },
-          ],
-        }..removeWhere((_, v) => v == null));
+        _findings.add(
+          <String, Object?>{
+            'id': '${finding.rule} (${first.file}:${first.line})',
+            'rule': sanitizeText(finding.rule),
+            'severity': finding.severity.name,
+            'title': sanitizeText(finding.title),
+            'detail': sanitizeText(finding.detail),
+            if (finding.fix != null) 'fix': sanitizeText(finding.fix!),
+            'area': _fileArea[first.file],
+            'file': sanitizeText(first.file),
+            'line': first.line,
+            'evidence': <Map<String, Object?>>[
+              for (final ev in finding.evidence)
+                <String, Object?>{
+                  'file': sanitizeText(ev.file),
+                  'line': ev.line,
+                },
+            ],
+          }..removeWhere((_, v) => v == null),
+        );
       }
       return;
     }
 
-    for (final rawFind in readMapList(atlas.map, 'find')) {
+    for (final rawFind in readMapList(view.map, 'find')) {
       final file = readString(rawFind, 'f') ?? '';
       final line = readInt(rawFind, 'l') ?? 0;
       _recordKnownFile(file);
@@ -377,8 +413,8 @@ class AtlasIndex {
     final importCyclesCount = rawFc is List ? rawFc.length : 0;
     final rawAc = atlas.code['ac'];
     final areaCyclesCount = rawAc is List ? rawAc.length : 0;
-    final violCount = readInt(atlas.code, 'nviol') ??
-        readMapList(atlas.code, 'viol').length;
+    final violCount =
+        readInt(atlas.code, 'nviol') ?? readMapList(atlas.code, 'viol').length;
 
     final response = <String, Object?>{
       'project': <String, Object?>{
@@ -412,11 +448,15 @@ class AtlasIndex {
       },
       'areas': areas,
       'layers': layers,
-      if (atlas.map['has'] != null)
-        'platforms': sanitizeJsonValue(atlas.map['has']),
-      if (atlas.map['i18n'] != null)
-        'i18n': sanitizeJsonValue(atlas.map['i18n']),
+      if (view.map['has'] != null)
+        'platforms': sanitizeJsonValue(view.map['has']),
+      if (view.map['i18n'] != null) 'i18n': sanitizeJsonValue(view.map['i18n']),
       'coverage': _expandCoverage(),
+      if (!view.isEmpty)
+        'projectLayer': <String, Object?>{
+          ...view.status.toJson(),
+          'problems': view.problems.length,
+        },
       'truncated': false,
       'stale': isMapStaleForFiles(atlas, projectRoot, const <String>[]),
     };
@@ -424,15 +464,59 @@ class AtlasIndex {
     return _enforceBudgetOnMap(response);
   }
 
+  /// Resolved and total of each category.
+  Map<String, Object?> coverage() => _expandCoverage();
+
+  /// What the scan found but could not resolve, in file order. Each entry has
+  /// `gap` (`navigation`, `api` or `trigger`), `file`, `line` and `text`.
+  /// [isUnresolvedUrl] says whether a request address is unreadable.
+  List<Map<String, Object?>> gaps({
+    required bool Function(String url) isUnresolvedUrl,
+  }) {
+    Map<String, Object?> gap(
+      String kind,
+      Map<String, Object?> item,
+      Object? text,
+    ) => <String, Object?>{
+      'gap': kind,
+      'file': item['file'],
+      if (item['line'] != null) 'line': item['line'],
+      'widget': ?item['widget'],
+      'text': ?text,
+    };
+    final result = <Map<String, Object?>>[
+      for (final item in _unresolved)
+        gap('navigation', item, item['sourceText']),
+      for (final item in _apiCalls)
+        if (isUnresolvedUrl(item['url'] as String? ?? ''))
+          gap('api', item, item['url']),
+      for (final item in _triggers)
+        if (item['trace'] == null) gap('trigger', item, item['callback']),
+    ];
+    return result..sort((a, b) {
+      final file = '${a['file']}'.compareTo('${b['file']}');
+      if (file != 0) return file;
+      return (a['line'] as int? ?? 0).compareTo(b['line'] as int? ?? 0);
+    });
+  }
+
   /// Lists items of a specific [kind], optionally filtered by [area] and [text].
   Map<String, Object?> listItems({
     required String kind,
     String? area,
     String? text,
+    bool newSinceBaseline = false,
     int limit = 50,
     String? cursor,
   }) {
-    final items = _itemsForKind(kind);
+    if (newSinceBaseline && kind != 'findings') {
+      throw const ToolInputException(
+        '"newSinceBaseline" only applies to kind "findings".',
+      );
+    }
+    final items = newSinceBaseline
+        ? _findingsSinceBaseline()
+        : _itemsForKind(kind);
     final areaLower = area?.trim().toLowerCase();
     final textLower = text?.trim().toLowerCase();
 
@@ -452,24 +536,48 @@ class AtlasIndex {
       envelopeBuilder: (page, truncated, nextCursor) => <String, Object?>{
         'kind': kind,
         'totalMatched': filtered.length,
+        if (kind == 'findings' && !view.isEmpty)
+          'suppressed': view.status.suppressed,
+        if (newSinceBaseline) 'baseline': defaultBaselineName,
         'count': page.length,
         'items': page,
         'truncated': truncated,
         'nextCursor': ?nextCursor,
-        'stale': isMapStaleForFiles(
-          atlas,
-          projectRoot,
-          _filesFromItems(page),
-        ),
+        'stale': isMapStaleForFiles(atlas, projectRoot, _filesFromItems(page)),
       },
     );
   }
 
+  /// The findings the default baseline file of the project does not cover.
+  List<Map<String, Object?>> _findingsSinceBaseline() {
+    final path = p.join(projectRoot, defaultBaselineName);
+    final type = FileSystemEntity.typeSync(path, followLinks: false);
+    if (type != FileSystemEntityType.file) {
+      throw const ToolInputException(
+        'No baseline: $defaultBaselineName is not a file in the project root. '
+        'Create it with: flutter_atlas check --write-baseline',
+      );
+    }
+    final Baseline baseline;
+    try {
+      baseline = Baseline.load(path);
+    } on AtlasException {
+      throw const ToolInputException(
+        '$defaultBaselineName cannot be read as a baseline. Create it again '
+        'with: flutter_atlas check --write-baseline',
+      );
+    }
+    final fresh = Set<Finding>.identity()
+      ..addAll(baseline.newFindings(view.findings));
+    // [_findings] keeps the order of the view's findings.
+    return <Map<String, Object?>>[
+      for (var i = 0; i < view.findings.length; i++)
+        if (fresh.contains(view.findings[i])) _findings[i],
+    ];
+  }
+
   /// Retrieves a single expanded item by [kind] and [id].
-  Map<String, Object?> getItem({
-    required String kind,
-    required String id,
-  }) {
+  Map<String, Object?> getItem({required String kind, required String id}) {
     final items = _itemsForKind(kind);
     final trimmedId = id.trim();
     if (trimmedId.isEmpty) {
@@ -560,20 +668,13 @@ class AtlasIndex {
         'results': page,
         'truncated': truncated,
         'nextCursor': ?nextCursor,
-        'stale': isMapStaleForFiles(
-          atlas,
-          projectRoot,
-          _filesFromItems(page),
-        ),
+        'stale': isMapStaleForFiles(atlas, projectRoot, _filesFromItems(page)),
       },
     );
   }
 
   /// Returns everything mapped inside a single [file].
-  Map<String, Object?> findByFile({
-    required String file,
-    String? cursor,
-  }) {
+  Map<String, Object?> findByFile({required String file, String? cursor}) {
     final safePath = resolveSafeProjectPath(
       projectRoot: projectRoot,
       inputPath: file,
@@ -608,38 +709,47 @@ class AtlasIndex {
       }
     }
 
-    final classes =
-        _classes.where((c) => c['file'] == relPath).toList(growable: false);
-    final screens =
-        _screens.where((s) => s['file'] == relPath).toList(growable: false);
-    final edges =
-        _edges.where((e) => e['file'] == relPath).toList(growable: false);
+    final classes = _classes
+        .where((c) => c['file'] == relPath)
+        .toList(growable: false);
+    final screens = _screens
+        .where((s) => s['file'] == relPath)
+        .toList(growable: false);
+    final edges = _edges
+        .where((e) => e['file'] == relPath)
+        .toList(growable: false);
     final stateHolders = _stateHolders
         .where((g) => g['file'] == relPath)
         .toList(growable: false);
-    final triggers =
-        _triggers.where((t) => t['file'] == relPath).toList(growable: false);
+    final triggers = _triggers
+        .where((t) => t['file'] == relPath)
+        .toList(growable: false);
     final reactive = <Map<String, Object?>>[
       for (final list in _reactiveListeners.values)
         for (final item in list)
           if (item['file'] == relPath) item,
     ];
-    final apiCalls =
-        _apiCalls.where((a) => a['file'] == relPath).toList(growable: false);
+    final apiCalls = _apiCalls
+        .where((a) => a['file'] == relPath)
+        .toList(growable: false);
     final storageCalls = _storageCalls
         .where((s) => s['file'] == relPath)
         .toList(growable: false);
-    final models =
-        _models.where((m) => m['file'] == relPath).toList(growable: false);
-    final overlays =
-        _overlays.where((o) => o['file'] == relPath).toList(growable: false);
+    final models = _models
+        .where((m) => m['file'] == relPath)
+        .toList(growable: false);
+    final overlays = _overlays
+        .where((o) => o['file'] == relPath)
+        .toList(growable: false);
     final hardcoded = _hardcodedTexts
         .where((h) => h['file'] == relPath)
         .toList(growable: false);
-    final findings =
-        _findings.where((f) => f['file'] == relPath).toList(growable: false);
-    final unresolved =
-        _unresolved.where((u) => u['file'] == relPath).toList(growable: false);
+    final findings = _findings
+        .where((f) => f['file'] == relPath)
+        .toList(growable: false);
+    final unresolved = _unresolved
+        .where((u) => u['file'] == relPath)
+        .toList(growable: false);
 
     final stale = isMapStaleForFiles(atlas, projectRoot, <String>[relPath]);
 
@@ -866,11 +976,7 @@ class AtlasIndex {
           'selfLoops': _selfLoops,
         'truncated': truncated,
         'nextCursor': ?nextCursor,
-        'stale': isMapStaleForFiles(
-          atlas,
-          projectRoot,
-          _filesFromItems(page),
-        ),
+        'stale': isMapStaleForFiles(atlas, projectRoot, _filesFromItems(page)),
       },
     );
   }
@@ -974,7 +1080,9 @@ class AtlasIndex {
     final relPath = safePath.relativePath;
     final idx = _fileIndexByPath[relPath];
     if (idx == null) {
-      throw ToolInputException('File "$relPath" is not in the scanned code map.');
+      throw ToolInputException(
+        'File "$relPath" is not in the scanned code map.',
+      );
     }
 
     final clampedDepth = maxDepth.clamp(1, 50);
@@ -1047,10 +1155,7 @@ class AtlasIndex {
   }
 
   /// Returns per-category coverage and unresolved items.
-  Map<String, Object?> listGaps({
-    int limit = 50,
-    String? cursor,
-  }) {
+  Map<String, Object?> listGaps({int limit = 50, String? cursor}) {
     final offset = _parseCursor(cursor, _unresolved.length);
     final clampedLimit = limit.clamp(1, 200);
 
@@ -1147,10 +1252,7 @@ class AtlasIndex {
         maxLength: maxEvidenceLineLength,
         singleLine: false,
       );
-      extracted.add(<String, Object?>{
-        'line': ln,
-        'text': sanitized,
-      });
+      extracted.add(<String, Object?>{'line': ln, 'text': sanitized});
     }
 
     final stale = isMapStaleForFiles(atlas, projectRoot, <String>[relPath]);
@@ -1227,17 +1329,13 @@ class AtlasIndex {
         'notes': page,
         'truncated': truncated,
         'nextCursor': ?nextCursor,
-        'stale': isMapStaleForFiles(
-          atlas,
-          projectRoot,
-          _filesFromItems(page),
-        ),
+        'stale': isMapStaleForFiles(atlas, projectRoot, _filesFromItems(page)),
       },
     );
   }
 
   Map<String, Object?> _expandCoverage() {
-    final rawCov = atlas.map['cov'];
+    final rawCov = view.map['cov'];
     if (rawCov is! Map) {
       return const <String, Object?>{};
     }
@@ -1251,6 +1349,8 @@ class AtlasIndex {
         out[key] = <String, Object?>{
           'resolved': resolved,
           'total': total,
+          if ((view.coverage[key]?.byOverride ?? 0) > 0)
+            'byOverride': view.coverage[key]!.byOverride,
         };
       } else if (val is num) {
         out[key] = <String, Object?>{'total': val.toInt()};
@@ -1316,7 +1416,11 @@ class AtlasIndex {
     return _findMatchField(item, textLower) != null;
   }
 
-  String? _findMatchField(Object? value, String queryLower, [String path = '']) {
+  String? _findMatchField(
+    Object? value,
+    String queryLower, [
+    String path = '',
+  ]) {
     if (value is String) {
       return value.toLowerCase().contains(queryLower) ? path : null;
     }
@@ -1350,6 +1454,9 @@ class AtlasIndex {
           if (item['area'] != null) 'area': item['area'],
           'file': item['file'],
           if (item['line'] != null) 'line': item['line'],
+          if (item['source'] != null) 'source': item['source'],
+          if (item['overrideReason'] != null)
+            'overrideReason': item['overrideReason'],
         };
       case 'state':
         return <String, Object?>{
@@ -1425,8 +1532,7 @@ class AtlasIndex {
             .where((t) => t['stateHolder'] == name)
             .toList(growable: false),
         'reactiveListeners': <Map<String, Object?>>[
-          for (final st in states)
-            ...?_reactiveListeners[st],
+          for (final st in states) ...?_reactiveListeners[st],
         ],
       };
     }
@@ -1452,7 +1558,9 @@ class AtlasIndex {
         })) {
       matched.add('widget');
     }
-    return matched.isEmpty ? const <String>['screen', 'widget', 'state', 'api'] : matched;
+    return matched.isEmpty
+        ? const <String>['screen', 'widget', 'state', 'api']
+        : matched;
   }
 
   bool _matchesAnyApi(String target) {
@@ -1532,10 +1640,7 @@ class AtlasIndex {
         if (ext['toScreen'] == screenId) {
           final f = ext['file'] as String? ?? '';
           if (f.isNotEmpty) involvedFiles.add(f);
-          backwardFlows.add(<String, Object?>{
-            'kind': 'external_open',
-            ...ext,
-          });
+          backwardFlows.add(<String, Object?>{'kind': 'external_open', ...ext});
         }
       }
     }
@@ -1634,7 +1739,8 @@ class AtlasIndex {
 
       final states = (holder['states'] as List<String>?) ?? const <String>[];
       for (final st in states) {
-        for (final listener in _reactiveListeners[st] ?? const <Map<String, Object?>>[]) {
+        for (final listener
+            in _reactiveListeners[st] ?? const <Map<String, Object?>>[]) {
           final f = listener['file'] as String? ?? '';
           if (f.isNotEmpty) involvedFiles.add(f);
           forwardFlows.add(<String, Object?>{
@@ -1687,16 +1793,21 @@ class AtlasIndex {
     required List<Map<String, Object?>> backwardFlows,
     required Set<String> involvedFiles,
   }) {
-    final matchingApis =
-        _apiCalls.where((a) => _apiMatchesTarget(a, target)).toList();
+    final matchingApis = _apiCalls
+        .where((a) => _apiMatchesTarget(a, target))
+        .toList();
 
     if (includeForward) {
       for (final api in matchingApis) {
         final f = api['file'] as String? ?? '';
         if (f.isNotEmpty) involvedFiles.add(f);
+        final request = _modelShape(api['requestModel'], involvedFiles);
+        final response = _modelShape(api['responseModel'], involvedFiles);
         forwardFlows.add(<String, Object?>{
           'kind': 'api_endpoint',
           ...api,
+          'request': ?request,
+          'response': ?response,
         });
       }
     }
@@ -1722,6 +1833,25 @@ class AtlasIndex {
         }
       }
     }
+  }
+
+  /// Where the model named by [type] (also `List<Order>?`) is declared and
+  /// what it holds, or null when the map has no such model.
+  Map<String, Object?>? _modelShape(Object? type, Set<String> involvedFiles) {
+    if (type is! String) return null;
+    var name = type.replaceAll('?', '');
+    while (name.startsWith('List<') && name.endsWith('>')) {
+      name = name.substring('List<'.length, name.length - 1);
+    }
+    final model = _models.where((m) => m['name'] == name).firstOrNull;
+    if (model == null) return null;
+    involvedFiles.add(model['file']! as String);
+    return <String, Object?>{
+      'model': name,
+      'file': model['file'],
+      if (model['line'] != null) 'line': model['line'],
+      'fields': model['fields'] ?? const <Map<String, Object?>>[],
+    };
   }
 
   bool _traceReachesApi(Map<String, Object?> node, String target) {
@@ -1750,10 +1880,7 @@ class AtlasIndex {
     final flattened = <Map<String, Object?>>[];
     for (final entry in sections.entries) {
       for (final item in entry.value) {
-        flattened.add(<String, Object?>{
-          'section': entry.key,
-          ...item,
-        });
+        flattened.add(<String, Object?>{'section': entry.key, ...item});
       }
     }
     final offset = _parseCursor(cursor, flattened.length);
@@ -1782,7 +1909,8 @@ class AtlasIndex {
       List<Map<String, Object?>> page,
       bool truncated,
       String? nextCursor,
-    ) envelopeBuilder,
+    )
+    envelopeBuilder,
   }) {
     final page = <Map<String, Object?>>[];
     final maxEnd = math.min(items.length, offset + limit);
@@ -1791,7 +1919,8 @@ class AtlasIndex {
     for (var i = offset; i < maxEnd; i++) {
       final candidate = items[i];
       final itemJsonLen = jsonEncode(candidate).length + 1;
-      if (page.isNotEmpty && estimatedLength + itemJsonLen > _targetPackedChars) {
+      if (page.isNotEmpty &&
+          estimatedLength + itemJsonLen > _targetPackedChars) {
         break;
       }
       page.add(candidate);
@@ -1832,11 +1961,7 @@ class AtlasIndex {
     }
 
     final hasMore = offset < items.length;
-    return envelopeBuilder(
-      page,
-      hasMore,
-      hasMore ? '$offset' : null,
-    );
+    return envelopeBuilder(page, hasMore, hasMore ? '$offset' : null);
   }
 
   Map<String, Object?> _shrinkOversizedItem(Map<String, Object?> item) {

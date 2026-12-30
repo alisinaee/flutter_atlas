@@ -68,9 +68,7 @@ DialogHelpers findDialogHelpers(
         final call = analysis.calls.callAt(node);
         if (call == null) continue;
         final targets = analysis.calls.targets(call);
-        final nested = [
-          for (final t in targets) ?helpers[t.node],
-        ];
+        final nested = [for (final t in targets) ?helpers[t.node]];
         final kind = targets.isEmpty
             ? kindOf(call.name, call.target?.toSource() ?? '')
             : nested.firstOrNull?.kind;
@@ -80,8 +78,10 @@ DialogHelpers findDialogHelpers(
         if ((kind == 'message' || forwarded != null) &&
             _isBrief(function) &&
             _textParameter(function, node) != null) {
-          messages[function.node] =
-              (inner: forwarded?.inner ?? node, function: function);
+          messages[function.node] = (
+            inner: forwarded?.inner ?? node,
+            function: function,
+          );
         }
         // Whether a helper's message is one or many is a matter of taste:
         // messages are listed where they are written.
@@ -117,8 +117,10 @@ DialogHelpers findDialogHelpers(
   }
 
   for (final MapEntry(key: node, value: message) in messages.entries) {
-    result.messages[place(message.inner)] =
-        (name: message.function.name, at: message.inner);
+    result.messages[place(message.inner)] = (
+      name: message.function.name,
+      at: message.inner,
+    );
     for (final call in analysis.calls.callersOf(node)) {
       final caller = project.enclosingFunction(call.node)?.node;
       // A helper passing the text on is listed through its own callers.
@@ -128,12 +130,12 @@ DialogHelpers findDialogHelpers(
       result.hidden.add(place(call.node));
       // A helper passing its own text on is listed through its callers.
       final outer = messages[caller];
-      if (outer != null &&
-          _textParameter(outer.function, call.node) != null) {
+      if (outer != null && _textParameter(outer.function, call.node) != null) {
         continue;
       }
-      (result.by[place(message.inner)] ??= [])
-          .add(seen(call, message.function, message.function.body!));
+      (result.by[place(message.inner)] ??= []).add(
+        seen(call, message.function, message.function.body!),
+      );
     }
   }
   for (final MapEntry(key: node, value: calls) in callers.entries) {
@@ -187,8 +189,9 @@ FormalParameter? _textParameter(FunctionInfo function, AstNode shown) {
 String? _textGiven(FunctionInfo function, AstNode shown, Call call) {
   final parameter = _textParameter(function, shown);
   if (parameter == null) return null;
-  final value =
-      const Env().bind(function.node, call).argument(parameter, function.node);
+  final value = const Env()
+      .bind(function.node, call)
+      .argument(parameter, function.node);
   final text = value.argument;
   if (text == null) return null;
   if (text is SimpleStringLiteral) return text.value;

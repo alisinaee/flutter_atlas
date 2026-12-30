@@ -257,10 +257,7 @@ class OpIr {
 
   /// Serializes this operation into a JSON-compatible map.
   Map<String, Object?> toJson() {
-    final map = <String, Object?>{
-      'n': name,
-      't': target,
-    };
+    final map = <String, Object?>{'n': name, 't': target};
     if (typeArguments != null) map['ta'] = typeArguments;
     if (isNew) map['new'] = true;
     if (hasStringSlot) map['s'] = stringValue;
@@ -313,10 +310,7 @@ class VarIr {
 
   /// Serializes this variable IR into a JSON-compatible map.
   Map<String, Object?> toJson() {
-    final map = <String, Object?>{
-      'n': name,
-      's': stringValue,
-    };
+    final map = <String, Object?>{'n': name, 's': stringValue};
     if (includeSourceAndType) {
       map['src'] = source;
       map['t'] = typeName;

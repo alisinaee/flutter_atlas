@@ -20,7 +20,8 @@ void main() {
 
   test('a call on another receiver is not the wrapper', () {
     final map = mapOfProject({
-      'lib/repo.dart': '''
+      'lib/repo.dart':
+          '''
 import 'package:dio/dio.dart';
 
 class RoomRepository {
@@ -29,7 +30,8 @@ class RoomRepository {
 $wrappers
 }
 ''',
-      'lib/main.dart': '''
+      'lib/main.dart':
+          '''
 import 'repo.dart';
 
 void main() {

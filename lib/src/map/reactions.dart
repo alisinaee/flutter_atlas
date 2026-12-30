@@ -39,15 +39,16 @@ Map<String, List<StateUiReaction>> extractStateReactions(SymbolIndex index) {
             op.name.isNotEmpty &&
             op.name[0] != '#' &&
             _isLowerAscii(op.name.codeUnitAt(0))) {
-          final prefix =
-              op.target == 'EasyLoading' ? '${op.target}.' : '';
+          final prefix = op.target == 'EasyLoading' ? '${op.target}.' : '';
           final statusArg = nonEmpty(op.namedStrings['status']);
           final suffix = statusArg != null
               ? '("$statusArg")'
               : nonEmpty(op.stringLiteral) != null
-                  ? '("${op.stringLiteral}")'
-                  : '(${takePrefix(op.positionalArgs.isNotEmpty ? op.positionalArgs.first : '', 44)})';
-          raw.putIfAbsent(stateName, () => <StateUiReaction>[]).add(
+              ? '("${op.stringLiteral}")'
+              : '(${takePrefix(op.positionalArgs.isNotEmpty ? op.positionalArgs.first : '', 44)})';
+          raw
+              .putIfAbsent(stateName, () => <StateUiReaction>[])
+              .add(
                 StateUiReaction(
                   widget: widget,
                   action: '$prefix${op.name}$suffix',
@@ -56,8 +57,11 @@ Map<String, List<StateUiReaction>> extractStateReactions(SymbolIndex index) {
                 ),
               );
         } else if (on.endsWith('.builder') &&
-            (index.widgets.contains(op.name) || leafWidgets.contains(op.name))) {
-          raw.putIfAbsent(stateName, () => <StateUiReaction>[]).add(
+            (index.widgets.contains(op.name) ||
+                leafWidgets.contains(op.name))) {
+          raw
+              .putIfAbsent(stateName, () => <StateUiReaction>[])
+              .add(
                 StateUiReaction(
                   widget: widget,
                   action: 'shows ${op.name}',

@@ -1,6 +1,26 @@
   /* ---------- texts studio: RTL/LTR-safe cards, inline locale comparison, zero-jank search */
   function viewTexts(main) {
     appendAll(main, makeSectionHead('Texts', 'Every text people see in the app, with translations, keys, copy actions, and exact source locations.'));
+    const omitted = asArray((X.texts || {}).omitted);
+    if (omitted.length) {
+      appendAll(main, el('p', { class: 'mut' },
+        countLabel(omitted.length, 'language') + ' left out of this report: ',
+        el('code', {}, omitted.join(', ')),
+        '. Scan again without --languages to include ' + (omitted.length > 1 ? 'them' : 'it') + '.'));
+    }
+    const unreadable = asArray((X.texts || {}).unres);
+    if (unreadable.length) {
+      appendAll(main, el('details', { class: 'langs-summary' },
+        el('summary', {},
+          'Translations that could not be read',
+          el('span', { class: 'badge warn' }, String(unreadable.length))
+        ),
+        el('div', { class: 'langs-summary-body' },
+          el('ul', {}, unreadable.map(function (entry) {
+            return el('li', {}, makeSourceLink(entry.f, entry.l), ' ', entry.why);
+          }))
+        )));
+    }
     if (!TEXTS.length) {
       appendAll(main, el('div', { class: 'empty-state' }, 'No texts were found in this project.'));
       return;

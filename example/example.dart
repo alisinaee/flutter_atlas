@@ -7,14 +7,24 @@ Future<void> main(List<String> args) async {
   final projectDir = args.isNotEmpty ? args.first : '.';
   final atlas = await scanProject(projectDir);
 
-  final screens = (atlas.map['screens'] as List?)?.length ?? 0;
-  final apis = (atlas.map['api'] as List?)?.length ?? 0;
+  final view = AtlasView(atlas);
   stdout.writeln(
-    'Scanned ${atlas.meta.name}: $screens screens, $apis API calls, '
-    '${atlas.findings.length} findings.',
+    'Scanned ${atlas.meta.name}: ${view.screens.length} screens, '
+    '${view.apiCalls.length} API calls, ${view.findings.length} findings.',
   );
 
-  final html = renderHtml(atlas, projectRoot: Directory(projectDir).absolute.path);
+  // An architecture test: the domain layer does not import the data layer.
+  for (final leak in view.imports) {
+    if (leak.from.layer == 'domain' && leak.to.layer == 'data') {
+      stderr.writeln('${leak.from.path} imports ${leak.to.path}');
+      exitCode = 1;
+    }
+  }
+
+  final html = renderHtml(
+    atlas,
+    projectRoot: Directory(projectDir).absolute.path,
+  );
   final outFile = File('.flutter_atlas/atlas.html');
   outFile.parent.createSync(recursive: true);
   outFile.writeAsStringSync(html);

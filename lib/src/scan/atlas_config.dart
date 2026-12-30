@@ -5,19 +5,31 @@ import 'package:path/path.dart' as p;
 import 'package:yaml/yaml.dart';
 
 import '../health/health.dart';
+import '../health/import_selector.dart';
+import '../map/project_adapters.dart';
 import 'atlas_exception.dart';
+import 'config_sections.dart';
+
+export '../health/rule_limits.dart' show DenyImport;
+export '../map/project_adapters.dart';
 
 /// Name of the optional configuration file in the project root.
 const String configFileName = 'flutter_atlas.yaml';
 
-const Set<String> _knownKeys = {'name', 'exclude', 'areas', 'layers', 'rules'};
+/// The largest configuration file that is read.
+const int _maxConfigBytes = 256 * 1024;
 
-const Set<String> _knownLayers = {
-  'interface',
-  'logic',
-  'domain',
-  'data',
-  'shared',
+const Set<String> _knownKeys = {
+  'name',
+  'exclude',
+  'areas',
+  'layers',
+  'rules',
+  ...adapterKeys,
+  'deny_imports',
+  'max_import_cycles',
+  'min_translation_coverage',
+  'panel',
 };
 
 /// A file pattern and the value it assigns, such as an area name.
@@ -29,6 +41,25 @@ class PathOverride {
   final Glob _glob;
 
   bool matches(String file) => _glob.matches(file);
+}
+
+/// The `panel` settings of the report.
+class PanelSettings {
+  /// Creates panel settings; the defaults change nothing.
+  const PanelSettings({
+    this.landing,
+    this.hiddenTabs = const [],
+    this.order = const [],
+  });
+
+  /// The tab the report opens on.
+  final String? landing;
+
+  /// Tabs left out of the sidebar.
+  final List<String> hiddenTabs;
+
+  /// Tab order within the sidebar groups.
+  final List<String> order;
 }
 
 /// Settings read from `flutter_atlas.yaml`.
@@ -48,6 +79,11 @@ class AtlasConfig {
     this.layers = const [],
     this.disabledRules = const {},
     this.warnings = const [],
+    this.adapters = const ProjectAdapters(),
+    this.denyImports = const [],
+    this.maxImportCycles,
+    this.minTranslationCoverage,
+    this.panel = const PanelSettings(),
   }) : exclude = [for (final pattern in exclude) PathOverride(pattern, '')];
 
   /// Display name that replaces the one in `pubspec.yaml`.
@@ -68,6 +104,21 @@ class AtlasConfig {
   /// Problems found in the file that did not stop the scan.
   final List<String> warnings;
 
+  /// Project helpers the scanner is told about.
+  final ProjectAdapters adapters;
+
+  /// Imports that are not allowed.
+  final List<DenyImport> denyImports;
+
+  /// Limit for the import-loop rule.
+  final int? maxImportCycles;
+
+  /// Share of translated texts, in percent, below which it is reported.
+  final num? minTranslationCoverage;
+
+  /// Settings of the report.
+  final PanelSettings panel;
+
   bool isExcluded(String file) => exclude.any((entry) => entry.matches(file));
 
   String? areaOf(String file) => _lookUp(areas, file);
@@ -84,8 +135,19 @@ class AtlasConfig {
   /// Reads the configuration of [projectRoot]; defaults when there is no file.
   static AtlasConfig load(String projectRoot) {
     final file = File(p.join(projectRoot, configFileName));
+    // A scanned project must not make the scan read a file elsewhere.
+    if (FileSystemEntity.isLinkSync(file.path)) {
+      throw const AtlasException(
+        '$configFileName is a symbolic link. Replace it with a regular file.',
+      );
+    }
     if (!file.existsSync()) return AtlasConfig();
     try {
+      if (file.lengthSync() > _maxConfigBytes) {
+        throw const AtlasException(
+          '$configFileName is over 256 KB. Make it smaller and run again.',
+        );
+      }
       return parse(file.readAsStringSync());
     } on YamlException catch (error) {
       throw AtlasException(
@@ -124,9 +186,20 @@ class AtlasConfig {
         'layers',
         document['layers'],
         warnings,
-        allowed: _knownLayers,
+        allowed: architectureLayers,
       ),
       disabledRules: _readDisabledRules(document['rules'], warnings),
+      adapters: readAdapters(document, warnings),
+      denyImports: readDenyImports(document['deny_imports'], warnings),
+      maxImportCycles: readMaxImportCycles(
+        document['max_import_cycles'],
+        warnings,
+      ),
+      minTranslationCoverage: readMinTranslationCoverage(
+        document['min_translation_coverage'],
+        warnings,
+      ),
+      panel: readPanel(document['panel'], warnings),
       warnings: warnings,
     );
   }

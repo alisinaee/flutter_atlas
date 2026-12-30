@@ -22,6 +22,7 @@ const List<String> _jsFiles = [
   'web/js/07-texts-view.js',
   'web/js/08-data-views.js',
   'web/js/09-code-quality-views.js',
+  'web/js/09-custom-views.js',
   'web/js/10-router.js',
 ];
 
@@ -76,6 +77,7 @@ String generateAssetsDart({
   final buf = StringBuffer()
     ..writeln('// GENERATED CODE - DO NOT EDIT BY HAND.')
     ..writeln('// Run: dart run tool/embed_assets.dart')
+    ..writeln('// dart format off')
     ..writeln()
     ..writeln('/// Template HTML for the self-contained project map report.')
     ..writeln('const String reportHtmlTemplate =')

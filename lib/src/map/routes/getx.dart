@@ -10,12 +10,14 @@ void readGetX(RouteTable table) {
     final page = call.named('page');
     if (name == null || page == null) continue;
     final path = table.analysis.evaluator.text(name).text;
-    table.add(RouteEntry(
-      screens: table.finder.find(page).screens,
-      system: 'getx',
-      at: call.node,
-      path: path,
-      name: path,
-    ));
+    table.add(
+      RouteEntry(
+        screens: table.finder.find(page).screens,
+        system: 'getx',
+        at: call.node,
+        path: path,
+        name: path,
+      ),
+    );
   }
 }

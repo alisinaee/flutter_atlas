@@ -50,21 +50,24 @@ class HomeScreen extends StatelessWidget {
 ''',
     });
 
-    expect([
-      for (final o in listOf(map, 'ovl')) '${o['l']} ${o['k']}',
-    ]..sort((a, b) => int.parse(a.split(' ')[0])
-        .compareTo(int.parse(b.split(' ')[0]))), [
-      '9 sheet',
-      '14 picker',
-      '19 message',
-      '21 message',
-      '24 message',
-      '30 menu',
-      '31 menu',
-      '32 menu',
-      '33 menu',
-      '35 dialog',
-      '38 dialog',
-    ]);
+    expect(
+      [for (final o in listOf(map, 'ovl')) '${o['l']} ${o['k']}']..sort(
+        (a, b) =>
+            int.parse(a.split(' ')[0]).compareTo(int.parse(b.split(' ')[0])),
+      ),
+      [
+        '9 sheet',
+        '14 picker',
+        '19 message',
+        '21 message',
+        '24 message',
+        '30 menu',
+        '31 menu',
+        '32 menu',
+        '33 menu',
+        '35 dialog',
+        '38 dialog',
+      ],
+    );
   });
 }

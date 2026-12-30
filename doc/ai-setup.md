@@ -8,6 +8,16 @@ flutter_atlas scan
 
 `flutter_atlas init-ai` prints these settings. `flutter_atlas init-ai --write --tool <name>` creates or extends the project file (`claude`, `codex`, `antigravity`, `cursor`, `vscode`, `opencode`, `gemini`) and never replaces an existing file or key. Settings in your home folder are not written.
 
+## Tools
+
+The server has 15 tools. All only read the project, except `rescan` (writes `.flutter_atlas/atlas.json`) and `add_note` (writes `.flutter_atlas/notes.json`). None writes `flutter_atlas.yaml` or `flutter_atlas/`: the agent edits those files itself.
+
+- Query the map: `overview`, `list_items`, `get_item`, `search_map`, `find_by_file`, `trace_links`, `navigation_graph`, `impact_of_file`, `list_gaps`, `get_evidence`.
+- Improve the map: `explain_line` says why a call on a line was or was not recognised; `validate_project_layer` lists what is wrong in the configuration, overrides and views.
+- Maintain: `rescan`, `add_note`, `list_notes`.
+
+Answers include the project layer (overrides are labelled, suppressed findings are left out) and pick up edits to it on the next call. The scanned map itself, and with it the effect of `flutter_atlas.yaml` on screens, calls and findings, changes only after `rescan` (or a restart after `flutter_atlas scan`).
+
 ## Claude Code (Verified)
 
 Install the plugin in `ai/` (server and skill), through the marketplace file at the repository root:

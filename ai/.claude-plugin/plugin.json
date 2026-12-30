@@ -1,7 +1,7 @@
 {
   "name": "flutter-atlas",
   "displayName": "Flutter Atlas",
-  "version": "0.1.0-dev.1",
+  "version": "0.1.0",
   "description": "Static Flutter project map MCP server and skill for querying screens, navigation, state, API calls, storage, impact, and findings with file:line evidence.",
   "license": "MIT",
   "keywords": [

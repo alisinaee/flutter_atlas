@@ -9,7 +9,9 @@ import '../ir/ast_helpers.dart';
 import 'actions.dart';
 import 'api_calls.dart';
 import 'ir_types.dart';
+import 'project_adapters.dart';
 import 'state_holders.dart';
+import 'state_source.dart';
 import 'storage.dart';
 import 'symbol_index.dart';
 
@@ -185,8 +187,21 @@ StateAnalysis analyzeState({
   required List<StorageOp> storageOps,
   required Analysis analysis,
   required UserActions actions,
+  List<StateAdapter> stateBases = const [],
+  List<StateSource> sources = const [],
 }) {
-  final (logic, events) = extractLogicAndEvents(index, analysis.project);
+  final (logic, events) = extractLogicAndEvents(
+    index,
+    analysis.project,
+    stateBases,
+  );
+  for (final source in sources) {
+    for (final holder in source.holders) {
+      logic.putIfAbsent(holder.name, () => holder);
+    }
+  }
+  final methodWrites = {for (final source in sources) ...source.methodWrites};
+  _addEmits(logic, methodWrites);
 
   final storageBySite = <(String, int), StorageOp>{};
   for (final s in storageOps) {
@@ -214,50 +229,54 @@ StateAnalysis analyzeState({
     final nextSeen = {...seen, (resolvedClass, methodName)};
     final children = <TraceStep>[];
     final hasNonEmptySuper = nonEmpty((cls.superclass ?? '').trim()) != null;
-    final logicKind =
-        (hasNonEmptySuper && logic.containsKey(resolvedClass))
-            ? logic[resolvedClass]!.kind
-            : null;
+    final logicKind = (hasNonEmptySuper && logic.containsKey(resolvedClass))
+        ? logic[resolvedClass]!.kind
+        : null;
 
     for (final op in method.ops) {
       final opName = op.name;
       if (opName == 'emit') {
-        final rawArg =
-            op.positionalArgs.isNotEmpty ? op.positionalArgs.first : '?';
-        final rawSrc =
-            op.positionalArgs.isNotEmpty ? op.positionalArgs.first : '';
-        children.add(TraceEmitStep(
-          emit: SymbolIndex.baseType(stripConstAndParens(rawArg)),
-          line: op.line,
-          condition: nonEmpty(op.condition),
-          source: rawSrc,
-        ));
+        final rawArg = op.positionalArgs.isNotEmpty
+            ? op.positionalArgs.first
+            : '?';
+        final rawSrc = op.positionalArgs.isNotEmpty
+            ? op.positionalArgs.first
+            : '';
+        children.add(
+          TraceEmitStep(
+            emit: SymbolIndex.baseType(stripConstAndParens(rawArg)),
+            line: op.line,
+            condition: nonEmpty(op.condition),
+            source: rawSrc,
+          ),
+        );
       } else if (opName == '#set' && logic.containsKey(resolvedClass)) {
-        children.add(TraceEmitStep(
-          emit: 'state = ${op.stringLiteral ?? ''}',
-          line: op.line,
-          condition: op.condition,
-        ));
+        children.add(
+          TraceEmitStep(
+            emit: 'state = ${op.stringLiteral ?? ''}',
+            line: op.line,
+            condition: op.condition,
+          ),
+        );
       } else if (opName == '#catch') {
-        children.add(TraceCatchStep(
-          caught: op.stringLiteral ?? '',
-          line: op.line,
-        ));
+        children.add(
+          TraceCatchStep(caught: op.stringLiteral ?? '', line: op.line),
+        );
       } else if (opName == '#throw') {
-        children.add(TraceThrowStep(
-          thrown: op.stringLiteral ?? '',
-          line: op.line,
-          condition: op.condition,
-        ));
+        children.add(
+          TraceThrowStep(
+            thrown: op.stringLiteral ?? '',
+            line: op.line,
+            condition: op.condition,
+          ),
+        );
       } else if (apiCalls[(resolvedClass, methodName, op.line)]
           case final api?) {
         if (!children.any((c) => c is TraceApiStep && c.api == api)) {
           children.add(TraceApiStep(api: api));
         }
       } else if (storageBySite[(cls.file, op.line)] case final storage?) {
-        if (!children.any(
-          (c) => c is TraceStoreStep && c.storage == storage,
-        )) {
+        if (!children.any((c) => c is TraceStoreStep && c.storage == storage)) {
           children.add(TraceStoreStep(storage: storage));
         }
       } else {
@@ -289,14 +308,24 @@ StateAnalysis analyzeState({
         }
 
         if (targetType != null) {
-          final child =
-              traceMethod(targetType, targetMethod, nextSeen, depth + 1);
+          final child = traceMethod(
+            targetType,
+            targetMethod,
+            nextSeen,
+            depth + 1,
+          );
           if (child != null) {
             child.condition = op.condition;
             children.add(child);
           }
         }
       }
+    }
+
+    for (final write
+        in methodWrites[(resolvedClass, methodName)] ??
+            const <({int line, String detail})>[]) {
+      children.add(TraceEmitStep(emit: write.detail, line: write.line));
     }
 
     return TraceCallNode(
@@ -317,7 +346,19 @@ StateAnalysis analyzeState({
     events,
     traceMethod,
   );
-  final observers = _extractObservers(index, providers);
+  triggers.addAll(_writeTriggers(index, analysis, actions, logic));
+  final observers = [
+    ..._extractObservers(index, providers),
+    for (final source in sources)
+      for (final o in source.observers)
+        StateObserver(
+          widget: index.ownerWidget(o.widget),
+          target: o.target,
+          kind: o.kind,
+          line: o.line,
+          file: o.file,
+        ),
+  ];
 
   final providerTraces = <String, TraceCallNode?>{};
   for (final entry in providers.entries) {
@@ -334,9 +375,74 @@ StateAnalysis analyzeState({
     logicHolders: logic,
     providers: providers,
     providerTraces: providerTraces,
-    triggers: triggers,
+    triggers: stableSort(triggers, _compareTriggerSites),
     observers: observers,
   );
+}
+
+/// Lists, with each method of a holder class, the state it writes.
+void _addEmits(
+  Map<String, LogicHolder> logic,
+  Map<(String, String), List<({int line, String detail})>> writes,
+) {
+  for (final holder in logic.values) {
+    holder.methods = [
+      for (final method in holder.methods)
+        if (writes[(holder.name, method.name)] case final found?)
+          LogicMethod(
+            name: method.name,
+            line: method.line,
+            emits: {
+              ...method.emits,
+              for (final write in found) write.detail,
+            }.toList(),
+            notifyCount: method.notifyCount,
+          )
+        else
+          method,
+    ];
+  }
+}
+
+/// The triggers of writes that are not calls of a holder method.
+Iterable<UiTrigger> _writeTriggers(
+  SymbolIndex index,
+  Analysis analysis,
+  UserActions actions,
+  Map<String, LogicHolder> logic,
+) sync* {
+  final seen = <(String, int, String)>{};
+  for (final action in actions.writes) {
+    final write = action.write;
+    final holder = logic[write.holder];
+    final file = analysis.project.unitOf(action.at).path;
+    final line = analysis.project.lineOf(action.at);
+    if (holder == null || !seen.add((file, line, write.detail))) continue;
+    final callback = action.callback;
+    yield UiTrigger(
+      widget: index.ownerWidget(action.widget.id),
+      callbackOn: callback == null ? null : callbackLabel(callback),
+      ownerMethod: analysis.project.enclosingFunction(action.at)?.name ?? '',
+      line: line,
+      file: file,
+      targetLogic: write.holder,
+      event: write.event,
+      method: write.method,
+      condition: findEnclosingBranch(action.at).ifCondition,
+      label: callback == null ? null : controlText(callback),
+      labelOwnerLine: callback == null
+          ? null
+          : analysis.project.lineOf(callback.parent!),
+      trace: TraceCallNode(
+        className: write.holder,
+        methodName: write.method,
+        file: holder.file,
+        line: holder.line,
+        logicKind: holder.kind,
+        children: [TraceEmitStep(emit: write.detail, line: line)],
+      ),
+    );
+  }
 }
 
 /// Finds a human-readable button/control label near [line] inside [widget]
@@ -346,8 +452,7 @@ String? findButtonLabel(
   String widget,
   int line,
   String? callbackOn,
-) =>
-    findButtonLabelWithSite(index, widget, line, callbackOn).$1;
+) => findButtonLabelWithSite(index, widget, line, callbackOn).$1;
 
 /// Like [findButtonLabel], also returning the source line of the owning
 /// button/control widget op so callers can tell whether two triggers belong to
@@ -436,22 +541,24 @@ List<UiTrigger> _extractTriggers(
     final line = analysis.project.lineOf(action.at);
     final callback = action.callback;
     if (!seen.add((widget, file, line, '$holder.$method'))) continue;
-    triggers.add(UiTrigger(
-      widget: widget,
-      callbackOn: callback == null ? null : callbackLabel(callback),
-      ownerMethod: analysis.project.enclosingFunction(action.at)?.name ?? '',
-      line: line,
-      file: file,
-      targetLogic: holder,
-      event: event,
-      method: method,
-      condition: findEnclosingBranch(action.at).ifCondition,
-      label: callback == null ? null : controlText(callback),
-      labelOwnerLine: callback == null
-          ? null
-          : analysis.project.lineOf(callback.parent!),
-      trace: traceMethod(holder, method),
-    ));
+    triggers.add(
+      UiTrigger(
+        widget: widget,
+        callbackOn: callback == null ? null : callbackLabel(callback),
+        ownerMethod: analysis.project.enclosingFunction(action.at)?.name ?? '',
+        line: line,
+        file: file,
+        targetLogic: holder,
+        event: event,
+        method: method,
+        condition: findEnclosingBranch(action.at).ifCondition,
+        label: callback == null ? null : controlText(callback),
+        labelOwnerLine: callback == null
+            ? null
+            : analysis.project.lineOf(callback.parent!),
+        trace: traceMethod(holder, method),
+      ),
+    );
   }
 
   // The prototype iterated a hash set of widgets, so ties at the later
@@ -467,7 +574,9 @@ String? _eventName(Analysis analysis, Expression? argument) {
   if (call == null) return analysis.resolver.typeOf(argument)?.name;
   final constructed = call.constructed;
   if (constructed == null) return null;
-  final ctor = analysis.project.classNamed(constructed)?.constructors[call.name];
+  final ctor = analysis.project
+      .classNamed(constructed)
+      ?.constructors[call.name];
   final node = ctor?.node;
   final redirected = node is ConstructorDeclaration
       ? node.redirectedConstructor?.type.name.lexeme
@@ -497,38 +606,46 @@ List<StateObserver> _extractObservers(
       final op = owned.op;
       if (_blocWidgets.contains(op.name) && nonEmpty(op.typeArgs) != null) {
         final target = stripTypeAngles(op.typeArgs!).split(',').first;
-        observers.add(StateObserver(
-          widget: widget,
-          target: target,
-          kind: op.name,
-          line: op.line,
-          file: owned.file,
-        ));
-      }
-      if (_refWatchMethods.contains(op.name) && (op.target ?? '') == 'ref') {
-        final arg0 =
-            op.positionalArgs.isNotEmpty ? op.positionalArgs.first : '';
-        final m = _leadingWordPattern.firstMatch(arg0);
-        if (m != null && providers.containsKey(m.group(1))) {
-          observers.add(StateObserver(
+        observers.add(
+          StateObserver(
             widget: widget,
-            target: m.group(1)!,
-            kind: 'ref.${op.name}',
+            target: target,
+            kind: op.name,
             line: op.line,
             file: owned.file,
-          ));
+          ),
+        );
+      }
+      if (_refWatchMethods.contains(op.name) && (op.target ?? '') == 'ref') {
+        final arg0 = op.positionalArgs.isNotEmpty
+            ? op.positionalArgs.first
+            : '';
+        final m = _leadingWordPattern.firstMatch(arg0);
+        if (m != null && providers.containsKey(m.group(1))) {
+          observers.add(
+            StateObserver(
+              widget: widget,
+              target: m.group(1)!,
+              kind: 'ref.${op.name}',
+              line: op.line,
+              file: owned.file,
+            ),
+          );
         }
       }
       if (_listenableWidgets.contains(op.name)) {
-        final rawTarget = nonEmpty(op.namedArgs['valueListenable']) ??
+        final rawTarget =
+            nonEmpty(op.namedArgs['valueListenable']) ??
             (op.positionalArgs.isNotEmpty ? op.positionalArgs.first : '?');
-        observers.add(StateObserver(
-          widget: widget,
-          target: takePrefix(rawTarget, 60),
-          kind: op.name,
-          line: op.line,
-          file: owned.file,
-        ));
+        observers.add(
+          StateObserver(
+            widget: widget,
+            target: takePrefix(rawTarget, 60),
+            kind: op.name,
+            line: op.line,
+            file: owned.file,
+          ),
+        );
       }
     }
   }

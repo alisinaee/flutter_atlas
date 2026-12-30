@@ -448,3 +448,24 @@ td code.wide { display: block; min-width: 14ch; }
 }
 @media (max-width: 1280px) { .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 680px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Source labels: project overrides and unverified notes */
+.src-note { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; margin: 4px 0; min-width: 0; overflow-wrap: anywhere; }
+.src-tag {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  padding: 1px 7px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--soft);
+  color: var(--mut);
+  font-size: 11.5px;
+  overflow-wrap: anywhere;
+}
+.src-tag.override { border-color: var(--end-border); background: var(--end-soft); color: var(--end); }
+.src-tag.inferred { border-style: dashed; border-color: var(--amber-border); background: var(--amber-soft); color: var(--ink2); }
+.src-reason { font-size: 12.5px; color: var(--ink2); }
+.notes { margin: 8px 0; }

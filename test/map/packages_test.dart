@@ -33,8 +33,10 @@ dev_dependencies:
       'lib/main.dart': 'class A {}\n',
     });
 
-    final finding = listOf(map, 'find')
-        .singleWhere((f) => f['rule'] == 'package-not-imported');
+    final finding = listOf(
+      map,
+      'find',
+    ).singleWhere((f) => f['rule'] == 'package-not-imported');
     expect(finding['d'], 'get');
     expect(finding['f'], 'pubspec.yaml');
   });

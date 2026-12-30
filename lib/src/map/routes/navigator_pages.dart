@@ -35,17 +35,22 @@ class _Branches extends RecursiveAstVisitor<void> {
       body.accept(built);
     }
     final project = table.analysis.project;
-    table.add(RouteEntry(
-      screens: {
-        for (final e in built.expressions)
-          ...table.finder.find(e).screens.where(
-                (c) => c.name.endsWith('Route') || isPageLike(project, c),
-              ),
-      },
-      system: navigatorPages,
-      at: at,
-      name: name,
-    ));
+    table.add(
+      RouteEntry(
+        screens: {
+          for (final e in built.expressions)
+            ...table.finder
+                .find(e)
+                .screens
+                .where(
+                  (c) => c.name.endsWith('Route') || isPageLike(project, c),
+                ),
+        },
+        system: navigatorPages,
+        at: at,
+        name: name,
+      ),
+    );
   }
 
   @override
@@ -84,7 +89,7 @@ class _Branches extends RecursiveAstVisitor<void> {
     for (final member in node.members) {
       final label = switch (member) {
         SwitchPatternCase(
-          guardedPattern: GuardedPattern(pattern: ConstantPattern p)
+          guardedPattern: GuardedPattern(pattern: ConstantPattern p),
         ) =>
           p.expression,
         SwitchCase() => member.expression,

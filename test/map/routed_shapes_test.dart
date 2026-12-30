@@ -2,7 +2,8 @@ import 'package:test/test.dart';
 
 import 'map_fixture.dart';
 
-String _page(String name, [String body = "Scaffold(body: Text('x'))"]) => '''
+String _page(String name, [String body = "Scaffold(body: Text('x'))"]) =>
+    '''
 class $name extends StatelessWidget {
   const $name();
   @override
@@ -13,27 +14,28 @@ class $name extends StatelessWidget {
 const _head = "import 'package:flutter/material.dart';\n";
 
 List<Map<Object?, Object?>> _nav(Map<String, Object?> map) => [
-      for (final key in ['edges', 'ext'])
-        for (final e in map[key] as List? ?? []) e as Map,
-    ];
+  for (final key in ['edges', 'ext'])
+    for (final e in map[key] as List? ?? []) e as Map,
+];
 
 List<String> _targets(Map<String, Object?> map, String from) => [
-      for (final e in _nav(map))
-        if (e['a'] == from) '${e['b']}',
-    ]..sort();
+  for (final e in _nav(map))
+    if (e['a'] == from) '${e['b']}',
+]..sort();
 
-List<Object?> _unresolved(Map<String, Object?> map) =>
-    [for (final u in map['unres'] as List? ?? []) (u as Map)['l']];
+List<Object?> _unresolved(Map<String, Object?> map) => [
+  for (final u in map['unres'] as List? ?? []) (u as Map)['l'],
+];
 
 String _button(String code) =>
     "TextButton(onPressed: () { $code; }, child: Text('b'))";
 
 void main() {
   test('a route name is followed into the function that switches on it', () {
-    String go(String to) =>
-        _button('Navigator.pushNamed(context, $to)');
+    String go(String to) => _button('Navigator.pushNamed(context, $to)');
     final map = mapOfProject({
-      'lib/main.dart': '''$_head
+      'lib/main.dart':
+          '''$_head
 class Paths {
   static const list = '/list';
   static const edit = '/edit';
@@ -89,16 +91,19 @@ class PathRouter {
 ${_page('Home', "Column(children: [\n${go('Paths.list')},\n${go('Paths.edit')},\n${go('Paths.help')},\n${go("Paths.user + '7'")},\n${go('Paths.gone')},\n])")}
 ${_page('ErrorPage')}${_page('ListPage')}${_page('EditPage')}${_page('HelpPage')}${_page('UserPage')}''',
     });
-    expect(
-      _targets(map, 'Home'),
-      ['EditPage', 'HelpPage', 'ListPage', 'UserPage'],
-    );
+    expect(_targets(map, 'Home'), [
+      'EditPage',
+      'HelpPage',
+      'ListPage',
+      'UserPage',
+    ]);
     expect(_unresolved(map), hasLength(1));
   });
 
   test('a name that picks among pages with no condition links none', () {
     final map = mapOfProject({
-      'lib/main.dart': '''$_head
+      'lib/main.dart':
+          '''$_head
 void main() => runApp(MaterialApp(home: Home(), onGenerateRoute: generate));
 
 Route<dynamic> generate(RouteSettings settings) {
@@ -120,7 +125,8 @@ ${_page('OnePage')}${_page('TwoPage')}''',
 
   test('a delegate compares with a method inside a builder closure', () {
     final map = mapOfProject({
-      'lib/main.dart': '''$_head
+      'lib/main.dart':
+          '''$_head
 void main() => runApp(MaterialApp.router(routerDelegate: MyRouter.instance));
 
 class Routes<T> {
@@ -237,8 +243,7 @@ void show(String where) {
 ${_page('Home', "Column(children: [\n${_button('store.dispatch(Open(Uri.base.path))')},\n${_button('show(Uri.base.path)')},\n])")}''',
     });
     final source = [
-      for (final u in map['unres'] as List? ?? [])
-        '${(u as Map)['x']}',
+      for (final u in map['unres'] as List? ?? []) '${(u as Map)['x']}',
     ];
     expect(source.join(' '), contains('pushNamed'));
     expect(_unresolved(map), hasLength(greaterThanOrEqualTo(2)));

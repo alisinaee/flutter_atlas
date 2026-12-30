@@ -175,7 +175,7 @@ class _StateClassVisitor extends RecursiveAstVisitor<void> {
       for (final f in fields.values)
         if (f.type != null &&
             !disposed.contains(f.name) &&
-            !_usedByMixin(node, f.name))
+            !namedByProjectMixin(context, filePath, node, f.name))
           f,
     ]..sort((a, b) => a.line.compareTo(b.line));
     final state = _StateLeaks(
@@ -233,27 +233,32 @@ class _StateClassVisitor extends RecursiveAstVisitor<void> {
     }
     return handled;
   }
+}
 
-  /// A project mixin that names the field may be the one disposing it.
-  bool _usedByMixin(ClassDeclaration node, String field) {
-    for (final type in node.withClause?.mixinTypes ?? const <NamedType>[]) {
-      for (final declared
-          in context.classesByName[type.name.lexeme] ??
-              const <Map<String, Object?>>[]) {
-        final source = context.readFile(asString(declared['f']) ?? '');
-        if (source == null) continue;
-        if (asString(declared['f']) == filePath) continue;
-        if (RegExp('\\b${RegExp.escape(field)}\\b').hasMatch(source)) {
-          return true;
-        }
+/// A project mixin of [node] that names [field] may be the one releasing it.
+bool namedByProjectMixin(
+  RuleContext context,
+  String filePath,
+  ClassDeclaration node,
+  String field,
+) {
+  for (final type in node.withClause?.mixinTypes ?? const <NamedType>[]) {
+    for (final declared
+        in context.classesByName[type.name.lexeme] ??
+            const <Map<String, Object?>>[]) {
+      final source = context.readFile(asString(declared['f']) ?? '');
+      if (source == null) continue;
+      if (asString(declared['f']) == filePath) continue;
+      if (RegExp('\\b${RegExp.escape(field)}\\b').hasMatch(source)) {
+        return true;
       }
     }
-    return false;
   }
+  return false;
 }
 
 /// The name of the field [expr] refers to (`_c` or `this._c`).
-String? _fieldNameOf(Expression? expr) {
+String? fieldNameOf(Expression? expr) {
   if (expr is SimpleIdentifier) return expr.name;
   if (expr is PropertyAccess && expr.target is ThisExpression) {
     return expr.propertyName.name;
@@ -273,7 +278,7 @@ class _FieldUsage extends RecursiveAstVisitor<void> {
 
   @override
   void visitAssignmentExpression(AssignmentExpression node) {
-    final name = _fieldNameOf(node.leftHandSide);
+    final name = fieldNameOf(node.leftHandSide);
     if (name != null && names.contains(name)) {
       var value = node.rightHandSide;
       var isFallback = node.operator.lexeme == '??=';
@@ -298,8 +303,8 @@ class _FieldUsage extends RecursiveAstVisitor<void> {
     final name = parent is VariableDeclaration
         ? parent.name.lexeme
         : parent is AssignmentExpression
-        ? _fieldNameOf(parent.leftHandSide)
-        : _fieldNameOf(target);
+        ? fieldNameOf(parent.leftHandSide)
+        : fieldNameOf(target);
     for (final section in node.cascadeSections) {
       if (section is! MethodInvocation) continue;
       _record(name, section.methodName.name);
@@ -310,7 +315,7 @@ class _FieldUsage extends RecursiveAstVisitor<void> {
   @override
   void visitMethodInvocation(MethodInvocation node) {
     final method = node.methodName.name;
-    _record(_fieldNameOf(node.target), method);
+    _record(fieldNameOf(node.target), method);
     // Handed to a registration or auto-dispose helper, or a collection.
     final lower = method.toLowerCase();
     if (method == 'add' ||
@@ -318,7 +323,7 @@ class _FieldUsage extends RecursiveAstVisitor<void> {
         lower.contains('dispose') ||
         lower.contains('register')) {
       for (final arg in node.argumentList.arguments) {
-        final name = _fieldNameOf(arg.argumentExpression);
+        final name = fieldNameOf(arg.argumentExpression);
         if (name != null) disposed.add(name);
       }
     }

@@ -45,8 +45,10 @@ void main() {
       expect(extractIr(tempDir.path), isEmpty);
     });
 
-    test('extracts classes, enums, fields, methods, constructors, and vars', () {
-      writeProjectFile('lib/models.dart', '''
+    test(
+      'extracts classes, enums, fields, methods, constructors, and vars',
+      () {
+        writeProjectFile('lib/models.dart', '''
 import 'package:meta/meta.dart';
 
 const String appName = 'Atlas';
@@ -69,67 +71,71 @@ enum Status { active, idle }
 String topHelper() => 'ok';
 ''');
 
-      final result = extractIr(tempDir.path);
-      expect(result, hasLength(1));
+        final result = extractIr(tempDir.path);
+        expect(result, hasLength(1));
 
-      final file = result.single;
-      expect(file['f'], 'lib/models.dart');
-      expect(file['err'], 0);
-      expect(file['imports'], ['package:meta/meta.dart']);
+        final file = result.single;
+        expect(file['f'], 'lib/models.dart');
+        expect(file['err'], 0);
+        expect(file['imports'], ['package:meta/meta.dart']);
 
-      final classes = file['classes'] as List<Object?>;
-      expect(classes, hasLength(2));
+        final classes = file['classes'] as List<Object?>;
+        expect(classes, hasLength(2));
 
-      final baseItem = classes[0] as Map<String, Object?>;
-      expect(baseItem['n'], 'BaseItem');
-      expect(baseItem['x'], 'Object');
-      expect(baseItem['w'], ['MixinA']);
-      expect(baseItem['i'], ['Equatable']);
-      expect(baseItem['abs'], isTrue);
-      expect(baseItem['an'], ['immutable']);
-      expect(baseItem['fields'], {
-        'route': 'String',
-        'id': 'String',
-        'count': '0',
-      });
+        final baseItem = classes[0] as Map<String, Object?>;
+        expect(baseItem['n'], 'BaseItem');
+        expect(baseItem['x'], 'Object');
+        expect(baseItem['w'], ['MixinA']);
+        expect(baseItem['i'], ['Equatable']);
+        expect(baseItem['abs'], isTrue);
+        expect(baseItem['an'], ['immutable']);
+        expect(baseItem['fields'], {
+          'route': 'String',
+          'id': 'String',
+          'count': '0',
+        });
 
-      final methods = (baseItem['m'] as List<Object?>)
-          .cast<Map<String, Object?>>();
-      expect(methods.map((m) => m['n']), [
-        'new',
-        'new.empty',
-        'label',
-        'refresh',
-      ]);
-      expect(methods[2]['p'], '');
-      expect(methods[3]['ret'], 'void');
-      expect(methods[3]['p'], '(int limit)');
+        final methods = (baseItem['m'] as List<Object?>)
+            .cast<Map<String, Object?>>();
+        expect(methods.map((m) => m['n']), [
+          'new',
+          'new.empty',
+          'label',
+          'refresh',
+        ]);
+        expect(methods[2]['p'], '');
+        expect(methods[3]['ret'], 'void');
+        expect(methods[3]['p'], '(int limit)');
 
-      final statusEnum = classes[1] as Map<String, Object?>;
-      expect(statusEnum['n'], 'Status');
-      expect(statusEnum['enum'], isTrue);
-      expect(statusEnum['abs'], isFalse);
+        final statusEnum = classes[1] as Map<String, Object?>;
+        expect(statusEnum['n'], 'Status');
+        expect(statusEnum['enum'], isTrue);
+        expect(statusEnum['abs'], isFalse);
 
-      final vars = (file['vars'] as List<Object?>).cast<Map<String, Object?>>();
-      expect(vars, hasLength(2));
-      expect(vars[0]['n'], 'appName');
-      expect(vars[0]['s'], 'Atlas');
-      expect(vars[0]['t'], 'String');
-      expect(vars[1]['n'], 'BaseItem.route');
-      expect(vars[1]['s'], '/base');
+        final vars = (file['vars'] as List<Object?>)
+            .cast<Map<String, Object?>>();
+        expect(vars, hasLength(2));
+        expect(vars[0]['n'], 'appName');
+        expect(vars[0]['s'], 'Atlas');
+        expect(vars[0]['t'], 'String');
+        expect(vars[1]['n'], 'BaseItem.route');
+        expect(vars[1]['s'], '/base');
 
-      final funcs =
-          (file['funcs'] as List<Object?>).cast<Map<String, Object?>>();
-      expect(funcs.map((fn) => fn['n']), ['var:appName', 'topHelper']);
-      expect(funcs[1]['f'], 'lib/models.dart');
-      final topOps =
-          (funcs[1]['ops'] as List<Object?>).cast<Map<String, Object?>>();
-      expect(topOps.single['n'], '#ret');
-      expect(topOps.single['s'], 'ok');
-    });
+        final funcs = (file['funcs'] as List<Object?>)
+            .cast<Map<String, Object?>>();
+        expect(funcs.map((fn) => fn['n']), ['var:appName', 'topHelper']);
+        expect(funcs[1]['f'], 'lib/models.dart');
+        final topOps = (funcs[1]['ops'] as List<Object?>)
+            .cast<Map<String, Object?>>();
+        expect(topOps.single['n'], '#ret');
+        expect(topOps.single['s'], 'ok');
+      },
+    );
 
-    test('extracts navigation calls with enclosing callback and call stack', () {
-      writeProjectFile('lib/nav.dart', '''
+    test(
+      'extracts navigation calls with enclosing callback and call stack',
+      () {
+        writeProjectFile('lib/nav.dart', '''
 class HomeScreen {
   void openDetails(dynamic context) {
     Navigator.push<void>(
@@ -142,37 +148,40 @@ class HomeScreen {
 }
 ''');
 
-      final result = extractIr(tempDir.path);
-      final classes = result.single['classes'] as List<Object?>;
-      final methods =
-          (classes.single as Map<String, Object?>)['m'] as List<Object?>;
-      final ops =
-          ((methods.single as Map<String, Object?>)['ops'] as List<Object?>)
-              .cast<Map<String, Object?>>();
+        final result = extractIr(tempDir.path);
+        final classes = result.single['classes'] as List<Object?>;
+        final methods =
+            (classes.single as Map<String, Object?>)['m'] as List<Object?>;
+        final ops =
+            ((methods.single as Map<String, Object?>)['ops'] as List<Object?>)
+                .cast<Map<String, Object?>>();
 
-      expect(ops.map((o) => o['n']), [
-        'push',
-        'MaterialPageRoute',
-        'DetailScreen',
-      ]);
+        expect(ops.map((o) => o['n']), [
+          'push',
+          'MaterialPageRoute',
+          'DetailScreen',
+        ]);
 
-      final pushOp = ops[0];
-      expect(pushOp['t'], 'Navigator');
-      expect(pushOp['ta'], '<void>');
-      expect(pushOp['pa'], hasLength(2));
+        final pushOp = ops[0];
+        expect(pushOp['t'], 'Navigator');
+        expect(pushOp['ta'], '<void>');
+        expect(pushOp['pa'], hasLength(2));
 
-      final routeOp = ops[1];
-      expect(routeOp['in'], ['Navigator.push']);
+        final routeOp = ops[1];
+        expect(routeOp['in'], ['Navigator.push']);
 
-      final detailOp = ops[2];
-      expect(detailOp['new'], isTrue);
-      expect(detailOp['on'], 'MaterialPageRoute.builder');
-      expect(detailOp['in'], ['Navigator.push', 'MaterialPageRoute']);
-      expect(detailOp['ns'], {'title': 'Details'});
-    });
+        final detailOp = ops[2];
+        expect(detailOp['new'], isTrue);
+        expect(detailOp['on'], 'MaterialPageRoute.builder');
+        expect(detailOp['in'], ['Navigator.push', 'MaterialPageRoute']);
+        expect(detailOp['ns'], {'title': 'Details'});
+      },
+    );
 
-    test('extracts string literals with usage slots and filters comparisons', () {
-      writeProjectFile('lib/strings.dart', '''
+    test(
+      'extracts string literals with usage slots and filters comparisons',
+      () {
+        writeProjectFile('lib/strings.dart', '''
 import 'dart:core';
 
 String formatGreeting(String name, String? fallback) {
@@ -187,26 +196,27 @@ String formatGreeting(String name, String? fallback) {
 }
 ''');
 
-      final result = extractIr(tempDir.path);
-      final strs =
-          (result.single['strs'] as List<Object?>).cast<Map<String, Object?>>();
+        final result = extractIr(tempDir.path);
+        final strs = (result.single['strs'] as List<Object?>)
+            .cast<Map<String, Object?>>();
 
-      expect(strs.any((s) => s['s'] == 'dart:core'), isFalse);
-      expect(strs.any((s) => s['s'] == 'skip_comparison'), isFalse);
+        expect(strs.any((s) => s['s'] == 'dart:core'), isFalse);
+        expect(strs.any((s) => s['s'] == 'skip_comparison'), isFalse);
 
-      final byValue = {for (final s in strs) s['s'] as String: s};
-      expect(byValue['Hello {name}']?['bind'], 'greeting');
-      expect(byValue['Default']?['bind'], 'msg');
-      expect(byValue['Updated value']?['bind'], 'msg');
-      expect(byValue['Matched']?['ret'], isTrue);
-      expect(byValue['first']?['call'], 'showBanner');
-      expect(byValue['first']?['arg'], isNull);
-      expect(byValue['second']?['call'], 'showBanner');
-      expect(byValue['second']?['arg'], '#1');
-      expect(byValue['Named']?['call'], 'showBanner');
-      expect(byValue['Named']?['arg'], 'label');
-      expect(byValue['Done']?['ret'], isTrue);
-    });
+        final byValue = {for (final s in strs) s['s'] as String: s};
+        expect(byValue['Hello {name}']?['bind'], 'greeting');
+        expect(byValue['Default']?['bind'], 'msg');
+        expect(byValue['Updated value']?['bind'], 'msg');
+        expect(byValue['Matched']?['ret'], isTrue);
+        expect(byValue['first']?['call'], 'showBanner');
+        expect(byValue['first']?['arg'], isNull);
+        expect(byValue['second']?['call'], 'showBanner');
+        expect(byValue['second']?['arg'], '#1');
+        expect(byValue['Named']?['call'], 'showBanner');
+        expect(byValue['Named']?['arg'], 'label');
+        expect(byValue['Done']?['ret'], isTrue);
+      },
+    );
 
     test('extracts conditional ops, switches, refs, and synthetic ops', () {
       writeProjectFile('lib/flows.dart', '''
@@ -241,7 +251,10 @@ class FlowController {
       final file = result.single;
 
       final refs = (file['refs'] as List<Object?>).cast<Map<String, Object?>>();
-      expect(refs.map((r) => r['r']), containsAll(['kIsWeb', 'res.statusCode']));
+      expect(
+        refs.map((r) => r['r']),
+        containsAll(['kIsWeb', 'res.statusCode']),
+      );
 
       final classes = file['classes'] as List<Object?>;
       final methods =

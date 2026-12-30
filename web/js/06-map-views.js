@@ -393,7 +393,7 @@
     }
     const groups = {};
     asArray(D.screens).forEach(function (scr) {
-      const area = areaOf(scr.f) || 'other';
+      const area = scr.area || areaOf(scr.f) || 'other';
       (groups[area] = groups[area] || []).push(item(scr));
     });
     return Object.entries(groups).sort(function (a, b) { return b[1].length - a[1].length; }).map(function (g) {
@@ -453,20 +453,30 @@
       const pair = e.a + '|' + e.b + '|' + edgeLabel(e);
       return seen.has(pair) ? false : seen.add(pair);
     });
-    const edgeRow = function (edge, other) {
+    const edgeRow = function (edge, other, mixed) {
       return [
         el('button', { type: 'button', class: 'row', onclick: function () { if (!select(edge[other])) showPage(edge[other]); } }, el('span', {}, niceName(edge[other]))),
         edgeLabel(edge) ? el('small', { dir: 'auto' }, cut(edgeLabel(edge), 40)) : null,
         edge.hub ? el('small', {}, 'via router ', el('code', {}, edge.hub)) : null,
         edge.if ? el('small', {}, 'if ', el('code', {}, cut(edge.if, 50))) : null,
         makeSourceLink(edge.f, edge.l),
+        sourceMark(edge, mixed),
       ];
     };
-    const area = areaOf(scr.f);
+    const edgeSection = function (title, end, other) {
+      const list = edges.filter(function (e) { return e[end] === id; });
+      const mixed = list.some(isOverride);
+      return panelSection(title, list.map(function (e) { return edgeRow(e, other, mixed); }), 7);
+    };
+    const area = scr.area || areaOf(scr.f);
     return [
       el('h2', {}, softBreak(niceName(scr.id))),
       el('p', { class: 'mut path' }, realRoute(scr) ? [el('code', {}, scr.route), ' '] : null, makeSourceLink(scr.f, scr.l)),
       scr.arg ? el('p', { class: 'mut sm' }, 'Needs ', el('code', {}, scr.arg), ' to open.') : null,
+      isOverride(scr) ? overrideNote(scr.src) : null,
+      scr.description ? el('p', { dir: 'auto' }, scr.description) : null,
+      scr.area ? el('p', { class: 'mut sm' }, 'Feature set by override: ', titleCase(scr.area)) : null,
+      inferredNotes(screenNotes(scr)),
       el('figure', { class: 'phone' }, el('div', {}, pagePreview(scr, 12)), el('figcaption', {}, 'Built from code, not a screenshot')),
       asArray(scr.steps).length > 1 ? panelSection('Steps inside this page', asArray(scr.steps).map(function (step, i) {
         const next = asArray(scr.stepEdges).filter(function (e) { return e.from === step.i; });
@@ -476,8 +486,8 @@
         }).join(', '));
       }), 8) : null,
       panelSection('User actions', actionsOfScreen(scr).map(function (t) { return sourceRow(triggerLabel(t), t.f, t.l, triggerHow(t)); }), 6),
-      panelSection('Opens', edges.filter(function (e) { return e.a === id; }).map(function (e) { return edgeRow(e, 'b'); }), 7),
-      panelSection('Opened from', edges.filter(function (e) { return e.b === id; }).map(function (e) { return edgeRow(e, 'a'); }), 7),
+      edgeSection('Opens', 'a', 'b'),
+      edgeSection('Opened from', 'b', 'a'),
       panelSection('Texts on this page', textsOfScreen(scr).map(textRow), 6),
       panelSection('Opened outside a screen', pageLinks().outside.filter(function (e) { return e.b === id; }).map(function (e) {
         return sourceRow(humanizeFileStem(e.f), e.f, e.l, titleCase(areaOf(e.f)));
@@ -620,16 +630,17 @@
       );
     };
     const facts = [].concat(
-      asArray(D.screens).filter(function (x) { return x.f === file.f; }).map(function (x) { return ['Screen', x.id, x.l]; }),
+      asArray(D.screens).filter(function (x) { return x.f === file.f; }).map(function (x) { return ['Screen', x.id, x.l, x]; }),
       asArray(D.logic).filter(function (x) { return x.f === file.f; }).map(function (x) { return ['State holder', x.n, x.l]; }),
-      asArray(D.api).filter(function (x) { return x.f === file.f; }).map(function (x) { return ['API call', x.v + ' ' + formatApiPath(x.u), x.l]; }),
+      asArray(D.api).filter(function (x) { return x.f === file.f; }).map(function (x) { return ['API call', x.v + ' ' + formatApiPath(x.u), x.l, x]; }),
       asArray(D.store).filter(function (x) { return x.f === file.f; }).map(function (x) { return ['Storage', x.op + ' ' + x.k, x.l]; }),
       asArray(D.edges).filter(function (x, j, arr) {
         return x.f === file.f && arr.findIndex(function (y) { return y.f === x.f && y.l === x.l && y.b === x.b; }) === j;
-      }).map(function (x) { return ['Opens', x.b, x.l]; }),
+      }).map(function (x) { return ['Opens', x.b, x.l, x]; }),
       asArray(D.ovl).filter(function (x) { return x.f === file.f; }).map(function (x) { return ['Shows ' + x.k, x.txt || x.n, x.l]; }),
       asArray(D.hard).filter(function (x) { return x.f === file.f; }).map(function (x) { return ['Fixed text', x.s, x.l]; })
     ).sort(function (a, b) { return (a[2] || 0) - (b[2] || 0); });
+    const mixed = facts.some(function (fact) { return isOverride(fact[3]); });
     const classes = asArray(X.cls).filter(function (c) { return c.q === index; });
     const fileFindings = findingsForFile(file.f);
 
@@ -653,13 +664,14 @@
               return el('li', {}, el('span', { class: 'badge ' + f.severity }, SEVERITY_LABELS[f.severity] || f.severity), ' ', f.title, ' ', el('code', { class: 'sm mut' }, f.rule));
             })))
         : null,
+      inferredNotes(NOTES.filter(function (note) { return note.file === file.f; })),
       el('div', { class: 'tri' },
         makeColumn('Used by', incoming),
         el('div', { class: 'card' },
           el('h3', { style: 'margin-bottom:8px' }, 'Found in this file'),
           facts.length
             ? el('ul', { class: 'plain' }, facts.map(function (fact) {
-                return el('li', {}, el('span', { class: 'chip' }, fact[0]), ' ', el('code', {}, cut(fact[1], 64)), ' ', makeSourceLink(file.f, fact[2], 'line ' + fact[2]));
+                return el('li', {}, el('span', { class: 'chip' }, fact[0]), ' ', el('code', {}, cut(fact[1], 64)), ' ', makeSourceLink(file.f, fact[2], 'line ' + fact[2]), fact[3] ? sourceMark(fact[3], mixed) : null);
               }))
             : el('p', { class: 'mut' }, 'No screens, state, API calls or storage here.'),
           classes.map(function (cls) {

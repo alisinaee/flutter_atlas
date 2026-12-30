@@ -99,8 +99,10 @@ void main() {
   });
 
   test('pages of a screen and the moves between them', () {
-    final screen = listOf(map, 'screens')
-        .firstWhere((s) => s['id'] == 'CartScreen');
+    final screen = listOf(
+      map,
+      'screens',
+    ).firstWhere((s) => s['id'] == 'CartScreen');
     expect(
       [for (final s in listOf(screen, 'steps')) '${s['i']}:${s['n']}'],
       ['0:ItemsPage', '1:PaymentPage', '2:ReceiptPage'],

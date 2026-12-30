@@ -22,8 +22,8 @@ void readAppWidgets(RouteTable table) {
   _readBuilderEntries(table);
   for (final call in analysis.calls.calls) {
     final target = call.target;
-    final app = call.constructed ??
-        (target is SimpleIdentifier ? target.name : null);
+    final app =
+        call.constructed ?? (target is SimpleIdentifier ? target.name : null);
     if (app == null || !_apps.contains(app)) continue;
 
     final routes = call.named('routes');
@@ -33,11 +33,7 @@ void readAppWidgets(RouteTable table) {
     if (home != null) _addHome(table, home, null);
     final initial = call.named('initialRoute');
     if (initial != null) {
-      table.startAt(
-        initial,
-        analysis.evaluator.text(initial),
-        'initialRoute',
-      );
+      table.startAt(initial, analysis.evaluator.text(initial), 'initialRoute');
     }
     final unknown = call.named('onUnknownRoute');
     if (unknown != null) {
@@ -47,7 +43,8 @@ void readAppWidgets(RouteTable table) {
       }
     }
     // Without an explicit start the router opens "/".
-    final router = call.named('onGenerateRoute') ??
+    final router =
+        call.named('onGenerateRoute') ??
         call.named('routerConfig') ??
         call.named('routerDelegate') ??
         routes;
@@ -70,13 +67,15 @@ void _readBuilderEntries(RouteTable table) {
   for (final (key, value, at) in collector.entries) {
     final path = table.analysis.evaluator.text(key).text;
     if (!path.startsWith('/') && !_routeKey.hasMatch(key.toSource())) continue;
-    table.add(RouteEntry(
-      screens: table.finder.find(value).screens,
-      system: 'routes',
-      at: at,
-      path: path,
-      name: path,
-    ));
+    table.add(
+      RouteEntry(
+        screens: table.finder.find(value).screens,
+        system: 'routes',
+        at: at,
+        path: path,
+        name: path,
+      ),
+    );
   }
 }
 
@@ -166,12 +165,7 @@ void readRouteMap(RouteTable table, Expression routes, Env env, int depth) {
   }
 }
 
-void _entry(
-  RouteTable table,
-  CollectionElement element,
-  Env env,
-  int depth,
-) {
+void _entry(RouteTable table, CollectionElement element, Env env, int depth) {
   if (element is SpreadElement) {
     readRouteMap(table, element.expression, env, depth + 1);
   } else if (element is IfElement) {
@@ -180,13 +174,15 @@ void _entry(
     if (other != null) _entry(table, other, env, depth);
   } else if (element is MapLiteralEntry) {
     final key = table.analysis.evaluator.text(element.key, env).text;
-    table.add(RouteEntry(
-      screens: table.finder.find(element.value, env).screens,
-      system: 'routes',
-      at: element,
-      path: key,
-      name: key,
-      argument: RouteTable.argumentType(element.value),
-    ));
+    table.add(
+      RouteEntry(
+        screens: table.finder.find(element.value, env).screens,
+        system: 'routes',
+        at: element,
+        path: key,
+        name: key,
+        argument: RouteTable.argumentType(element.value),
+      ),
+    );
   }
 }

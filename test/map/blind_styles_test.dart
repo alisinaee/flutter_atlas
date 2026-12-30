@@ -2,7 +2,8 @@ import 'package:test/test.dart';
 
 import 'map_fixture.dart';
 
-String _page(String name, [String body = "Scaffold(body: Text('x'))"]) => '''
+String _page(String name, [String body = "Scaffold(body: Text('x'))"]) =>
+    '''
 class $name extends StatelessWidget {
   static const route = '/$name';
   const $name();
@@ -14,21 +15,24 @@ class $name extends StatelessWidget {
 const _head = "import 'package:flutter/material.dart';\n";
 
 List<String> _edges(Map<String, Object?> map) => [
-      for (final key in ['edges', 'ext'])
-        for (final e in map[key] as List? ?? [])
-          '${(e as Map)['a'] ?? '-'}>${e['b']} ${e['l']}',
-    ];
+  for (final key in ['edges', 'ext'])
+    for (final e in map[key] as List? ?? [])
+      '${(e as Map)['a'] ?? '-'}>${e['b']} ${e['l']}',
+];
 
-Set<Object?> _screens(Map<String, Object?> map) =>
-    {for (final s in listOf(map, 'screens')) s['id']};
+Set<Object?> _screens(Map<String, Object?> map) => {
+  for (final s in listOf(map, 'screens')) s['id'],
+};
 
-List<Object?> _unresolved(Map<String, Object?> map) =>
-    [for (final u in map['unres'] as List? ?? []) (u as Map)['l']];
+List<Object?> _unresolved(Map<String, Object?> map) => [
+  for (final u in map['unres'] as List? ?? []) (u as Map)['l'],
+];
 
 void main() {
   test('static route names in a map built elsewhere', () {
     final map = mapOfProject({
-      'lib/main.dart': '''$_head
+      'lib/main.dart':
+          '''$_head
 final bool beta = false;
 
 class App extends StatelessWidget {
@@ -57,7 +61,8 @@ ${_page('Lab')}${_page('Extra')}${_page('More')}''',
 
   test('a redux middleware navigates for the page that dispatches', () {
     final map = mapOfProject({
-      'lib/main.dart': '''$_head
+      'lib/main.dart':
+          '''$_head
 import 'package:redux/redux.dart';
 
 final navigatorKey = GlobalKey<NavigatorState>();
@@ -87,7 +92,8 @@ ${_page('Editor')}''',
 
   test('a router object switches on the settings name', () {
     final map = mapOfProject({
-      'lib/main.dart': '''$_head
+      'lib/main.dart':
+          '''$_head
 final router = AppRouter();
 bool signedIn = false;
 
@@ -123,7 +129,8 @@ ${_page('Login')}${_page('About')}${_page('Item')}${_page('Missing')}''',
 
   test('a router delegate builds pages from constants on its stack', () {
     final map = mapOfProject({
-      'lib/main.dart': '''$_head
+      'lib/main.dart':
+          '''$_head
 final router = Delegate();
 
 void main() => runApp(MaterialApp.router(routerDelegate: router));
@@ -168,7 +175,8 @@ ${_page('SettingsRoute')}''',
 
   test('a loader opened as a route stands for the page it builds', () {
     final map = mapOfProject({
-      'lib/main.dart': '''$_head
+      'lib/main.dart':
+          '''$_head
 void main() => runApp(MaterialApp(home: Home()));
 
 Future<int> load() async => 1;
@@ -208,11 +216,7 @@ ${_page('Detail')}''',
     ),
     ('widget', '', (String r) => 'Item(target: $r)'),
     ('stateful widget', '', (String r) => 'Entry(target: $r)'),
-    (
-      'function',
-      '',
-      (String r) => 'entry(context, title: "t", target: $r)',
-    ),
+    ('function', '', (String r) => 'entry(context, title: "t", target: $r)'),
     (
       'guarded method',
       '''
@@ -229,7 +233,8 @@ ${_page('Detail')}''',
   ]) {
     test('a menu helper of style $style names each target at its line', () {
       final map = mapOfProject({
-        'lib/main.dart': '''$_head
+        'lib/main.dart':
+            '''$_head
 void main() => runApp(MaterialApp(home: Menu(), routes: {
       One.route: (_) => One(),
       Two.route: (_) => Two(),
@@ -333,11 +338,12 @@ void main() {
 }
 ''',
     });
-    final found = {
-      for (final s in listOf(map, 'store')) '${s['k']} ${s['l']}',
-    };
-    expect(found.map((e) => e.split(' ').first).toSet(),
-        {'sort_order', 'theme', 'token'});
+    final found = {for (final s in listOf(map, 'store')) '${s['k']} ${s['l']}'};
+    expect(found.map((e) => e.split(' ').first).toSet(), {
+      'sort_order',
+      'theme',
+      'token',
+    });
   });
 
   test('preference subclasses and instance fields list their keys', () {
@@ -377,10 +383,9 @@ void main() {
 }
 ''',
     });
-    expect(
-      {for (final s in listOf(map, 'store')) s['k']},
-      containsAll(['dark_mode', 'sound_on']),
-    );
+    expect({
+      for (final s in listOf(map, 'store')) s['k'],
+    }, containsAll(['dark_mode', 'sound_on']));
   });
 
   test('a message helper is one entry, its callers in by', () {

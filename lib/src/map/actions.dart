@@ -6,6 +6,7 @@ import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 
 import '../types/analysis.dart';
+import 'state_source.dart';
 
 /// One call from a widget into a state holder.
 class UserAction {
@@ -40,9 +41,22 @@ class UserAction {
   final FunctionInfo? through;
 }
 
+/// One state write made by a widget.
+class WriteAction {
+  const WriteAction(this.widget, this.at, this.write, this.callback);
+
+  final ClassInfo widget;
+  final AstNode at;
+  final StateWrite write;
+
+  /// The `onX:` argument this write runs from, when it is a user action.
+  final NamedArgument? callback;
+}
+
 /// Actions, the functions each one reaches and the holders each widget uses.
 class UserActions {
   final List<UserAction> actions = [];
+  final List<WriteAction> writes = [];
 
   /// Holder id to the widgets that build with it or look it up.
   final Map<String, Set<ClassInfo>> users = {};
@@ -55,9 +69,13 @@ const int _maxLocalDepth = 4;
 const int _maxReachDepth = 6;
 
 /// Finds the actions of every widget. [holders] is the ids of the state holder
-/// classes.
-UserActions findActions(Analysis analysis, Set<String> holders) {
-  final finder = _Finder(analysis, holders);
+/// classes; [sources] are asked for writes that are not method calls.
+UserActions findActions(
+  Analysis analysis,
+  Set<String> holders, [
+  List<StateSource> sources = const [],
+]) {
+  final finder = _Finder(analysis, holders, sources);
   for (final cls in analysis.project.allClasses) {
     if (finder.isView(cls)) finder.scan(cls);
   }
@@ -68,8 +86,9 @@ UserActions findActions(Analysis analysis, Set<String> holders) {
 }
 
 class _Finder {
-  _Finder(this.analysis, this.holders);
+  _Finder(this.analysis, this.holders, this.sources);
 
+  final List<StateSource> sources;
   final Analysis analysis;
   final Set<String> holders;
   final UserActions result = UserActions();
@@ -91,10 +110,10 @@ class _Finder {
 
   /// Calls and property reads written under [node].
   List<AstNode> nodesIn(AstNode node) => _inside[node] ??= () {
-        final collector = _Nodes();
-        node.accept(collector);
-        return collector.found;
-      }();
+    final collector = _Nodes();
+    node.accept(collector);
+    return collector.found;
+  }();
 
   void scan(ClassInfo cls) {
     final collector = _Nodes();
@@ -159,6 +178,21 @@ class _Finder {
     follow(cls, body, callback, function, depth + 1);
   }
 
+  /// Records [node] when one of the sources says it writes state.
+  bool _stateWrite(ClassInfo cls, AstNode node, NamedArgument? callback) {
+    for (final source in sources) {
+      final write = source.writeAt(node);
+      if (write == null) continue;
+      (result.users[write.holder] ??= {}).add(cls);
+      final seen = callback == null && result.writes.any((w) => w.at == node);
+      if (!seen) {
+        result.writes.add(WriteAction(cls, node, write, callback));
+      }
+      return true;
+    }
+    return false;
+  }
+
   /// Records [node] when it is a call or tear-off on a state holder.
   bool _holderUse(
     ClassInfo cls,
@@ -166,14 +200,14 @@ class _Finder {
     NamedArgument? callback,
     FunctionInfo? through,
   ) {
+    if (_stateWrite(cls, node, callback)) return true;
     Expression? target;
     String name;
     Expression? argument;
     if (node is MethodInvocation) {
       target = node.realTarget;
       name = node.methodName.name;
-      argument =
-          node.argumentList.arguments.firstOrNull?.argumentExpression;
+      argument = node.argumentList.arguments.firstOrNull?.argumentExpression;
     } else if (node is PrefixedIdentifier && node.parent is! NamedType) {
       target = node.prefix;
       name = node.identifier.name;
@@ -196,15 +230,17 @@ class _Finder {
     if (callback == null && result.actions.any((a) => a.at == node)) {
       return true;
     }
-    result.actions.add(UserAction(
-      widget: cls,
-      at: node,
-      holder: holder,
-      method: name,
-      argument: argument,
-      callback: callback,
-      through: through,
-    ));
+    result.actions.add(
+      UserAction(
+        widget: cls,
+        at: node,
+        holder: holder,
+        method: name,
+        argument: argument,
+        callback: callback,
+        through: through,
+      ),
+    );
     return true;
   }
 
@@ -292,6 +328,24 @@ class _Nodes extends RecursiveAstVisitor<void> {
   void visitPropertyAccess(PropertyAccess node) {
     found.add(node);
     super.visitPropertyAccess(node);
+  }
+
+  @override
+  void visitAssignmentExpression(AssignmentExpression node) {
+    found.add(node);
+    super.visitAssignmentExpression(node);
+  }
+
+  @override
+  void visitPostfixExpression(PostfixExpression node) {
+    found.add(node);
+    super.visitPostfixExpression(node);
+  }
+
+  @override
+  void visitPrefixExpression(PrefixExpression node) {
+    found.add(node);
+    super.visitPrefixExpression(node);
   }
 }
 

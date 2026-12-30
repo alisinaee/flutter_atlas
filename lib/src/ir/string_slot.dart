@@ -28,9 +28,11 @@ StringLiteralIr? extractStringSlot(
   var isReturn = false;
   var bind = '';
 
-  for (AstNode? ancestor = parent;
-      ancestor != null;
-      current = ancestor, ancestor = ancestor.parent) {
+  for (
+    AstNode? ancestor = parent;
+    ancestor != null;
+    current = ancestor, ancestor = ancestor.parent
+  ) {
     if (ancestor is NamedArgument) {
       arg ??= ancestor.name.lexeme;
       continue;
