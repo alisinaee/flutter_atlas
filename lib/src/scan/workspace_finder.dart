@@ -88,7 +88,8 @@ WorkspaceSearch findWorkspace(String from) {
       final entries = reader.entries(folder, kind);
       if (entries == null) continue;
       final members = reader.members(folder, kind, entries);
-      if (folder == start || members.any((m) => m.folder == start)) {
+      if (p.equals(folder, start) ||
+          members.any((m) => p.equals(m.folder, start))) {
         final workspace = Workspace(root: folder, kind: kind, members: members);
         return WorkspaceSearch(workspace, reader.warnings.toList());
       }
@@ -147,7 +148,9 @@ class _Reader {
     for (var i = 0; i < pending.length; i++) {
       final path = pending[i];
       if (found.containsKey(path) || excluded.any((g) => g(path))) continue;
-      final folder = path == '.' ? root : p.join(root, path);
+      final folder = path == '.'
+          ? root
+          : p.normalize(p.joinAll([root, ...p.posix.split(path)]));
       final pubspec = _yaml(p.join(folder, 'pubspec.yaml'));
       final name = pubspec?['name'];
       if (name is! String || name.isEmpty) continue;
@@ -171,6 +174,11 @@ class _Reader {
   List<String> _expand(String root, String base, List<String> patterns) {
     final found = <String>[];
     for (final pattern in patterns) {
+      if (p.posix.isAbsolute(pattern) ||
+          p.windows.isAbsolute(pattern) ||
+          pattern.contains(r'\')) {
+        continue;
+      }
       final path = p.posix.normalize(p.posix.join(base, pattern));
       if (p.posix.isAbsolute(path) || path == '..' || path.startsWith('../')) {
         continue;
@@ -207,8 +215,11 @@ class _Reader {
     if (depth == 0) return;
     final List<Directory> children;
     try {
+      final dirPath = folder == '.'
+          ? root
+          : p.joinAll([root, ...p.posix.split(folder)]);
       children = Directory(
-        p.join(root, folder),
+        dirPath,
       ).listSync(followLinks: false).whereType<Directory>().toList();
     } on FileSystemException {
       return;
@@ -235,6 +246,7 @@ class _Reader {
     for (final segment in p.posix.split(path)) {
       if (segment == '.') continue;
       folder = p.join(folder, segment);
+      if (!p.isWithin(root, folder)) return false;
       final type = FileSystemEntity.typeSync(folder, followLinks: false);
       if (type != FileSystemEntityType.directory) return false;
     }

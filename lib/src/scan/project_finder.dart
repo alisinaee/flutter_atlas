@@ -48,7 +48,8 @@ FlutterProject findProject(String path) {
   final nested = _findNested(Directory(root), 1);
   if (nested.isNotEmpty) {
     final list = [
-      for (final folder in nested) '  ${p.relative(folder, from: root)}',
+      for (final folder in nested)
+        '  ${p.posix.joinAll(p.split(p.relative(folder, from: root)))}',
     ].join('\n');
     throw AtlasException(
       '$root is not a Flutter package itself, but these folders are:\n$list\n'
@@ -63,11 +64,13 @@ FlutterProject findProject(String path) {
   );
 }
 
-String _workspaceHint(String root) =>
-    findWorkspace(root).workspace?.root == root
-    ? '\nThis is a workspace; scan every member with: '
-          'flutter_atlas scan --workspace ${p.relative(root)}'
-    : '';
+String _workspaceHint(String root) {
+  final workspace = findWorkspace(root).workspace;
+  return workspace != null && p.equals(workspace.root, root)
+      ? '\nThis is a workspace; scan every member with: '
+            'flutter_atlas scan --workspace ${p.relative(root)}'
+      : '';
+}
 
 FlutterProject? _readFlutterProject(String root) {
   final file = File(p.join(root, 'pubspec.yaml'));

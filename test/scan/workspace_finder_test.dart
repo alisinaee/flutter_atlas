@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_atlas/src/scan/workspace_finder.dart';
@@ -95,13 +96,26 @@ void main() {
     });
     final f = _fixture({
       'ws/pubspec.yaml':
-          'name: root\nworkspace: [a, ../x, "${outside.root}", link, deep/sub, '
-          '"l*"]\n',
+          'name: root\nworkspace: [a, ../x, ${jsonEncode(outside.root)}, link, '
+          'deep/sub, "l*"]\n',
       'ws/a/pubspec.yaml': _flutter('a'),
       'x/pubspec.yaml': _flutter('x'),
     });
     Link(f.path('ws/link')).createSync(outside.root);
     Link(f.path('ws/deep')).createSync(outside.root);
+    expect(_paths(findWorkspace(f.path('ws')).workspace), ['.', 'a']);
+  });
+
+  test('windows absolute and backslash entries are ignored', () {
+    final f = _fixture({
+      'ws/pubspec.yaml':
+          r'name: root'
+          '\n'
+          r'workspace: [a, "C:\\outside", "C:/outside", "\\\\server\\share", '
+          r'"a\\b"]'
+          '\n',
+      'ws/a/pubspec.yaml': _flutter('a'),
+    });
     expect(_paths(findWorkspace(f.path('ws')).workspace), ['.', 'a']);
   });
 
