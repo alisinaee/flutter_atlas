@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.1
+
+- Fix Windows path handling in project and workspace finders.
+- Redesign `README.md` with dedicated per-feature screenshots (`app-map`, `user-flow`, `actions`, `state`, `storage`, `coverage`) and dark-theme architecture, package-structure, config/CI, MCP workflow, and trust/privacy SVG diagrams.
+- Sync GitHub Pages demo portal and documentation assets.
+
 ## 0.1.0
 
 First release.

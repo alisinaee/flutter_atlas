@@ -1,0 +1,146 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="476" viewBox="0 0 880 476" role="img" aria-label="flutter_atlas AI coding agent and 15-tool stdio MCP server workflow supporting 7 editors with read-only map query, diagnose/validate, and local-only maintain tools">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#111524"/>
+      <stop offset="100%" stop-color="#07090F"/>
+    </linearGradient>
+    <marker id="arrV" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 1 L9 5 L0 9 z" fill="#A78BFA"/>
+    </marker>
+    <marker id="arrS" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 1 L9 5 L0 9 z" fill="#38BDF8"/>
+    </marker>
+    <marker id="arrE" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 1 L9 5 L0 9 z" fill="#34D399"/>
+    </marker>
+    <style>
+      .sans{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,Helvetica,Arial,sans-serif}
+      .mono{font-family:'SF Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+      .title{fill:#EEF2FF;font-size:17px;font-weight:700}
+      .sub{fill:#94A3B8;font-size:11.5px}
+      .h{fill:#EEF2FF;font-size:12.5px;font-weight:700}
+      .muted{fill:#94A3B8;font-size:9.8px}
+      .card{fill:#141929;stroke:#262E45;stroke-width:1.25}
+      .chipE{fill:#112D24;stroke:#34D399;stroke-width:0.9}
+      .chipS{fill:#102338;stroke:#38BDF8;stroke-width:0.9}
+      .chipA{fill:#2E210E;stroke:#F59E0B;stroke-width:0.9}
+      .chipV{fill:#201A3B;stroke:#8B5CF6;stroke-width:0.9}
+    </style>
+  </defs>
+
+  <rect width="880" height="476" rx="18" fill="url(#bg)"/>
+  <rect x="0.75" y="0.75" width="878.5" height="474.5" rx="17.25" fill="none" stroke="#262E45" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <rect x="24" y="20" width="136" height="22" rx="11" fill="#1F1938" stroke="#8B5CF6" stroke-width="1"/>
+  <text class="sans" x="92" y="34.5" text-anchor="middle" fill="#C4B5FD" font-size="9.5" font-weight="700" letter-spacing="0.7">AI AGENTS &amp; MCP</text>
+  <text class="sans title" x="172" y="36">15-Tool Stdio MCP Server for 7 AI Coding Editors</text>
+  <text class="sans sub" x="24" y="59">Give coding agents exact screens, navigation edges, APIs, gaps &amp; file:line evidence — without guessing or grepping blindly.</text>
+
+  <!-- Col 1: AI Editors & Setup (x=24..254, w=230) -->
+  <rect class="card" x="24" y="76" width="230" height="216" rx="13"/>
+  <circle cx="42" cy="98" r="4.5" fill="#A78BFA"/>
+  <text class="sans h" x="54" y="103">7 Supported AI Editors</text>
+  <text class="sans muted" x="40" y="121">Generated config via init-ai</text>
+
+  <g class="sans" font-size="10" font-weight="600" fill="#E2E8F0">
+    <rect class="chipV" x="40" y="133" width="95" height="24" rx="6"/><text x="87.5" y="149" text-anchor="middle">Claude Code</text>
+    <rect class="chipV" x="143" y="133" width="95" height="24" rx="6"/><text x="190.5" y="149" text-anchor="middle">Antigravity</text>
+
+    <rect class="chipV" x="40" y="164" width="95" height="24" rx="6"/><text x="87.5" y="180" text-anchor="middle">Codex</text>
+    <rect class="chipV" x="143" y="164" width="95" height="24" rx="6"/><text x="190.5" y="180" text-anchor="middle">Cursor</text>
+
+    <rect class="chipV" x="40" y="195" width="124" height="24" rx="6"/><text x="102" y="211" text-anchor="middle">VS Code / Copilot</text>
+    <rect class="chipV" x="172" y="195" width="66" height="24" rx="6"/><text x="205" y="211" text-anchor="middle">OpenCode</text>
+
+    <rect class="chipV" x="40" y="226" width="198" height="24" rx="6"/><text x="139" y="242" text-anchor="middle">Gemini CLI</text>
+  </g>
+  <text class="sans muted" x="40" y="274">Stdio JSON-RPC transport</text>
+
+  <!-- Setup Card -->
+  <rect class="card" x="24" y="306" width="230" height="146" rx="13"/>
+  <circle cx="42" cy="328" r="4.5" fill="#38BDF8"/>
+  <text class="sans h" x="54" y="333">One-Command Setup</text>
+  <rect x="38" y="346" width="202" height="44" rx="7" fill="#0B0F1D" stroke="#2D3654" stroke-width="1"/>
+  <text class="mono" x="48" y="364" fill="#7DD3FC" font-size="9.2">flutter_atlas scan .</text>
+  <text class="mono" x="48" y="380" fill="#C4B5FD" font-size="9.2">init-ai --tool claude --write</text>
+  <text class="sans muted" x="40" y="410">Ships skill instructions:</text>
+  <text class="mono" x="40" y="427" fill="#CBD5E1" font-size="8.9">ai/skills/flutter-atlas/SKILL.md</text>
+  <text class="sans muted" x="40" y="442">Plugin manifest: ai/plugin.json</text>
+
+  <!-- Col 2: 15 MCP Tools (x=284..618, w=334; inner x=298, w=306) -->
+  <rect class="card" x="284" y="76" width="334" height="376" rx="13"/>
+  <text class="sans h" x="300" y="100">15 MCP Tools  <tspan class="mono" fill="#A78BFA" font-size="10.2">(flutter_atlas mcp)</tspan></text>
+  <text class="sans muted" x="300" y="116">Read-only by default · local-only persistence</text>
+
+  <!-- Group 1: Query (10 read-only) -->
+  <rect x="298" y="128" width="306" height="148" rx="10" fill="#0C221C" stroke="#34D399" stroke-width="1.25"/>
+  <text class="sans" x="311" y="147" fill="#6EE7B7" font-size="10.4" font-weight="700">Query the Map  (10 read-only tools)</text>
+
+  <g class="mono" font-size="9" fill="#D1FAE5">
+    <rect class="chipE" x="311" y="157" width="90" height="22" rx="5"/><text x="356" y="171.5" text-anchor="middle">overview</text>
+    <rect class="chipE" x="406" y="157" width="90" height="22" rx="5"/><text x="451" y="171.5" text-anchor="middle">list_items</text>
+    <rect class="chipE" x="501" y="157" width="90" height="22" rx="5"/><text x="546" y="171.5" text-anchor="middle">get_item</text>
+
+    <rect class="chipE" x="311" y="185" width="90" height="22" rx="5"/><text x="356" y="199.5" text-anchor="middle">search_map</text>
+    <rect class="chipE" x="406" y="185" width="90" height="22" rx="5"/><text x="451" y="199.5" text-anchor="middle">find_by_file</text>
+    <rect class="chipE" x="501" y="185" width="90" height="22" rx="5"/><text x="546" y="199.5" text-anchor="middle">trace_links</text>
+
+    <rect class="chipE" x="311" y="213" width="136" height="22" rx="5"/><text x="379" y="227.5" text-anchor="middle">navigation_graph</text>
+    <rect class="chipE" x="455" y="213" width="136" height="22" rx="5"/><text x="523" y="227.5" text-anchor="middle">impact_of_file</text>
+
+    <rect class="chipE" x="311" y="241" width="136" height="22" rx="5"/><text x="379" y="255.5" text-anchor="middle">list_gaps</text>
+    <rect class="chipE" x="455" y="241" width="136" height="22" rx="5"/><text x="523" y="255.5" text-anchor="middle">get_evidence</text>
+  </g>
+
+  <!-- Group 2: Diagnose & Validate (2 read-only) -->
+  <rect x="298" y="286" width="306" height="54" rx="10" fill="#0D1C2E" stroke="#38BDF8" stroke-width="1.2"/>
+  <text class="sans" x="311" y="304" fill="#7DD3FC" font-size="10.4" font-weight="700">Diagnose &amp; Validate  (2 read-only tools)</text>
+  <g class="mono" font-size="9" fill="#E0F2FE">
+    <rect class="chipS" x="311" y="311" width="118" height="21" rx="5"/><text x="370" y="325" text-anchor="middle">explain_line</text>
+    <rect class="chipS" x="437" y="311" width="154" height="21" rx="5"/><text x="514" y="325" text-anchor="middle">validate_project_layer</text>
+  </g>
+
+  <!-- Group 3: Maintain & Annotate (3 local-only) -->
+  <rect x="298" y="349" width="306" height="54" rx="10" fill="#251C0E" stroke="#F59E0B" stroke-width="1.2"/>
+  <text class="sans" x="311" y="367" fill="#FCD34D" font-size="10.4" font-weight="700">Maintain &amp; Annotate  (3 local-only tools)</text>
+  <g class="mono" font-size="9" fill="#FEF3C7">
+    <rect class="chipA" x="311" y="374" width="88" height="21" rx="5"/><text x="355" y="388" text-anchor="middle">rescan</text>
+    <rect class="chipA" x="407" y="374" width="88" height="21" rx="5"/><text x="451" y="388" text-anchor="middle">add_note</text>
+    <rect class="chipA" x="503" y="374" width="88" height="21" rx="5"/><text x="547" y="388" text-anchor="middle">list_notes</text>
+  </g>
+
+  <!-- Security Guardrail Bar -->
+  <rect x="298" y="411" width="306" height="31" rx="7" fill="#2B1420" stroke="#FB7185" stroke-width="1"/>
+  <text class="sans" x="451" y="425" text-anchor="middle" fill="#FECDD3" font-size="9" font-weight="700">Project text tagged untrusted data</text>
+  <text class="sans" x="451" y="437" text-anchor="middle" fill="#FDA4AF" font-size="8.6">No writes to lib/ or flutter_atlas.yaml · notes stay in notes.json</text>
+
+  <!-- Col 3: Local State & Deliverables (x=648..856, w=208) -->
+  <rect class="card" x="648" y="76" width="208" height="172" rx="13"/>
+  <circle cx="666" cy="98" r="4.5" fill="#38BDF8"/>
+  <text class="sans h" x="678" y="103">Local Map State</text>
+  <text class="mono" x="662" y="125" fill="#DDD6FE" font-size="9.2">.flutter_atlas/atlas.json</text>
+  <text class="sans muted" x="662" y="140">Cached index for fast queries</text>
+  <text class="mono" x="662" y="162" fill="#7DD3FC" font-size="9.2">SHA-256 fileHashes</text>
+  <text class="sans muted" x="662" y="177">Detects stale source files</text>
+  <text class="mono" x="662" y="199" fill="#6EE7B7" font-size="9.2">flutter_atlas/ auto-reload</text>
+  <text class="sans muted" x="662" y="214">Picks up override edits live</text>
+  <text class="mono" x="662" y="236" fill="#FCD34D" font-size="9.2">.flutter_atlas/notes.json</text>
+
+  <rect class="card" x="648" y="264" width="208" height="188" rx="13" fill="#0C221C" stroke="#34D399" stroke-width="1.3"/>
+  <circle cx="666" cy="288" r="4.5" fill="#34D399"/>
+  <text class="sans" x="678" y="293" fill="#6EE7B7" font-size="12.5" font-weight="700">Agent Outcomes</text>
+  <text class="sans muted" x="662" y="318">• Orient on unfamiliar apps</text>
+  <text class="sans muted" x="662" y="334">  with real feature boundaries</text>
+  <text class="sans muted" x="662" y="356">• Trace nav, state &amp; APIs</text>
+  <text class="sans muted" x="662" y="372">  backed by file:line evidence</text>
+  <text class="sans muted" x="662" y="394">• Check impact before edits</text>
+  <text class="sans muted" x="662" y="416">• Propose adapter &amp; override</text>
+  <text class="sans muted" x="662" y="432">  patches for missed calls</text>
+
+  <!-- Connector Arrows -->
+  <path d="M254 184 H279" stroke="#A78BFA" stroke-width="1.8" fill="none" marker-start="url(#arrV)" marker-end="url(#arrV)"/>
+  <path d="M254 378 H279" stroke="#38BDF8" stroke-width="1.8" fill="none" marker-end="url(#arrS)"/>
+  <path d="M618 162 H643" stroke="#38BDF8" stroke-width="1.8" fill="none" marker-start="url(#arrS)" marker-end="url(#arrS)"/>
+  <path d="M618 358 H643" stroke="#34D399" stroke-width="1.8" fill="none" marker-end="url(#arrE)"/>
+</svg>

@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="456" viewBox="0 0 880 456" role="img" aria-label="flutter_atlas configuration, non-destructive project layer, and CI automation: flutter_atlas.yaml configures custom adapters and limits; flutter_atlas/ overrides and views layer cleanly without mutating atlas.json; CI runs check with baseline, SARIF 2.1.0, OpenAPI 3.1, and GitHub Actions PR comments">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#111524"/>
+      <stop offset="100%" stop-color="#07090F"/>
+    </linearGradient>
+    <marker id="arrV" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 1 L9 5 L0 9 z" fill="#A78BFA"/>
+    </marker>
+    <marker id="arrS" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 1 L9 5 L0 9 z" fill="#38BDF8"/>
+    </marker>
+    <marker id="arrE" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 1 L9 5 L0 9 z" fill="#34D399"/>
+    </marker>
+    <style>
+      .sans{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,Helvetica,Arial,sans-serif}
+      .mono{font-family:'SF Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+      .title{fill:#EEF2FF;font-size:17px;font-weight:700}
+      .sub{fill:#94A3B8;font-size:11.5px}
+      .colh{font-size:9.8px;font-weight:700;letter-spacing:.7px}
+      .lbl{fill:#EEF2FF;font-size:11px;font-weight:700}
+      .muted{fill:#94A3B8;font-size:9.7px}
+      .card{fill:#141929;stroke:#262E45;stroke-width:1.2}
+      .inner{fill:#1A2035;stroke:#313C5E;stroke-width:1}
+    </style>
+  </defs>
+
+  <rect width="880" height="456" rx="18" fill="url(#bg)"/>
+  <rect x="0.75" y="0.75" width="878.5" height="454.5" rx="17.25" fill="none" stroke="#262E45" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <rect x="24" y="20" width="132" height="22" rx="11" fill="#0F241E" stroke="#34D399" stroke-width="1"/>
+  <text class="sans" x="90" y="34.5" text-anchor="middle" fill="#6EE7B7" font-size="9.5" font-weight="700" letter-spacing="0.7">CONFIG &amp; CI GATE</text>
+  <text class="sans title" x="168" y="36">Custom Adapters, Non-Destructive Overrides &amp; CI Automation</text>
+  <text class="sans sub" x="24" y="59">Adapt the scanner to your team's helpers, track verified overrides in git, and fail PRs only on newly introduced bugs.</text>
+
+  <!-- Column Headers -->
+  <text class="sans colh" x="24" y="88" fill="#A78BFA">1. CONFIGURATION (flutter_atlas.yaml)</text>
+  <text class="sans colh" x="304" y="88" fill="#7DD3FC">2. PROJECT LAYER (flutter_atlas/)</text>
+  <text class="sans colh" x="606" y="88" fill="#6EE7B7">3. CI GATE &amp; EXPORTS</text>
+
+  <!-- Col 1: Config (x=24..274, w=250) -->
+  <rect class="card" x="24" y="98" width="250" height="302" rx="13"/>
+
+  <rect class="inner" x="38" y="114" width="222" height="90" rx="9"/>
+  <text class="sans lbl" x="50" y="133" fill="#C4B5FD">Custom Adapters</text>
+  <text class="mono" x="50" y="152" fill="#E2E8F0" font-size="9.2">nav_helpers</text>
+  <text class="mono" x="148" y="152" fill="#E2E8F0" font-size="9.2">api_clients</text>
+  <text class="mono" x="50" y="170" fill="#E2E8F0" font-size="9.2">state_bases</text>
+  <text class="mono" x="148" y="170" fill="#E2E8F0" font-size="9.2">storage_clients</text>
+  <text class="sans muted" x="50" y="191">Counted in map.adp · 0 flags typos</text>
+
+  <rect class="inner" x="38" y="214" width="222" height="84" rx="9"/>
+  <text class="sans lbl" x="50" y="233" fill="#FCD34D">Architecture Limits</text>
+  <text class="mono" x="50" y="252" fill="#E2E8F0" font-size="9.2">deny_imports</text>
+  <text class="sans muted" x="134" y="252">(layer, area, pkg)</text>
+  <text class="mono" x="50" y="269" fill="#E2E8F0" font-size="9.2">max_import_cycles</text>
+  <text class="mono" x="50" y="286" fill="#E2E8F0" font-size="9.2">min_translation_coverage</text>
+
+  <rect class="inner" x="38" y="308" width="222" height="78" rx="9"/>
+  <text class="sans lbl" x="50" y="327">Scope &amp; Layout</text>
+  <text class="mono" x="50" y="346" fill="#E2E8F0" font-size="9.2">exclude · areas · layers</text>
+  <text class="mono" x="50" y="363" fill="#E2E8F0" font-size="9.2">rules: {id: off}</text>
+  <text class="sans muted" x="50" y="378">panel landing, order &amp; hidden tabs</text>
+
+  <!-- Col 2: Project Layer (x=304..576, w=272) -->
+  <rect x="304" y="98" width="272" height="302" rx="13" fill="#101B2E" stroke="#38BDF8" stroke-width="1.35"/>
+
+  <rect class="inner" x="318" y="114" width="244" height="90" rx="9"/>
+  <text class="mono lbl" x="330" y="133" fill="#7DD3FC" font-size="10.4">overrides.json</text>
+  <text class="sans muted" x="330" y="151">• Enrich or resolve screens, edges &amp; APIs</text>
+  <text class="sans muted" x="330" y="167">• Suppress false positives with a reason</text>
+  <text class="sans muted" x="330" y="183">• Report badges every override clearly</text>
+  <text class="sans muted" x="330" y="196">  (atlas.json is never mutated)</text>
+
+  <rect class="inner" x="318" y="214" width="244" height="84" rx="9"/>
+  <text class="mono lbl" x="330" y="233" fill="#C4B5FD" font-size="10.4">views/&lt;id&gt;.json</text>
+  <text class="sans muted" x="330" y="251">Custom declarative report pages:</text>
+  <text class="mono" x="330" y="268" fill="#CBD5E1" font-size="8.9">kpi_row · markdown · data_table</text>
+  <text class="mono" x="330" y="284" fill="#CBD5E1" font-size="8.9">endpoint_list · flow_graph · cards</text>
+
+  <rect x="318" y="308" width="244" height="78" rx="9" fill="#1F1938" stroke="#8B5CF6" stroke-width="1.1"/>
+  <text class="sans lbl" x="330" y="327">Evidence Drift Checker</text>
+  <text class="sans muted" x="330" y="344">Verifies file + line + text on load:</text>
+  <g font-size="9.2" font-weight="700" class="mono">
+    <rect x="330" y="353" width="60" height="20" rx="5" fill="#112D24" stroke="#34D399" stroke-width="0.9"/><text x="360" y="366.5" text-anchor="middle" fill="#6EE7B7">valid</text>
+    <rect x="397" y="353" width="60" height="20" rx="5" fill="#2E210E" stroke="#F59E0B" stroke-width="0.9"/><text x="427" y="366.5" text-anchor="middle" fill="#FCD34D">moved</text>
+    <rect x="464" y="353" width="60" height="20" rx="5" fill="#2B1420" stroke="#FB7185" stroke-width="0.9"/><text x="494" y="366.5" text-anchor="middle" fill="#FDA4AF">stale</text>
+  </g>
+
+  <!-- Col 3: CI Gate & Exports (x=606..856, w=250) -->
+  <rect class="card" x="606" y="98" width="250" height="302" rx="13"/>
+
+  <rect x="620" y="114" width="222" height="72" rx="9" fill="#0C221C" stroke="#34D399" stroke-width="1.2"/>
+  <text class="mono lbl" x="632" y="133" fill="#6EE7B7" font-size="10.2">check --baseline</text>
+  <text class="sans muted" x="632" y="150">Matches (rule, file, subject) — moving</text>
+  <text class="sans muted" x="632" y="164">lines never causes false CI failures.</text>
+  <text class="mono" x="632" y="178" fill="#A7F3D0" font-size="8.8">exit: 0 clean · 1 findings · 2 error</text>
+
+  <rect class="inner" x="620" y="196" width="222" height="58" rx="9"/>
+  <text class="sans lbl" x="632" y="215" fill="#7DD3FC">SARIF 2.1.0</text>
+  <text class="mono" x="632" y="232" fill="#CBD5E1" font-size="8.9">check --format sarif</text>
+  <text class="sans muted" x="632" y="246">Uploads to GitHub Code Scanning</text>
+
+  <rect class="inner" x="620" y="264" width="222" height="58" rx="9"/>
+  <text class="sans lbl" x="632" y="283" fill="#C4B5FD">OpenAPI 3.1</text>
+  <text class="mono" x="632" y="300" fill="#CBD5E1" font-size="8.9">export --format openapi</text>
+  <text class="sans muted" x="632" y="314">Exports HTTP calls &amp; DTO shapes</text>
+
+  <rect x="620" y="332" width="222" height="54" rx="9" fill="#251C0E" stroke="#F59E0B" stroke-width="1.1"/>
+  <text class="sans lbl" x="632" y="351" fill="#FCD34D">GitHub Action</text>
+  <text class="mono" x="632" y="368" fill="#FDE68A" font-size="8.9">alisinaee/flutter_atlas@main</text>
+  <text class="sans muted" x="632" y="380">Annotations + PR diff --markdown</text>
+
+  <!-- Connector Arrows -->
+  <path d="M274 249 H299" stroke="#A78BFA" stroke-width="1.8" fill="none" marker-end="url(#arrV)"/>
+  <path d="M576 150 H601" stroke="#34D399" stroke-width="1.8" fill="none" marker-end="url(#arrE)"/>
+  <path d="M576 249 H601" stroke="#38BDF8" stroke-width="1.8" fill="none" marker-end="url(#arrS)"/>
+  <path d="M576 348 H601" stroke="#34D399" stroke-width="1.8" fill="none" marker-end="url(#arrE)"/>
+
+  <!-- Footer Banner -->
+  <rect x="24" y="414" width="832" height="28" rx="8" fill="#141929" stroke="#2D3654" stroke-width="1"/>
+  <text class="sans" x="440" y="432" text-anchor="middle" fill="#CBD5E1" font-size="10.2">
+    Validate anytime with <tspan class="mono" fill="#7DD3FC">flutter_atlas validate</tspan> · Max <tspan class="mono" fill="#E2E8F0">256 KB</tspan> per file, no symlinks · Config &amp; overrides stay git-committable
+  </text>
+</svg>

@@ -1,5 +1,7 @@
 # Map format (schema 1)
 
+> **More Flutter & Dart packages:** [alisinaee.github.io/packages](https://alisinaee.github.io/packages/) · [flutter_atlas README](../README.md) · [Live Demo](https://alisinaee.github.io/flutter_atlas/)
+
 Empty keys are left out. `f` = file relative to the project root, `l` = line.
 
 ## `map`

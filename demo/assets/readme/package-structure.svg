@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="496" viewBox="0 0 880 496" role="img" aria-label="flutter_atlas package structure: entrypoints (bin/flutter_atlas.dart, lib/flutter_atlas.dart, ai plugin, action.yml), core static analysis engine (scan, ir, types, map, code, texts), and delivery modules (health, project, diff, export, report + web, mcp, serve)">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#111524"/>
+      <stop offset="100%" stop-color="#07090F"/>
+    </linearGradient>
+    <marker id="arrV" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 1 L9 5 L0 9 z" fill="#A78BFA"/>
+    </marker>
+    <style>
+      .sans{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,Helvetica,Arial,sans-serif}
+      .mono{font-family:'SF Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+      .title{fill:#EEF2FF;font-size:17px;font-weight:700}
+      .sub{fill:#94A3B8;font-size:11.5px}
+      .bandh{font-size:9.8px;font-weight:700;letter-spacing:.7px}
+      .mod{fill:#EEF2FF;font-size:11px;font-weight:700}
+      .muted{fill:#94A3B8;font-size:9.3px}
+      .code{fill:#CBD5E1;font-size:9.1px}
+      .card{fill:#141929;stroke:#262E45;stroke-width:1.2}
+      .band{fill:#101524;stroke:#242D45;stroke-width:1.15}
+    </style>
+  </defs>
+
+  <rect width="880" height="496" rx="18" fill="url(#bg)"/>
+  <rect x="0.75" y="0.75" width="878.5" height="494.5" rx="17.25" fill="none" stroke="#262E45" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <rect x="24" y="20" width="154" height="22" rx="11" fill="#102033" stroke="#38BDF8" stroke-width="1"/>
+  <text class="sans" x="101" y="34.5" text-anchor="middle" fill="#7DD3FC" font-size="9.5" font-weight="700" letter-spacing="0.7">PACKAGE STRUCTURE</text>
+  <text class="sans title" x="190" y="36">Modular Dart Architecture, Pipeline Stages &amp; Entrypoints</text>
+  <text class="sans sub" x="24" y="59">Cleanly layered pure-Dart package separating AST extraction, semantic mapping, health rules, overlays, UI &amp; MCP.</text>
+
+  <!-- Band 1: Entrypoints & Integrations (y=74..176, h=102) -->
+  <rect class="band" x="24" y="74" width="832" height="102" rx="13"/>
+  <text class="sans bandh" x="40" y="94" fill="#A78BFA">ENTRYPOINTS &amp; INTEGRATIONS</text>
+
+  <!-- 4 cards: total inner width 800, 3 gaps of 12 => w=191 each (x=40, 243, 446, 649) -->
+  <rect x="40" y="103" width="234" height="60" rx="9" fill="#1F1938" stroke="#8B5CF6" stroke-width="1.2"/>
+  <text class="mono mod" x="52" y="121" fill="#DDD6FE" font-size="10.2">bin/flutter_atlas.dart → cli/</text>
+  <text class="sans muted" x="52" y="136">12 CLI commands:</text>
+  <text class="mono code" x="52" y="150">scan · check · serve · mcp · export…</text>
+
+  <rect x="286" y="103" width="228" height="60" rx="9" fill="#102033" stroke="#38BDF8" stroke-width="1.2"/>
+  <text class="mono mod" x="298" y="121" fill="#BAE6FD" font-size="10.2">lib/flutter_atlas.dart</text>
+  <text class="sans muted" x="298" y="136">Public library exports:</text>
+  <text class="mono code" x="298" y="150">scanProject · Atlas · AtlasView</text>
+
+  <rect x="526" y="103" width="166" height="60" rx="9" fill="#0F241E" stroke="#34D399" stroke-width="1.2"/>
+  <text class="mono mod" x="538" y="121" fill="#A7F3D0" font-size="10.2">ai/</text>
+  <text class="sans muted" x="538" y="136">Agent plugin &amp; skill:</text>
+  <text class="mono code" x="538" y="150">plugin.json · SKILL.md</text>
+
+  <rect x="704" y="103" width="136" height="60" rx="9" fill="#251C0E" stroke="#F59E0B" stroke-width="1.2"/>
+  <text class="mono mod" x="716" y="121" fill="#FDE68A" font-size="10.2">action.yml</text>
+  <text class="sans muted" x="716" y="136">GitHub Action:</text>
+  <text class="sans code" x="716" y="150">SARIF · PR diffs</text>
+
+  <!-- Connector arrow Band 1 -> Band 2 -->
+  <path d="M440 176 V189" stroke="#A78BFA" stroke-width="1.6" fill="none" marker-end="url(#arrV)"/>
+
+  <!-- Band 2: Core Static Analysis Engine (y=194..326, h=132) -->
+  <rect class="band" x="24" y="194" width="832" height="132" rx="13"/>
+  <text class="sans bandh" x="40" y="214" fill="#7DD3FC">CORE STATIC ANALYSIS ENGINE  (lib/src/)</text>
+
+  <!-- 2 rows x 3 cols: inner x=40..840 (800px), gaps 12 => 258.6px each -> w=258, x=40, 311, 582 -->
+  <!-- Row 1 (y=224, h=42) -->
+  <rect class="card" x="40" y="224" width="258" height="42" rx="8"/>
+  <text class="mono" x="52" y="241" fill="#C4B5FD" font-size="10.5" font-weight="700">scan/</text>
+  <text class="mono code" x="98" y="241" fill="#94A3B8" font-size="8.7">scan_service · parsed_sources</text>
+  <text class="sans muted" x="52" y="256">atlas_config · project &amp; workspace finder · git</text>
+
+  <rect class="card" x="311" y="224" width="258" height="42" rx="8"/>
+  <text class="mono" x="323" y="241" fill="#C4B5FD" font-size="10.5" font-weight="700">ir/</text>
+  <text class="mono code" x="352" y="241" fill="#94A3B8" font-size="8.7">ir_extractor · ir_visitor</text>
+  <text class="sans muted" x="323" y="256">ast_helpers · string_slot · ir_models</text>
+
+  <rect class="card" x="582" y="224" width="258" height="42" rx="8"/>
+  <text class="mono" x="594" y="241" fill="#7DD3FC" font-size="10.5" font-weight="700">types/</text>
+  <text class="mono code" x="642" y="241" fill="#94A3B8" font-size="8.7">resolver · analysis · calls</text>
+  <text class="sans muted" x="594" y="256">evaluator · declarations · literal_sources</text>
+
+  <!-- Row 2 (y=273, h=42) -->
+  <rect class="card" x="40" y="273" width="258" height="42" rx="8"/>
+  <text class="mono" x="52" y="290" fill="#7DD3FC" font-size="10.5" font-weight="700">map/</text>
+  <text class="mono code" x="90" y="290" fill="#94A3B8" font-size="8.7">api_calls · hubs · coverage</text>
+  <text class="sans muted" x="52" y="305">backend · db · json_names · explain · adapters</text>
+
+  <rect class="card" x="311" y="273" width="258" height="42" rx="8"/>
+  <text class="mono" x="323" y="290" fill="#6EE7B7" font-size="10.5" font-weight="700">code/</text>
+  <text class="mono code" x="368" y="290" fill="#94A3B8" font-size="8.7">code_map · area_layer · scc</text>
+  <text class="sans muted" x="323" y="305">feature_grouping · imports · workspace · git</text>
+
+  <rect class="card" x="582" y="273" width="258" height="42" rx="8"/>
+  <text class="mono" x="594" y="290" fill="#6EE7B7" font-size="10.5" font-weight="700">texts/</text>
+  <text class="mono code" x="642" y="290" fill="#94A3B8" font-size="8.7">text_catalog · slang · getx</text>
+  <text class="sans muted" x="594" y="305">ARB · easy_localization · YAML / CSV tables</text>
+
+  <!-- Connector arrow Band 2 -> Band 3 -->
+  <path d="M440 326 V339" stroke="#A78BFA" stroke-width="1.6" fill="none" marker-end="url(#arrV)"/>
+
+  <!-- Band 3: Verification, Overlays & Delivery (y=344..446, h=102) -->
+  <rect class="band" x="24" y="344" width="832" height="102" rx="13"/>
+  <text class="sans bandh" x="40" y="364" fill="#FCD34D">VERIFICATION, OVERLAYS &amp; DELIVERY  (lib/src/ + web/)</text>
+
+  <!-- 5 cards across 800px: gaps 10 => 40px gaps total => 760/5 = 152 each (x=40, 202, 364, 526, 688) -->
+  <rect class="card" x="40" y="373" width="152" height="60" rx="9" stroke="#F59E0B" stroke-opacity="0.7"/>
+  <text class="mono" x="51" y="391" fill="#FCD34D" font-size="10.5" font-weight="700">health/</text>
+  <text class="sans muted" x="51" y="407">35 static rules: nav,</text>
+  <text class="sans muted" x="51" y="420">lifecycle, DI, security</text>
+
+  <rect class="card" x="202" y="373" width="152" height="60" rx="9" stroke="#FB7185" stroke-opacity="0.7"/>
+  <text class="mono" x="213" y="391" fill="#FDA4AF" font-size="10.5" font-weight="700">project/</text>
+  <text class="sans muted" x="213" y="407">overrides, custom views,</text>
+  <text class="sans muted" x="213" y="420">evidence &amp; validator</text>
+
+  <rect class="card" x="364" y="373" width="152" height="60" rx="9" stroke="#34D399" stroke-opacity="0.7"/>
+  <text class="mono" x="375" y="391" fill="#6EE7B7" font-size="10.5" font-weight="700">diff/ &amp; export/</text>
+  <text class="sans muted" x="375" y="407">atlas_diff, baseline,</text>
+  <text class="sans muted" x="375" y="420">OpenAPI 3.1, SARIF</text>
+
+  <rect class="card" x="526" y="373" width="152" height="60" rx="9" stroke="#8B5CF6" stroke-opacity="0.75"/>
+  <text class="mono" x="537" y="391" fill="#C4B5FD" font-size="10.5" font-weight="700">report/ + web/</text>
+  <text class="sans muted" x="537" y="407">CSS + JS → assets.g.dart</text>
+  <text class="sans muted" x="537" y="420">→ offline html_report</text>
+
+  <rect class="card" x="688" y="373" width="152" height="60" rx="9" stroke="#38BDF8" stroke-opacity="0.7"/>
+  <text class="mono" x="699" y="391" fill="#7DD3FC" font-size="10.5" font-weight="700">mcp/ &amp; serve/</text>
+  <text class="sans muted" x="699" y="407">15-tool stdio server,</text>
+  <text class="sans muted" x="699" y="420">notes, 127.0.0.1:4040</text>
+
+  <!-- Footer Banner -->
+  <rect x="24" y="456" width="832" height="28" rx="8" fill="#141929" stroke="#2D3654" stroke-width="1"/>
+  <text class="sans" x="440" y="474" text-anchor="middle" fill="#CBD5E1" font-size="10.1">
+    <tspan fill="#7DD3FC" font-weight="700">Dart ^3.9.0</tspan> · 8 deps: <tspan class="mono" fill="#E2E8F0" font-size="9.5">analyzer · args · crypto · dart_mcp · glob · path · xml · yaml</tspan> · Golden-verified pipeline
+  </text>
+</svg>

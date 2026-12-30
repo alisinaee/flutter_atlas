@@ -1,5 +1,7 @@
 # Workspaces: several packages in one repository
 
+> **More Flutter & Dart packages:** [alisinaee.github.io/packages](https://alisinaee.github.io/packages/) · [flutter_atlas README](../README.md) · [Live Demo](https://alisinaee.github.io/flutter_atlas/)
+
 Status: accepted design. The first slice is implemented; "Later" is not.
 
 ## Decisions

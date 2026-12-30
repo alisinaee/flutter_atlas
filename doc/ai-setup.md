@@ -1,5 +1,7 @@
 # AI Tool Setup for `flutter_atlas`
 
+> **More Flutter & Dart packages:** [alisinaee.github.io/packages](https://alisinaee.github.io/packages/) · [flutter_atlas README](../README.md) · [Live Demo](https://alisinaee.github.io/flutter_atlas/)
+
 Prerequisites: ensure `flutter_atlas` is on your `PATH`, and scan your Flutter project once so `.flutter_atlas/atlas.json` exists:
 
 ```bash

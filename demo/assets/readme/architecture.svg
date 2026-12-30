@@ -1,0 +1,159 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="456" viewBox="0 0 880 456" role="img" aria-label="flutter_atlas end-to-end static analysis architecture: read-only Flutter project inputs flow through a 5-stage pure-Dart pipeline (IR, Types and Map, Code and Texts, Health Rules, Project Layer) into offline HTML studio, CI/SARIF/OpenAPI exporters, 15-tool MCP server, and Dart library API">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#111524"/>
+      <stop offset="100%" stop-color="#07090F"/>
+    </linearGradient>
+    <linearGradient id="pipeGlow" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1E1A36"/>
+      <stop offset="100%" stop-color="#121629"/>
+    </linearGradient>
+    <marker id="arrV" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M0 1 L9 5 L0 9 z" fill="#A78BFA"/>
+    </marker>
+    <marker id="arrS" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M0 1 L9 5 L0 9 z" fill="#38BDF8"/>
+    </marker>
+    <marker id="arrE" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M0 1 L9 5 L0 9 z" fill="#34D399"/>
+    </marker>
+    <marker id="arrA" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M0 1 L9 5 L0 9 z" fill="#F59E0B"/>
+    </marker>
+    <style>
+      .sans{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,Helvetica,Arial,sans-serif}
+      .mono{font-family:'SF Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+      .title{fill:#EEF2FF;font-size:17px;font-weight:700}
+      .sub{fill:#94A3B8;font-size:11.5px}
+      .colh{fill:#A78BFA;font-size:9.8px;font-weight:700;letter-spacing:.7px}
+      .lbl{fill:#EEF2FF;font-size:11px;font-weight:700}
+      .muted{fill:#94A3B8;font-size:9.8px}
+      .card{fill:#141929;stroke:#262E45;stroke-width:1.2}
+      .stage{fill:#1A2035;stroke:#313C5E;stroke-width:1.1}
+    </style>
+  </defs>
+
+  <rect width="880" height="456" rx="18" fill="url(#bg)"/>
+  <rect x="0.75" y="0.75" width="878.5" height="454.5" rx="17.25" fill="none" stroke="#262E45" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <rect x="24" y="20" width="124" height="22" rx="11" fill="#1F1938" stroke="#8B5CF6" stroke-width="1"/>
+  <text class="sans" x="86" y="34.5" text-anchor="middle" fill="#C4B5FD" font-size="9.5" font-weight="700" letter-spacing="0.7">ARCHITECTURE</text>
+  <text class="sans title" x="160" y="36">How flutter_atlas Maps Any Flutter App Statically</text>
+  <text class="sans sub" x="24" y="59">Parses source files once with the Dart analyzer — no builds, no pub get, no running app, and every fact links to file:line.</text>
+
+  <!-- Column Headers -->
+  <text class="sans colh" x="24" y="86">1. READ-ONLY INPUTS</text>
+  <text class="sans colh" x="278" y="86">2. PURE-DART STATIC PIPELINE</text>
+  <text class="sans colh" x="626" y="86" fill="#6EE7B7">3. LOCAL OUTPUTS</text>
+
+  <!-- Col 1: Inputs (x=24..242, w=218) -->
+  <rect class="card" x="24" y="96" width="218" height="46" rx="9"/>
+  <text class="mono" x="36" y="115" fill="#7DD3FC" font-size="10.6" font-weight="700">lib/**/*.dart</text>
+  <text class="sans muted" x="36" y="131">Parsed once via analyzer AST</text>
+
+  <rect class="card" x="24" y="149" width="218" height="46" rx="9"/>
+  <text class="sans lbl" x="36" y="168">pubspec &amp; Workspaces</text>
+  <text class="sans muted" x="36" y="184">pub workspace: · melos.yaml · deps</text>
+
+  <rect class="card" x="24" y="202" width="218" height="46" rx="9"/>
+  <text class="sans lbl" x="36" y="221">Translations &amp; Copy</text>
+  <text class="sans muted" x="36" y="237">ARB · Slang · YAML/CSV · GetX</text>
+
+  <rect class="card" x="24" y="255" width="218" height="46" rx="9"/>
+  <text class="sans lbl" x="36" y="274">Platform Configs</text>
+  <text class="sans muted" x="36" y="290">Android · iOS · macOS manifests</text>
+
+  <rect class="card" x="24" y="308" width="218" height="46" rx="9"/>
+  <text class="sans lbl" x="36" y="327">Git History (Optional)</text>
+  <text class="sans muted" x="36" y="343">Commit SHA, remote &amp; 1y churn</text>
+
+  <rect x="24" y="361" width="218" height="46" rx="9" fill="#1F1938" stroke="#6366F1" stroke-width="1"/>
+  <text class="mono" x="36" y="380" fill="#C4B5FD" font-size="10.2" font-weight="700">flutter_atlas.yaml</text>
+  <text class="sans muted" x="36" y="396">Adapters, limits &amp; flutter_atlas/</text>
+
+  <!-- Col 2: Pipeline Container (x=278..592, w=314; inner x=292, w=286) -->
+  <rect x="278" y="96" width="314" height="311" rx="13" fill="url(#pipeGlow)" stroke="#8B5CF6" stroke-width="1.4"/>
+
+  <rect class="stage" x="292" y="109" width="286" height="46" rx="8"/>
+  <rect x="301" y="121" width="20" height="20" rx="10" fill="#2D2459" stroke="#8B5CF6" stroke-width="1"/>
+  <text class="sans" x="311" y="135" text-anchor="middle" fill="#DDD6FE" font-size="10" font-weight="700">1</text>
+  <text class="sans lbl" x="330" y="128">IR Extractor  <tspan class="mono" fill="#A78BFA" font-size="9.5" font-weight="600">lib/src/ir/</tspan></text>
+  <text class="sans muted" x="330" y="143">AST → per-file IR via ParsedSources</text>
+
+  <rect class="stage" x="292" y="168" width="286" height="50" rx="8"/>
+  <rect x="301" y="183" width="20" height="20" rx="10" fill="#152B44" stroke="#38BDF8" stroke-width="1"/>
+  <text class="sans" x="311" y="197" text-anchor="middle" fill="#BAE6FD" font-size="10" font-weight="700">2</text>
+  <text class="sans lbl" x="330" y="188">Types &amp; Map Builder  <tspan class="mono" fill="#7DD3FC" font-size="9.5" font-weight="600">types/ + map/</tspan></text>
+  <text class="sans muted" x="330" y="203">Screens, routes, hubs, APIs, DTOs, state,</text>
+  <text class="sans muted" x="330" y="214">storage, triggers &amp; custom adapters</text>
+
+  <rect class="stage" x="292" y="231" width="286" height="46" rx="8"/>
+  <rect x="301" y="244" width="20" height="20" rx="10" fill="#123128" stroke="#34D399" stroke-width="1"/>
+  <text class="sans" x="311" y="258" text-anchor="middle" fill="#A7F3D0" font-size="10" font-weight="700">3</text>
+  <text class="sans lbl" x="330" y="250">Code &amp; Texts  <tspan class="mono" fill="#6EE7B7" font-size="9.5" font-weight="600">code/ + texts/</tspan></text>
+  <text class="sans muted" x="330" y="265">Areas, 5 layers, SCC cycles, ws edges, i18n</text>
+
+  <rect class="stage" x="292" y="290" width="286" height="46" rx="8"/>
+  <rect x="301" y="303" width="20" height="20" rx="10" fill="#32230E" stroke="#F59E0B" stroke-width="1"/>
+  <text class="sans" x="311" y="317" text-anchor="middle" fill="#FDE68A" font-size="10" font-weight="700">4</text>
+  <text class="sans lbl" x="330" y="309">Health Engine  <tspan class="mono" fill="#FCD34D" font-size="9.5" font-weight="600">health/</tspan></text>
+  <text class="sans muted" x="330" y="324">35 static rules + deny_imports &amp; limits</text>
+
+  <rect class="stage" x="292" y="349" width="286" height="46" rx="8"/>
+  <rect x="301" y="362" width="20" height="20" rx="10" fill="#311623" stroke="#FB7185" stroke-width="1"/>
+  <text class="sans" x="311" y="376" text-anchor="middle" fill="#FECDD3" font-size="10" font-weight="700">5</text>
+  <text class="sans lbl" x="330" y="368">Project Layer  <tspan class="mono" fill="#FDA4AF" font-size="9.5" font-weight="600">project/</tspan></text>
+  <text class="sans muted" x="330" y="383">Overrides, suppressions &amp; custom views</text>
+
+  <!-- Internal vertical stage arrows -->
+  <path d="M435 155 V165" stroke="#A78BFA" stroke-width="1.5" fill="none" marker-end="url(#arrV)"/>
+  <path d="M435 218 V228" stroke="#38BDF8" stroke-width="1.5" fill="none" marker-end="url(#arrS)"/>
+  <path d="M435 277 V287" stroke="#34D399" stroke-width="1.5" fill="none" marker-end="url(#arrE)"/>
+  <path d="M435 336 V346" stroke="#F59E0B" stroke-width="1.5" fill="none" marker-end="url(#arrA)"/>
+
+  <!-- Col 3: Outputs (x=626..856, w=230) -->
+  <rect x="626" y="96" width="230" height="72" rx="11" fill="#1F1938" stroke="#8B5CF6" stroke-width="1.3"/>
+  <circle cx="643" cy="117" r="4" fill="#A78BFA"/>
+  <text class="sans lbl" x="654" y="121">Offline HTML Studio</text>
+  <text class="mono" x="640" y="139" fill="#DDD6FE" font-size="9.5">.flutter_atlas/atlas.json</text>
+  <text class="sans muted" x="640" y="154">Single-file atlas.html · serve :4040</text>
+
+  <rect x="626" y="176" width="230" height="72" rx="11" fill="#0F241E" stroke="#34D399" stroke-width="1.2"/>
+  <circle cx="643" cy="197" r="4" fill="#34D399"/>
+  <text class="sans lbl" x="654" y="201">CI Gate &amp; Exporters</text>
+  <text class="mono" x="640" y="219" fill="#A7F3D0" font-size="9.5">check --baseline · SARIF 2.1.0</text>
+  <text class="sans muted" x="640" y="234">OpenAPI 3.1 · PR diff --markdown</text>
+
+  <rect x="626" y="256" width="230" height="72" rx="11" fill="#102033" stroke="#38BDF8" stroke-width="1.2"/>
+  <circle cx="643" cy="277" r="4" fill="#38BDF8"/>
+  <text class="sans lbl" x="654" y="281">AI Agents (MCP Server)</text>
+  <text class="mono" x="640" y="299" fill="#BAE6FD" font-size="9.5">flutter_atlas mcp (stdio)</text>
+  <text class="sans muted" x="640" y="314">15 tools across 7 AI editors</text>
+
+  <rect x="626" y="336" width="230" height="71" rx="11" fill="#251C0E" stroke="#F59E0B" stroke-width="1.2"/>
+  <circle cx="643" cy="357" r="4" fill="#F59E0B"/>
+  <text class="sans lbl" x="654" y="361">Dart Library API</text>
+  <text class="mono" x="640" y="379" fill="#FDE68A" font-size="9.5">scanProject() · AtlasView</text>
+  <text class="sans muted" x="640" y="394">Architecture unit tests in CI</text>
+
+  <!-- Input -> Pipeline Arrows -->
+  <path d="M242 119 H273" stroke="#38BDF8" stroke-width="1.6" fill="none" marker-end="url(#arrS)"/>
+  <path d="M242 172 H273" stroke="#A78BFA" stroke-width="1.5" fill="none" marker-end="url(#arrV)"/>
+  <path d="M242 225 H273" stroke="#A78BFA" stroke-width="1.5" fill="none" marker-end="url(#arrV)"/>
+  <path d="M242 278 H273" stroke="#A78BFA" stroke-width="1.5" fill="none" marker-end="url(#arrV)"/>
+  <path d="M242 331 H273" stroke="#A78BFA" stroke-width="1.5" fill="none" marker-end="url(#arrV)"/>
+  <path d="M242 384 H273" stroke="#A78BFA" stroke-width="1.6" fill="none" marker-end="url(#arrV)"/>
+
+  <!-- Pipeline -> Output Arrows -->
+  <path d="M592 172 C609 172 609 132 621 132" stroke="#A78BFA" stroke-width="1.7" fill="none" marker-end="url(#arrV)"/>
+  <path d="M592 228 C609 228 609 212 621 212" stroke="#34D399" stroke-width="1.7" fill="none" marker-end="url(#arrE)"/>
+  <path d="M592 284 C609 284 609 292 621 292" stroke="#38BDF8" stroke-width="1.7" fill="none" marker-end="url(#arrS)"/>
+  <path d="M592 340 C609 340 609 371 621 371" stroke="#F59E0B" stroke-width="1.7" fill="none" marker-end="url(#arrA)"/>
+
+  <!-- Footer Banner -->
+  <rect x="24" y="416" width="832" height="28" rx="8" fill="#141929" stroke="#2D3654" stroke-width="1"/>
+  <text class="sans" x="440" y="434" text-anchor="middle" fill="#CBD5E1" font-size="10.4">
+    <tspan fill="#34D399" font-weight="700">Zero execution</tspan> · Zero <tspan class="mono" fill="#E2E8F0">pub get</tspan> · Zero network · Every fact backed by <tspan class="mono" fill="#C4B5FD">file:line</tspan> · Unresolved items kept in <tspan class="mono" fill="#FCD34D">unres</tspan>
+  </text>
+</svg>

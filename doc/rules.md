@@ -1,5 +1,7 @@
 # Whole-project health rules
 
+> **More Flutter & Dart packages:** [alisinaee.github.io/packages](https://alisinaee.github.io/packages/) · [flutter_atlas README](../README.md) · [Live Demo](https://alisinaee.github.io/flutter_atlas/)
+
 `flutter_atlas` runs whole-project rules over the scanned IR, map, code graph, and project files. Every rule prioritizes precision: it reports a finding only when every link of the evidence is resolved, and stays silent when static analysis cannot be certain.
 
 ## Disabling rules

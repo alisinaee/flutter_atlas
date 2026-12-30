@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="436" viewBox="0 0 880 436" role="img" aria-label="flutter_atlas evidence-first trust model and local-only privacy boundaries: file:line evidence, explicit unres gaps, per-category coverage, untrusted input safeguards, strict offline CSP, secret masking, localhost serve, zero telemetry, and explicit user sharing boundaries">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#111524"/>
+      <stop offset="100%" stop-color="#07090F"/>
+    </linearGradient>
+    <marker id="arrS" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 1 L9 5 L0 9 z" fill="#38BDF8"/>
+    </marker>
+    <marker id="arrE" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 1 L9 5 L0 9 z" fill="#34D399"/>
+    </marker>
+    <style>
+      .sans{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,Helvetica,Arial,sans-serif}
+      .mono{font-family:'SF Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+      .title{fill:#EEF2FF;font-size:17px;font-weight:700}
+      .sub{fill:#94A3B8;font-size:11.5px}
+      .colh{font-size:9.8px;font-weight:700;letter-spacing:.7px}
+      .lbl{fill:#EEF2FF;font-size:11px;font-weight:700}
+      .muted{fill:#94A3B8;font-size:9.7px}
+      .card{fill:#141929;stroke:#262E45;stroke-width:1.2}
+      .inner{fill:#1A2035;stroke:#313C5E;stroke-width:1}
+    </style>
+  </defs>
+
+  <rect width="880" height="436" rx="18" fill="url(#bg)"/>
+  <rect x="0.75" y="0.75" width="878.5" height="434.5" rx="17.25" fill="none" stroke="#262E45" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <rect x="24" y="20" width="136" height="22" rx="11" fill="#251C0E" stroke="#F59E0B" stroke-width="1"/>
+  <text class="sans" x="92" y="34.5" text-anchor="middle" fill="#FCD34D" font-size="9.5" font-weight="700" letter-spacing="0.7">TRUST &amp; PRIVACY</text>
+  <text class="sans title" x="172" y="36">Evidence-First Static Analysis &amp; Local-Only Boundaries</text>
+  <text class="sans sub" x="24" y="59">Designed for untrusted repositories: zero execution, strict offline rendering, explicit uncertainty, and zero telemetry.</text>
+
+  <!-- Column Headers -->
+  <text class="sans colh" x="24" y="88" fill="#FCD34D">1. HARD EVIDENCE INVARIANTS</text>
+  <text class="sans colh" x="316" y="88" fill="#7DD3FC">2. OFFLINE STUDIO &amp; HYGIENE</text>
+  <text class="sans colh" x="614" y="88" fill="#6EE7B7">3. LOCAL-ONLY BOUNDARY</text>
+
+  <!-- Col 1: Evidence Invariants (x=24..286, w=262) -->
+  <rect class="card" x="24" y="98" width="262" height="282" rx="13"/>
+
+  <rect class="inner" x="38" y="113" width="234" height="58" rx="8"/>
+  <text class="sans lbl" x="50" y="132" fill="#FCD34D">Mandatory file:line Evidence</text>
+  <text class="sans muted" x="50" y="149">Every fact &amp; finding carries a verified</text>
+  <text class="sans muted" x="50" y="162">source file and 1-based line pointer.</text>
+
+  <rect class="inner" x="38" y="179" width="234" height="58" rx="8"/>
+  <text class="sans lbl" x="50" y="198" fill="#C4B5FD">Explicit Uncertainty (unres)</text>
+  <text class="sans muted" x="50" y="215">Dynamic routes &amp; URLs are never</text>
+  <text class="sans muted" x="50" y="228">guessed or silently dropped.</text>
+
+  <rect class="inner" x="38" y="245" width="234" height="58" rx="8"/>
+  <text class="sans lbl" x="50" y="264" fill="#7DD3FC">Per-Category Coverage</text>
+  <text class="sans muted" x="50" y="281">Always reported as resolved of total —</text>
+  <text class="sans muted" x="50" y="294">never one blended overall percentage.</text>
+
+  <rect x="38" y="311" width="234" height="55" rx="8" fill="#2B1420" stroke="#FB7185" stroke-width="1"/>
+  <text class="sans lbl" x="50" y="330" fill="#FDA4AF">Untrusted Input Model</text>
+  <text class="sans muted" x="50" y="346">Zero execution · zero pub get</text>
+  <text class="sans muted" x="50" y="358">256 KB &amp; no-symlink layer guards</text>
+
+  <!-- Col 2: Offline Studio & Secret Hygiene (x=316..584, w=268) -->
+  <rect x="316" y="98" width="268" height="282" rx="13" fill="#101B2E" stroke="#38BDF8" stroke-width="1.3"/>
+
+  <rect class="inner" x="330" y="113" width="240" height="72" rx="8"/>
+  <text class="sans lbl" x="342" y="132" fill="#7DD3FC">Strict Offline CSP</text>
+  <rect x="340" y="140" width="220" height="34" rx="6" fill="#0B0F1D" stroke="#2D3654" stroke-width="1"/>
+  <text class="mono" x="348" y="155" fill="#CBD5E1" font-size="8.4">default-src 'none'; img-src data:;</text>
+  <text class="mono" x="348" y="168" fill="#CBD5E1" font-size="8.4">style/script-src 'unsafe-inline';</text>
+
+  <rect class="inner" x="330" y="193" width="240" height="56" rx="8"/>
+  <text class="sans lbl" x="342" y="212">Single Self-Contained HTML</text>
+  <text class="sans muted" x="342" y="229">Zero external CDNs, webfonts or remote</text>
+  <text class="sans muted" x="342" y="241">scripts inside atlas.html.</text>
+
+  <rect class="inner" x="330" y="257" width="240" height="52" rx="8"/>
+  <text class="sans lbl" x="342" y="276" fill="#FCD34D">Secret Masking</text>
+  <text class="mono" x="342" y="293" fill="#E2E8F0" font-size="8.8">hardcoded-secret-key</text>
+  <text class="sans muted" x="478" y="293">→ first 4 chars</text>
+
+  <rect class="inner" x="330" y="317" width="240" height="49" rx="8"/>
+  <text class="sans lbl" x="342" y="336" fill="#6EE7B7">Localhost-Only Preview</text>
+  <text class="mono" x="342" y="353" fill="#CBD5E1" font-size="9.1">serve → 127.0.0.1:4040 only</text>
+
+  <!-- Col 3: Local-Only Boundary (x=614..856, w=242) -->
+  <rect x="614" y="98" width="242" height="282" rx="13" fill="#0C221C" stroke="#34D399" stroke-width="1.3"/>
+
+  <rect class="inner" x="628" y="113" width="214" height="72" rx="8"/>
+  <text class="sans lbl" x="640" y="132" fill="#6EE7B7">Zero Network · Zero Keys</text>
+  <text class="sans muted" x="640" y="149">• No cloud upload or backend</text>
+  <text class="sans muted" x="640" y="163">• No analytics or telemetry</text>
+  <text class="sans muted" x="640" y="177">• No API keys required</text>
+
+  <rect class="inner" x="628" y="193" width="214" height="62" rx="8"/>
+  <text class="sans lbl" x="640" y="212">Read-Only Source Tree</text>
+  <text class="sans muted" x="640" y="229">Never modifies lib/, pubspec.yaml,</text>
+  <text class="sans muted" x="640" y="242">or platform files. Outputs live in</text>
+  <text class="mono" x="640" y="253" fill="#A7F3D0" font-size="8.8">.flutter_atlas/</text>
+
+  <rect x="628" y="263" width="214" height="103" rx="8" fill="#251C0E" stroke="#F59E0B" stroke-width="1.1"/>
+  <text class="sans lbl" x="640" y="281" fill="#FCD34D">Before Sharing Artifacts</text>
+  <text class="sans muted" x="640" y="297">atlas.json &amp; atlas.html contain</text>
+  <text class="sans muted" x="640" y="310">identifiers, texts &amp; URLs from</text>
+  <text class="sans muted" x="640" y="323">your code (plus project path if</text>
+  <text class="sans muted" x="640" y="336">rendered with projectRoot). MCP</text>
+  <text class="sans muted" x="640" y="349">sends read data to its AI provider.</text>
+
+  <!-- Connector Arrows -->
+  <path d="M286 239 H311" stroke="#38BDF8" stroke-width="1.8" fill="none" marker-end="url(#arrS)"/>
+  <path d="M584 239 H609" stroke="#34D399" stroke-width="1.8" fill="none" marker-end="url(#arrE)"/>
+
+  <!-- Footer Banner -->
+  <rect x="24" y="394" width="832" height="28" rx="8" fill="#141929" stroke="#2D3654" stroke-width="1"/>
+  <text class="sans" x="440" y="412" text-anchor="middle" fill="#CBD5E1" font-size="10.2">
+    Add <tspan class="mono" fill="#C4B5FD">.flutter_atlas/</tspan> to <tspan class="mono" fill="#E2E8F0">.gitignore</tspan> · Published demo reports omit <tspan class="mono" fill="#7DD3FC">projectRoot</tspan> so no local machine paths leak
+  </text>
+</svg>
