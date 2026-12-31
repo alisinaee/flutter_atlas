@@ -1,0 +1,96 @@
+{
+ "nav": [
+  {
+   "to": "CreateCommentPage",
+   "f": "lib/src/features/comment/presentation/utils/comment_utils.dart",
+   "l": 190
+  },
+  {
+   "to": "InstancePage",
+   "f": "lib/src/features/instance/presentation/widgets/instance_action_bottom_sheet.dart",
+   "l": 112
+  },
+  {
+   "to": "ThemeSettingsPage",
+   "f": "lib/src/features/settings/presentation/pages/appearance/appearance_settings_page.dart",
+   "l": 29
+  },
+  {
+   "to": "UserSettingsPage",
+   "f": "lib/src/features/settings/presentation/pages/behavior/general_settings_page.dart",
+   "l": 422
+  },
+  {
+   "to": "FilterSettingsPage",
+   "f": "lib/src/features/settings/presentation/pages/settings_page.dart",
+   "l": 116
+  },
+  {
+   "to": "VideoPlayerSettingsPage",
+   "f": "lib/src/features/settings/presentation/pages/settings_page.dart",
+   "l": 125
+  },
+  {
+   "to": "UserLabelSettingsPage",
+   "f": "lib/src/features/settings/presentation/pages/settings_page.dart",
+   "l": 134
+  },
+  {
+   "to": "FeedPage",
+   "f": "lib/src/features/user/presentation/pages/user_settings_block_page.dart",
+   "l": 73
+  },
+  {
+   "to": "InstancePage",
+   "f": "lib/src/features/user/presentation/pages/user_settings_block_page.dart",
+   "l": 146
+  },
+  {
+   "to": "FeedPage",
+   "f": "lib/src/features/user/presentation/widgets/user_information.dart",
+   "l": 160
+  },
+  {
+   "to": "FeedPage",
+   "f": "lib/src/shared/chips/user_chip.dart",
+   "l": 76
+  },
+  {
+   "to": "ImageViewer",
+   "f": "lib/src/shared/media/media_utils.dart",
+   "l": 191
+  }
+ ],
+ "state": [
+  {
+   "id": "InstanceValidationCubit"
+  },
+  {
+   "id": "ProfileBloc"
+  },
+  {
+   "id": "FeedPreferencesCubit"
+  },
+  {
+   "id": "ReportBloc"
+  },
+  {
+   "id": "NotificationsCubit"
+  },
+  {
+   "id": "CreatePostCubit"
+  },
+  {
+   "id": "SessionBloc"
+  },
+  {
+   "id": "GesturePreferencesCubit"
+  },
+  {
+   "id": "VideoPreferencesCubit"
+  },
+  {
+   "id": "UserMediaCubit"
+  }
+ ]
+}

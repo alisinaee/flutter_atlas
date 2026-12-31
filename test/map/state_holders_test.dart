@@ -8,6 +8,21 @@ Map<String, Object?> _holder(Map<String, Object?> map, String name) =>
     listOf(map, 'logic').singleWhere((h) => h['n'] == name);
 
 void main() {
+  test('Refena notifiers are named as Refena, not Riverpod', () {
+    final map = mapOfProject({
+      'pubspec.yaml': _pubspec,
+      'lib/main.dart': '''
+import 'package:refena_flutter/refena_flutter.dart';
+class CartService extends ReduxNotifier<int> { int init() => 0; }
+class SettingsService extends PureNotifier<int> { int init() => 0; }
+class LogService extends Notifier<int> { int init() => 0; }
+''',
+    });
+    expect(_holder(map, 'CartService')['k'], 'Refena ReduxNotifier');
+    expect(_holder(map, 'SettingsService')['k'], 'Refena PureNotifier');
+    expect(_holder(map, 'LogService')['k'], 'Refena Notifier');
+  });
+
   test('classifies bloc, cubit, riverpod, provider and GetX holders', () {
     final map = mapOfProject({
       'pubspec.yaml': _pubspec,

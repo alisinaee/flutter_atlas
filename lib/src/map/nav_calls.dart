@@ -8,6 +8,7 @@ import 'package:analyzer/dart/ast/ast.dart';
 import '../types/analysis.dart';
 import 'adapter_match.dart';
 import 'lifting.dart';
+import 'page_openers.dart';
 import 'routes/navigator_pages.dart';
 import 'routes/package_navigation.dart';
 import 'routes/route_table.dart';
@@ -53,6 +54,15 @@ class NavCalls {
 
   /// Pages a shell switches between without navigating.
   final Set<ClassInfo> tabs = {};
+
+  /// Pop-ups the project's own navigator shows.
+  final List<Popup> popups = [];
+
+  /// Functions whose navigation is told by the places that use them.
+  final Set<AstNode> followed = {};
+
+  /// A top-level function that navigates, to the places that use it.
+  final Map<AstNode, List<AstNode>> helperUses = {};
 }
 
 const Set<String> _verbs = {
@@ -126,13 +136,21 @@ NavCalls findNavigation(
       }
       continue;
     }
+    final popup = _popup(analysis, call);
+    if (popup != null) {
+      result.popups.add(popup);
+      continue;
+    }
     final destination = _destination(analysis, table, call);
     if (destination != null) {
       _navigate(analysis, table, call, destination, result, matcher);
     }
   }
   result.sites.removeWhere(adaptedBody);
+  _selfOpenings(analysis, table, result);
   _presenterCalls(analysis, table, result);
+  // Before and after, so that the callers of a pop-up are not followed.
+  _dropPopups(analysis, result);
   _helperCalls(analysis, result);
   _dropPopups(analysis, result);
   _shellTabs(analysis, table, result);
@@ -142,6 +160,7 @@ NavCalls findNavigation(
   _pathConstants(analysis, table, result);
   _unreadRouters(analysis, result);
   result.sites.removeWhere(adaptedBody);
+  _helperUses(analysis, result);
   return result;
 }
 
@@ -262,9 +281,9 @@ void _shellTabs(Analysis analysis, RouteTable table, NavCalls result) {
   }
 }
 
-final RegExp _popupName = RegExp(r'Popup|Toast|SnackBar|(Dialog|Menu)$');
+final RegExp _popupName = RegExp(r'Popup|Toast|SnackBar|Sheet|(Dialog|Menu)$');
 
-/// A helper that pops up a menu or a message is not going anywhere, unless what
+/// A helper that pops up a sheet, menu or message is not going anywhere, unless what
 /// it shows is a whole page.
 void _dropPopups(Analysis analysis, NavCalls result) {
   result.sites.removeWhere(
@@ -324,6 +343,30 @@ void _helperCalls(Analysis analysis, NavCalls result) {
   }
 }
 
+/// How many pages a function may open and still say where each caller goes.
+/// One with more chooses between them, and is listed as a hub.
+const int _maxHelperPages = 2;
+
+/// Fills in the callers of each top-level function that navigates: the link is
+/// written once, in the function, and those places are what opens the page.
+void _helperUses(Analysis analysis, NavCalls result) {
+  final project = analysis.project;
+  final opened = <FunctionInfo, Set<ClassInfo>>{};
+  for (final site in result.sites) {
+    final function = project.enclosingFunction(site.at);
+    if (function == null || function.owner != null) continue;
+    (opened[function] ??= {}).addAll(site.targets);
+  }
+  for (final MapEntry(key: function, value: pages) in opened.entries) {
+    if (pages.isEmpty || pages.length > _maxHelperPages) continue;
+    result.helperUses[function.node] = [
+      for (final call in analysis.calls.callersOf(function.node))
+        if (project.enclosingFunction(call.node)?.node != function.node)
+          call.node,
+    ];
+  }
+}
+
 Iterable<AstNode> _uses(Analysis analysis, FunctionInfo function) sync* {
   for (final call in analysis.calls.callersOf(function.node)) {
     yield call.node;
@@ -337,6 +380,82 @@ Iterable<AstNode> _uses(Analysis analysis, FunctionInfo function) sync* {
   }
 }
 
+/// Pages that open themselves: `DetailPage().open()`, where `open` hands
+/// `this` to a navigator.
+void _selfOpenings(Analysis analysis, RouteTable table, NavCalls result) {
+  for (final call in analysis.calls.calls) {
+    if (call.constructed != null || !_goingVerb.hasMatch(call.name)) continue;
+    if (!_isNavigator(analysis, call.target)) continue;
+    final opener = selfOpener(analysis, call);
+    if (opener == null) continue;
+    final uses = _uses(analysis, opener.function).toList();
+    for (final use in uses) {
+      final receiver = receiverOf(use);
+      if (receiver == null) continue;
+      final source = use.toSource();
+      result.sites.add(
+        NavSite(
+          at: use,
+          targets: pagesOf(analysis, table.finder, receiver),
+          how: opener.how,
+          expression: source.length > 80 ? source.substring(0, 80) : source,
+        ),
+      );
+    }
+    if (uses.isEmpty) continue;
+    result.followed.add(opener.function.node);
+    result.sites.removeWhere((site) => identical(site.at, call.node));
+  }
+}
+
+/// A pop-up shown by calling a navigator, such as `router.openDialog(..)`.
+/// Methods called `show…` are read with the other dialogs already.
+Popup? _popup(Analysis analysis, Call call) {
+  if (call.name.startsWith('show')) return null;
+  final kind = popupKind(call.name);
+  if (kind == null || !_isNavigator(analysis, call.target)) return null;
+  return (kind: kind, name: call.name, at: call.node);
+}
+
+/// Whether [target] is a navigator, a context, or the project's own router.
+bool _isNavigator(Analysis analysis, Expression? target) {
+  if (target == null) return false;
+  final type = analysis.resolver.typeOf(target)?.name;
+  if (type != null && _navigationTypes.contains(type)) return true;
+  if (analysis.project.classNamed(type) != null) {
+    return _routerName.hasMatch(type!);
+  }
+  return _navigationName.hasMatch(target.toSource()) ||
+      _namesNavigator(analysis, target);
+}
+
+/// Whether [target] is a local holding a navigator:
+/// `final nav = _key.currentState;`.
+bool _namesNavigator(Analysis analysis, Expression target) {
+  if (target is! SimpleIdentifier) return false;
+  final declaration = analysis.resolver.lookup(target.name, target);
+  return declaration is LocalDeclaration &&
+      declaration.values.any((v) => _navigationName.hasMatch(v.toSource()));
+}
+
+/// `pushRootImmediately` and other ways a routing package spells `push`.
+final RegExp _pushVariant = RegExp(r'^push[A-Z]\w*$');
+
+/// Where a [_pushVariant] goes. The name alone proves nothing (a painting
+/// context has `pushOpacity`), so it counts only when a page can be read.
+Expression? _variantDestination(
+  Analysis analysis,
+  RouteTable table,
+  Call call,
+) {
+  if (!_pushVariant.hasMatch(call.name)) return null;
+  if (!_isNavigator(analysis, call.target)) return null;
+  if (analysis.calls.targets(call).isNotEmpty) return null;
+  final shown = call.named('builder') ?? call.named('page') ?? call.at(0);
+  if (shown == null || table.finder.find(shown).screens.isEmpty) return null;
+  return shown;
+}
+
 /// The argument of [call] that says where to go, when [call] is navigation.
 Expression? _destination(Analysis analysis, RouteTable table, Call call) {
   final name = call.name;
@@ -345,7 +464,13 @@ Expression? _destination(Analysis analysis, RouteTable table, Call call) {
   if (targetName == 'Get') {
     return _getVerbs.contains(name) ? call.at(0) : null;
   }
-  if (!_verbs.contains(name)) return null;
+  if (!_verbs.contains(name)) {
+    return _variantDestination(analysis, table, call);
+  }
+  if (!_isNavigator(analysis, target)) {
+    final kept = routeObject(analysis, table.finder, call);
+    if (kept != null) return kept;
+  }
 
   // A typed route navigates itself: `const HomeRoute().go(context)`.
   if (target != null) {
@@ -368,7 +493,11 @@ Expression? _destination(Analysis analysis, RouteTable table, Call call) {
         type != null &&
         (_navigationTypes.contains(type) ||
             analysis.project.isA(type, 'RootStackRouter'));
-    if (!known && !_navigationName.hasMatch(targetName!)) return null;
+    if (!known &&
+        !_navigationName.hasMatch(targetName!) &&
+        !_namesNavigator(analysis, target)) {
+      return null;
+    }
     if (type == 'String' || type == 'List' || type == 'Uri') return null;
   } else {
     // Unqualified calls are navigation only inside a navigator or context.
@@ -704,6 +833,11 @@ void _unreadRouters(Analysis analysis, NavCalls result) {
     if (!_routerName.hasMatch(type!)) continue;
     final targets = analysis.calls.targets(call);
     if (targets.any((t) => navigating.contains(t.node))) continue;
+    // A pop-up is listed with the dialogs, a page opening itself where used.
+    if (popupKind(call.name) != null) continue;
+    if (result.followed.contains(project.enclosingFunction(call.node)?.node)) {
+      continue;
+    }
     final source = call.node.toSource();
     result.sites.add(
       NavSite(

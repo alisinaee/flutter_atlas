@@ -8,6 +8,7 @@ import 'package:analyzer/dart/ast/visitor.dart';
 import '../types/analysis.dart';
 import 'actions.dart';
 import 'nav_calls.dart';
+import 'page_openers.dart';
 import 'routes/route_table.dart';
 import 'symbol_index.dart';
 
@@ -63,8 +64,9 @@ const int _maxCallerDepth = 6;
 typedef _Branch = ({String on, String value, AstNode body});
 
 /// Finds every page router. [owners] maps a widget to the screens showing it
-/// and [holderScreens] a state holder to the screens using it.
-List<Hub> findHubs({
+/// and [holderScreens] a state holder to the screens using it. `unread` holds
+/// the calls in a router whose page depends on a value it only passes on.
+({List<Hub> hubs, Set<Expression> unread}) findHubs({
   required Analysis analysis,
   required SymbolIndex index,
   required RouteTable table,
@@ -83,7 +85,7 @@ List<Hub> findHubs({
     final byFile = a.file.compareTo(b.file);
     return byFile != 0 ? byFile : a.line.compareTo(b.line);
   });
-  return hubs;
+  return (hubs: hubs, unread: finder.unread);
 }
 
 class _Hubs {
@@ -106,7 +108,19 @@ class _Hubs {
   /// The function each found hub is.
   final Map<Hub, FunctionInfo> functions = {};
 
+  /// Calls of a function that picks the page itself, so that the call alone
+  /// does not say which one opens.
+  final Set<Expression> unread = {};
+
   Project get project => analysis.project;
+
+  /// Whether [function] itself opens any of several pages.
+  bool _isChooser(FunctionInfo function) =>
+      {
+        for (final site in _sites[function.node] ?? const <NavSite>[])
+          ...site.targets,
+      }.length >=
+      _minPages;
 
   List<Hub> fromBranches() {
     final collector = _Branches();
@@ -129,7 +143,8 @@ class _Hubs {
       for (final branch in value) {
         final seen = <String>{};
         for (final (site, at) in _navigationIn(branch.body, 0, {})) {
-          covered.add(_place(site.at));
+          // A link written in another function has a line of its own to keep.
+          if (identical(site.at, at)) covered.add(_place(site.at));
           for (final target in site.targets) {
             if (!screens.contains(target.id) || !seen.add(target.id)) continue;
             final (file, line) = _place(at);
@@ -137,9 +152,34 @@ class _Hubs {
           }
         }
       }
+      _choices(key.$1, value, opens, covered);
       _add(hubs, byNode[key.$1]!, key.$2, opens, covered);
     }
     return hubs;
+  }
+
+  /// Adds the pages chosen inside one navigation:
+  /// `push(Route(builder: (_) => switch (page) { .. }))`.
+  void _choices(
+    AstNode function,
+    List<_Branch> branches,
+    List<HubOpen> opens,
+    Set<(String, int)> covered,
+  ) {
+    for (final site in _sites[function] ?? const <NavSite>[]) {
+      if (site.targets.length < _minPages) continue;
+      for (final branch in branches) {
+        final body = branch.body;
+        final inside = body.offset > site.at.offset && body.end <= site.at.end;
+        if (!inside || body is! Expression) continue;
+        final (file, line) = _place(body);
+        for (final page in table.finder.find(body).screens) {
+          if (!screens.contains(page.id)) continue;
+          opens.add(HubOpen(page.id, branch.value, file, line));
+          covered.add(_place(site.at));
+        }
+      }
+    }
   }
 
   void _add(
@@ -189,10 +229,18 @@ class _Hubs {
     node.accept(invocations);
     for (final invocation in invocations.found) {
       final call = analysis.calls.callAt(invocation);
-      if (call == null) continue;
+      // A pop-up is no page, whatever the navigator wraps it in.
+      if (call == null || popupKind(call.name) != null) continue;
       for (final target in analysis.calls.targets(call)) {
         final body = target.body;
+        // A page that opens itself was read at [invocation] already.
+        if (navigation.followed.contains(target.node)) continue;
         if (body == null || !seen.add(target.node)) continue;
+        // It chooses again, by a value this branch does not tell.
+        if (_isChooser(target)) {
+          unread.add(invocation);
+          continue;
+        }
         for (final (site, _) in _navigationIn(body, depth + 1, seen)) {
           yield (site, invocation);
         }

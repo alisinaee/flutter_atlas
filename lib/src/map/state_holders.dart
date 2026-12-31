@@ -321,6 +321,11 @@ String? holderKind(
       _ => 'Riverpod Notifier',
     };
   }
+  // Refena shares some of Riverpod's names, so its import decides.
+  if (_refenaPackages.any(project.unitOf(cls.node).importsPackage)) {
+    final base = supers.where(_refenaBase.hasMatch).firstOrNull;
+    if (base != null) return 'Refena $base';
+  }
   for (final (base, kind) in _holderBases) {
     // `Store` is a common name; only MobX's marks a state holder.
     if (base == 'Store' && !project.unitOf(cls.node).importsPackage('mobx')) {
@@ -345,8 +350,14 @@ const List<(String, String)> _holderBases = [
   ('ChangeNotifier', 'ChangeNotifier'),
   ('GetxController', 'GetX controller'),
   ('GetxService', 'GetX service'),
+  ('Rx', 'Rx value'),
   ('Store', 'MobX store'),
 ];
+
+const List<String> _refenaPackages = ['refena', 'refena_flutter'];
+final RegExp _refenaBase = RegExp(
+  r'^(Pure|Redux|Async|Family|FamilyAsync)?Notifier$',
+);
 
 final RegExp _riverpodBase = RegExp(
   r'^(?:AutoDispose)?(?:Family)?((?:Async|Stream)?Notifier)$',

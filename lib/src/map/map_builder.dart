@@ -3,6 +3,7 @@ library;
 
 import 'dart:io';
 
+import 'package:analyzer/dart/ast/ast.dart' show AstNode;
 import 'package:path/path.dart' as p;
 
 import '../scan/parsed_sources.dart';
@@ -10,6 +11,7 @@ import '../types/analysis.dart';
 import 'actions.dart';
 import 'adapter_match.dart';
 import 'api_calls.dart';
+import 'api_uses.dart';
 import 'coverage.dart';
 import 'findings.dart';
 import 'hooks_state.dart';
@@ -72,7 +74,13 @@ Map<String, Object?> buildMap({
   final parsed = sources ?? ParsedSources.load(projectRoot);
   final analysis = Analysis.load(projectRoot, sources: parsed);
   final matcher = AdapterMatcher(analysis, adapters);
-  final apiCalls = extractApiCalls(index, analysis, adapters: matcher);
+  final apiSites = <AstNode, ApiSiteKey>{};
+  final apiCalls = extractApiCalls(
+    index,
+    analysis,
+    adapters: matcher,
+    sites: apiSites,
+  );
   final storageOps = extractStorageOps(index, analysis, adapters: matcher);
   final holders = {
     for (final cls in analysis.project.allClasses)
@@ -95,6 +103,13 @@ Map<String, Object?> buildMap({
     sources: stateSources,
   );
 
+  final apiUses = findApiUses(
+    index: index,
+    analysis: analysis,
+    sites: apiSites,
+    holders: {...holders, ...state.logicHolders.keys},
+  );
+
   final sourceByFile = _readSourceFiles(projectRoot, files, parsed);
 
   final navigation = analyzeNavigation(
@@ -109,6 +124,7 @@ Map<String, Object?> buildMap({
     analysis: analysis,
     pushHelpers: navigation.pushHelpers,
     widgetOwners: navigation.widgetOwners,
+    popups: navigation.popups,
   );
 
   final translations = analyzeTranslations(
@@ -210,6 +226,10 @@ Map<String, Object?> buildMap({
     reactions: reactions,
     observerCount: state.observers.length,
     apiCalls: apiCalls.values.toList(),
+    apiUses: {
+      for (final MapEntry(:key, :value) in apiUses.entries)
+        apiCalls[key]!: value,
+    },
     storageOps: storageOps,
     models: models,
     totalModelCount: models.length,

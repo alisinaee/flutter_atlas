@@ -128,9 +128,44 @@ Map<String, Object?> expandEdge(Map<String, Object?> raw) {
     if (readString(raw, 'if') != null) 'condition': readString(raw, 'if'),
     'file': readString(raw, 'f') ?? '',
     if (readInt(raw, 'l') != null) 'line': readInt(raw, 'l'),
+    ...expandCallers(raw),
     ...expandSource(raw),
   };
 }
+
+/// How many callers of a shared helper one link lists.
+const int _maxCallers = 8;
+
+/// The places that open a page through the shared helper [raw] is written in;
+/// the count tells when there are more than are listed.
+Map<String, Object?> expandCallers(Map<String, Object?> raw) {
+  final callers = readMapList(raw, 'by');
+  if (callers.isEmpty) return const <String, Object?>{};
+  return <String, Object?>{
+    'calledFrom': <Map<String, Object?>>[
+      for (final use in callers.take(_maxCallers))
+        <String, Object?>{
+          if (readString(use, 'c') != null) 'widget': readString(use, 'c'),
+          'file': readString(use, 'f') ?? '',
+          if (readInt(use, 'l') != null) 'line': readInt(use, 'l'),
+        },
+    ],
+    if (callers.length > _maxCallers) 'calledFromCount': callers.length,
+  };
+}
+
+/// What starts the request [raw]: its `by`, with the control it is written in.
+List<Map<String, Object?>> expandApiUses(Map<String, Object?> raw) => [
+  for (final use in readMapList(raw, 'by'))
+    <String, Object?>{
+      'startedIn': readString(use, 'c') ?? '',
+      if (readString(use, 'on') != null) 'callback': readString(use, 'on'),
+      if (readString(use, 'txt') != null) 'label': readString(use, 'txt'),
+      if (readString(use, 'if') != null) 'condition': readString(use, 'if'),
+      'file': readString(use, 'f') ?? '',
+      if (readInt(use, 'l') != null) 'line': readInt(use, 'l'),
+    },
+];
 
 /// Expands a compact `logic` entry from `map['logic']`.
 Map<String, Object?> expandStateHolder(

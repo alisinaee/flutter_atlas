@@ -104,13 +104,22 @@ class ScreenFinder {
       case SimpleIdentifier():
         _name(e, env, next, out);
       case PrefixedIdentifier():
-        _member(e.prefix, e.identifier.name, next);
+        if (!_tornOff(e.prefix.name, e.identifier.name, out)) {
+          _member(e.prefix, e.identifier.name, next);
+        }
+      case ConstructorReference():
+        final name = e.constructorName;
+        _tornOff(name.type.name.lexeme, name.name?.name ?? 'new', out);
       case PropertyAccess():
         _member(e.realTarget, e.propertyName.name, next);
       case MethodInvocation() ||
           InstanceCreationExpression() ||
           FunctionExpressionInvocation():
-        _call(e, env, next, out);
+        _call(e, env, next, (content) {
+          final inside = Targets();
+          _visit(content, env, depth + 1, inside, seen);
+          return inside;
+        }, out);
       default:
         break;
     }
@@ -166,6 +175,7 @@ class ScreenFinder {
       next(variable.initializer);
       return;
     }
+    if (_isPlainValue(variable.type)) return;
     for (final ctor
         in variable.owner?.constructors.values ?? <FunctionInfo>[]) {
       for (final parameter
@@ -185,6 +195,17 @@ class ScreenFinder {
     }
   }
 
+  static const Set<String> _plainTypes = {
+    'String', 'int', 'double', 'num', 'bool', //
+    'Color', 'Duration', 'DateTime', 'IconData',
+  };
+
+  /// Whether a value of [type], or each of its elements, cannot be a page.
+  bool _isPlainValue(TypeRef? type) =>
+      _plainTypes.contains(type?.name) ||
+      const {'List', 'Set', 'Iterable'}.contains(type?.name) &&
+          _plainTypes.contains(type?.args.firstOrNull?.name);
+
   void _member(
     Expression target,
     String name,
@@ -203,6 +224,46 @@ class ScreenFinder {
     }
     final method = analysis.project.method(type, name);
     if (method != null) returnedExpressions(method.body).forEach(next);
+  }
+
+  /// Adds the page [call] puts inside [cls], when [cls] is only a frame around
+  /// what it is given, such as a theme or a back-button guard.
+  bool _framed(
+    Call call,
+    ClassInfo cls,
+    Targets Function(Expression content) look,
+    Targets out,
+  ) {
+    final content = call.named('child') ?? call.named('builder');
+    if (content == null || isPageLike(analysis.project, cls)) return false;
+    final inside = look(content);
+    final pages = inside.screens.where((c) => isPageLike(analysis.project, c));
+    if (pages.isEmpty && inside.needs.isEmpty) return false;
+    out.screens.addAll(pages);
+    out.needs.addAll(inside.needs);
+    return true;
+  }
+
+  /// Adds the page of a constructor passed on as `DetailPage.new`.
+  bool _tornOff(String className, String constructor, Targets out) {
+    final cls = analysis.project.classNamed(className);
+    if (cls == null || !analysis.project.isWidget(cls)) return false;
+    if (constructor != 'new' && cls.constructors[constructor] == null) {
+      return false;
+    }
+    _add(cls, out);
+    return true;
+  }
+
+  /// Adds the page [cls] stands for, or the pages it only loads.
+  void _add(ClassInfo cls, Targets out) {
+    final page = _unwrap(cls);
+    final loaded = _loaded(page);
+    if (loaded == null) {
+      out.screens.add(page);
+    } else {
+      out.screens.addAll(loaded);
+    }
   }
 
   static const Set<String> _loaders = {'FutureBuilder', 'StreamBuilder'};
@@ -315,6 +376,7 @@ class ScreenFinder {
     Expression e,
     Env env,
     void Function(Expression?, [Env?]) next,
+    Targets Function(Expression content) look,
     Targets out,
   ) {
     final call = analysis.calls.callAt(e);
@@ -325,13 +387,7 @@ class ScreenFinder {
       final generated = routeClasses[constructed];
       final cls = project.classNamed(constructed, call.unit);
       if (cls != null && project.isWidget(cls)) {
-        final page = _unwrap(cls);
-        final loaded = _loaded(page);
-        if (loaded == null) {
-          out.screens.add(page);
-        } else {
-          out.screens.addAll(loaded);
-        }
+        if (!_framed(call, cls, look, out)) _add(cls, out);
       } else if (generated != null) {
         out.screens.addAll(generated);
       } else {

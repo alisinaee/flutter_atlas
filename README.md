@@ -270,7 +270,16 @@ Measured against hand-written answer keys from the source ("found" = recall, "co
 | Saved data | 81% | 94% | 98% | 89% |
 | Dialogs and messages | 83% | 73% | 89% | 99% |
 
-The 3 apps were unseen when first measured (screens 67%, page links 27% found); fixes were made after that, so they are no longer a blind test. Saved data was 93% correct before HydratedBloc support (12 newly found HydratedBloc sites in one app are absent from its older answer key).
+Then a second blind test, on 5 more apps with their own ways of opening pages (LocalSend, Namida, ServerBox, Open Food Facts, Thunder). The key was written before the first scan, from a random sample of places in each app, so it measures what is found:
+
+| Category | First scan (found) | After fixes (found) |
+| --- | :---: | :---: |
+| Page links | 44% (26 of 59) | 88% (52 of 59) |
+| State | 76% (45 of 59) | 100% (59 of 59) |
+
+After the fixes, 60 random page links were read by hand: 58 were right, and 2 name the loading page that is shown before the real one. 4 more wrong ones are known in one app. The misses are listed in [`benchmark/README.md`](https://github.com/alisinaee/flutter_atlas/blob/main/benchmark/README.md). If your app opens pages in a way the map does not see, [tell us](https://github.com/alisinaee/flutter_atlas/issues/new?template=missed.yml).
+
+The first 3 apps were unseen when first measured too (screens 67%, page links 27% found). Fixes were made after both tests, so none of these is a blind test any more. Saved data was 93% correct before HydratedBloc support (12 newly found HydratedBloc sites in one app are absent from its older answer key).
 
 ## Privacy and evidence model
 

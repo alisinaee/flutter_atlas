@@ -272,6 +272,15 @@ Medida frente a claves de respuestas escritas a mano a partir del código fuente
 | Datos guardados | 81% | 94% | 98% | 89% |
 | Diálogos y mensajes | 83% | 73% | 89% | 99% |
 
+Después, una segunda prueba a ciegas con otras 5 apps que abren las páginas a su manera (LocalSend, Namida, ServerBox, Open Food Facts, Thunder). La clave de respuestas se escribió antes del primer escaneo, a partir de una muestra aleatoria de lugares de cada app, así que solo mide lo que se encuentra:
+
+| Categoría | Primer escaneo (encontrado) | Tras las correcciones (encontrado) |
+| --- | :---: | :---: |
+| Enlaces de página | 44% (26 de 59) | 88% (52 de 59) |
+| Estado | 76% (45 de 59) | 100% (59 de 59) |
+
+Tras las correcciones se revisaron a mano 60 enlaces de página al azar: 58 eran correctos y 2 nombran la página de carga que se muestra antes de la real. Se conocen otros 4 incorrectos en una app. Lo que falta está en [`benchmark/README.md`](https://github.com/alisinaee/flutter_atlas/blob/main/benchmark/README.md). Si tu app abre páginas de una forma que el mapa no ve, [cuéntanoslo](https://github.com/alisinaee/flutter_atlas/issues/new?template=missed.yml).
+
 Las 3 apps no se habían visto cuando se midieron por primera vez (pantallas 67%, enlaces de página 27% encontrados); después se hicieron correcciones, así que ya no son una prueba a ciegas. Los datos guardados eran 93% correctos antes del soporte de HydratedBloc (los 12 sitios nuevos de HydratedBloc en una app no están en su clave de respuestas anterior).
 
 ## Modelo de privacidad y evidencia

@@ -6,6 +6,7 @@ library;
 import 'dart:convert';
 
 import 'api_calls.dart';
+import 'api_uses.dart';
 import 'coverage.dart';
 import 'findings.dart';
 import 'ir_types.dart';
@@ -52,7 +53,10 @@ Map<String, Object?> serializeProjectMap(ProjectMapData data) {
         ],
     },
     'react': data.observerCount,
-    'api': [for (final a in data.apiCalls) _serializeApi(a)],
+    'api': [
+      for (final a in data.apiCalls)
+        _serializeApi(a, data.apiUses[a] ?? const []),
+    ],
     'store': [for (final s in data.storageOps) _serializeStorage(s)],
     'models': [for (final m in takeList(data.models, 250)) _serializeModel(m)],
     'nmodel': data.totalModelCount,
@@ -88,6 +92,7 @@ Map<String, Object?> serializeProjectMap(ProjectMapData data) {
           'b': stripPrivateSuffix(s.screen),
           'f': s.file,
           'l': s.line,
+          if (s.by.isNotEmpty) 'by': _serializeUses(s.by),
         },
     ];
   }
@@ -99,6 +104,7 @@ Map<String, Object?> serializeProjectMap(ProjectMapData data) {
           'f': e.file,
           'l': e.line,
           if (e.condition != null) 'if': e.condition,
+          if (e.by.isNotEmpty) 'by': _serializeUses(e.by),
         },
     ];
   }
@@ -277,7 +283,14 @@ Map<String, Object?> _serializeEdge(NavEdge e) => {
   'on': e.callbackOn,
   'if': e.condition,
   'via': e.via,
+  if (e.by.isNotEmpty) 'by': _serializeUses(e.by),
 };
+
+/// The callers of the helper a link is written in.
+List<Map<String, Object?>> _serializeUses(List<NavUse> uses) => [
+  for (final use in uses)
+    {'f': use.file, 'l': use.line, 'c': stripPrivateSuffix(use.cls)},
+];
 
 Map<String, Object?> _serializeUnresolved(UnresolvedNav u) => {
   'w': u.widget,
@@ -355,7 +368,21 @@ Map<String, Object?> _serializeApiRaw(ApiCall a) => {
   'par': a.params,
 };
 
-Map<String, Object?> _serializeApi(ApiCall a) => _serializeApiRaw(a);
+Map<String, Object?> _serializeApi(ApiCall a, List<ApiUse> uses) => {
+  ..._serializeApiRaw(a),
+  if (uses.isNotEmpty)
+    'by': [
+      for (final use in uses)
+        {
+          'f': use.file,
+          'l': use.line,
+          'c': stripPrivateSuffix(use.cls),
+          'on': ?use.on,
+          'txt': ?use.text,
+          'if': ?use.condition,
+        },
+    ],
+};
 
 Map<String, Object?> _serializeStorage(StorageOp s) => {
   'op': s.operation,

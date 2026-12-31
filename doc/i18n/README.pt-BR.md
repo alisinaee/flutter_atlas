@@ -272,6 +272,15 @@ Medida contra gabaritos escritos à mão a partir do código-fonte (“encontrad
 | Dados salvos | 81% | 94% | 98% | 89% |
 | Diálogos e mensagens | 83% | 73% | 89% | 99% |
 
+Depois, um segundo teste cego com outros 5 apps que abrem as páginas do seu próprio jeito (LocalSend, Namida, ServerBox, Open Food Facts, Thunder). O gabarito foi escrito antes da primeira varredura, a partir de uma amostra aleatória de pontos de cada app, por isso mede apenas o que é encontrado:
+
+| Categoria | Primeira varredura (encontrados) | Após as correções (encontrados) |
+| --- | :---: | :---: |
+| Vínculos de página | 44% (26 de 59) | 88% (52 de 59) |
+| Estado | 76% (45 de 59) | 100% (59 de 59) |
+
+Após as correções, 60 vínculos de página aleatórios foram conferidos à mão: 58 estavam certos e 2 citam a página de carregamento exibida antes da página real. Há mais 4 errados conhecidos em um app. O que falta está em [`benchmark/README.md`](https://github.com/alisinaee/flutter_atlas/blob/main/benchmark/README.md). Se o seu app abre páginas de um jeito que o mapa não vê, [conte para nós](https://github.com/alisinaee/flutter_atlas/issues/new?template=missed.yml).
+
 Os 3 apps eram desconhecidos quando foram medidos pela primeira vez (telas 67%, vínculos de página 27% encontrados); depois disso foram feitas correções, então eles não são mais um teste cego. Os dados salvos tinham 93% de precisão antes do suporte a HydratedBloc (12 pontos de HydratedBloc recém-encontrados em um app estão ausentes do gabarito anterior).
 
 ## Modelo de privacidade e de evidências

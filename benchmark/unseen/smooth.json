@@ -1,0 +1,106 @@
+{
+ "nav": [
+  {
+   "to": "ProductImageGalleryView",
+   "f": "lib/cards/product_cards/product_title_card.dart",
+   "l": 86
+  },
+  {
+   "to": "FolksonomyEditTagContent",
+   "f": "lib/pages/folksonomy/folksonomy_page.dart",
+   "l": 235
+  },
+  {
+   "to": "SearchPage",
+   "f": "lib/pages/homepage/header/homepage_header_searchbar.dart",
+   "l": 50
+  },
+  {
+   "to": "QuestionImageFullPage",
+   "f": "lib/pages/hunger_games/question_image_thumbnail.dart",
+   "l": 17
+  },
+  {
+   "to": "CropPage",
+   "f": "lib/pages/image/uploaded_image_gallery.dart",
+   "l": 139
+  },
+  {
+   "to": "GuideOpenPrices",
+   "f": "lib/pages/preferences_v2/roots/faq_root.dart",
+   "l": 201
+  },
+  {
+   "to": "PricesPage",
+   "f": "lib/pages/preferences_v2/roots/prices_root.dart",
+   "l": 184
+  },
+  {
+   "to": "LocationMapPage",
+   "f": "lib/pages/prices/price_location_card.dart",
+   "l": 46
+  },
+  {
+   "to": "ProductPriceAddPage",
+   "f": "lib/pages/prices/product_price_add_page.dart",
+   "l": 61
+  },
+  {
+   "to": "UploadedImageGallery",
+   "f": "lib/pages/product/product_image_server_button.dart",
+   "l": 141
+  },
+  {
+   "to": "FolksonomyPage",
+   "f": "lib/pages/product/product_page/footer/new_product_footer_add_product_properties.dart",
+   "l": 38
+  },
+  {
+   "to": "DonationPage",
+   "f": "lib/pages/scan/carousel/main_card/bottom_cards/news/scan_news_card.dart",
+   "l": 133
+  },
+  {
+   "to": "PersonalizedRankingPage",
+   "f": "lib/pages/scan/scan_header.dart",
+   "l": 98
+  },
+  {
+   "to": "ForgotPasswordPage",
+   "f": "lib/pages/user_management/login_page.dart",
+   "l": 236
+  }
+ ],
+ "state": [
+  {
+   "id": "ProductQueryModel"
+  },
+  {
+   "id": "UserManagementProvider"
+  },
+  {
+   "id": "FoodPreferencesController"
+  },
+  {
+   "id": "PriceModel"
+  },
+  {
+   "id": "ProductModel"
+  },
+  {
+   "id": "SearchHelper"
+  },
+  {
+   "id": "AbstractSimpleInputPageHelper"
+  },
+  {
+   "id": "ScanNewsFeedProvider"
+  },
+  {
+   "id": "TextContrastProvider"
+  },
+  {
+   "id": "WillPopScope2Controller"
+  }
+ ]
+}

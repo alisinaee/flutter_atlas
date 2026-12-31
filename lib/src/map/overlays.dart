@@ -5,6 +5,7 @@ library;
 import '../types/analysis.dart';
 import 'dialog_helpers.dart';
 import 'ir_types.dart';
+import 'page_openers.dart';
 import 'state_holders.dart';
 import 'symbol_index.dart';
 
@@ -84,6 +85,7 @@ OverlayAnalysis analyzeOverlays({
   required Analysis analysis,
   required Set<String> pushHelpers,
   required Map<String, List<String>> widgetOwners,
+  List<Popup> popups = const [],
 }) {
   final dedupAll = <(String, int, String), OverlayCall>{};
   final helpers = findDialogHelpers(
@@ -91,13 +93,13 @@ OverlayAnalysis analyzeOverlays({
     (name, target) => _classifyOverlay(name, target, const {}),
   );
 
-  final popups = _popupKinds(analysis);
+  final modalKinds = _popupKinds(analysis);
   for (final item in index.allOps) {
     final op = item.op;
     final target = op.target ?? '';
     var kind = _classifyOverlay(op.name, target, pushHelpers);
     if (op.name == 'showCupertinoModalPopup') {
-      kind = popups[(item.cls.file, op.line)] ?? kind;
+      kind = modalKinds[(item.cls.file, op.line)] ?? kind;
     }
     if (kind == null || helpers.hidden.contains((item.cls.file, op.line))) {
       continue;
@@ -145,7 +147,7 @@ OverlayAnalysis analyzeOverlays({
     );
   }
   final widgetOverlays = <WidgetOverlay>[];
-  for (final use in helpers.uses) {
+  for (final use in [...helpers.uses, ...popups]) {
     final file = analysis.project.unitOf(use.at).path;
     final line = analysis.project.lineOf(use.at);
     final cls = analysis.project.enclosingClass(use.at);
@@ -164,7 +166,8 @@ OverlayAnalysis analyzeOverlays({
         line: line,
       ),
     );
-    if (_dialogOverlayPattern.hasMatch(use.name)) {
+    if (_dialogOverlayPattern.hasMatch(use.name) ||
+        popupKind(use.name) != null) {
       widgetOverlays.add(
         WidgetOverlay(
           widget: widget,
