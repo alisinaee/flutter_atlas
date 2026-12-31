@@ -73,10 +73,20 @@ void main() {
   });
 
   test('list_gaps stays in its size limit and says when it is cut', () {
-    for (var i = 0; i < 30; i++) {
-      fixture.write('lib/${'long_folder_name/' * 12}broken_$i.dart', 'class {');
-    }
-    final gaps = scan().listGaps();
+    // Not written to disk: Windows refuses paths this long.
+    final json = scanProjectSync(fixture.root).toJson();
+    (json['meta']! as Map<String, Object?>)['unreadFiles'] = [
+      for (var i = 0; i < 30; i++)
+        UnreadFile(
+          'lib/${'long_folder_name/' * 30}broken_$i.dart',
+          1,
+          'Syntax error: ${'long reason ' * 40}',
+        ).toJson(),
+    ];
+    final gaps = AtlasIndex(
+      atlas: Atlas.fromJson(json),
+      projectRoot: fixture.root,
+    ).listGaps();
     expect(gaps['totalUnreadFiles'], 30);
     expect(gaps['truncated'], isTrue);
     expect(jsonEncode(gaps).length, lessThanOrEqualTo(maxResponseChars));
