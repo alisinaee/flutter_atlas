@@ -385,23 +385,23 @@ marker.down path { fill: var(--end); }
   padding: 18px;
   z-index: 8;
 }
-.insp h2 { font-size: 16px; padding-right: 32px; margin-bottom: 4px; }
-.insp-x { position: absolute; right: 10px; top: 12px; }
+.insp h2 { font-size: 16px; padding-inline-end: 32px; margin-bottom: 4px; }
+.insp-x { position: absolute; inset-inline-end: 10px; top: 12px; }
 .insp .path { font-size: 12px; margin-bottom: 10px; }
 .insp section { border-top: 1px solid var(--line); padding-top: 12px; margin-top: 14px; }
 .insp h3 { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--mut); margin-bottom: 8px; }
-.insp h3 small { color: var(--mut); font-weight: 500; margin-left: 6px; text-transform: none; letter-spacing: 0; }
+.insp h3 small { color: var(--mut); font-weight: 500; margin-inline-start: 6px; text-transform: none; letter-spacing: 0; }
 .insp ul { list-style: none; margin: 0; padding: 0; }
 .insp li { display: flex; flex-wrap: wrap; gap: 2px 8px; align-items: baseline; justify-content: space-between; padding: 4px 0; font-size: 12.5px; overflow-wrap: anywhere; }
 .insp li small { color: var(--mut); }
 .insp li a { font-size: 11.5px; }
 .insp-actions { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 4px; }
 
-.row { display: flex; flex: 1 1 auto; justify-content: space-between; gap: 10px; border: 0; background: none; border-radius: 6px; padding: 4px 6px; margin: 0 -6px; text-align: left; min-width: 0; }
+.row { display: flex; flex: 1 1 auto; justify-content: space-between; gap: 10px; border: 0; background: none; border-radius: 6px; padding: 4px 6px; margin: 0 -6px; text-align: start; min-width: 0; }
 .row-t { flex: 1 1 150px; min-width: 0; }
 .insp li > .dot { align-self: flex-start; margin-top: 6px; }
-.insp li > .dot ~ a { margin-left: 16px; flex-basis: 100%; }
-.row-t small { margin-left: 6px; }
+.insp li > .dot ~ a { margin-inline-start: 16px; flex-basis: 100%; }
+.row-t small { margin-inline-start: 6px; }
 
 .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; margin: 12px 0 6px; }
 .stats div { background: var(--bg); border: 1px solid var(--line); border-radius: var(--r); padding: 8px 10px; }

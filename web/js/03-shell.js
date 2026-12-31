@@ -39,6 +39,15 @@
     ['Quality', ['health', 'coverage']],
   ];
 
+  /* NAV_GROUPS keeps the English names: project views join a group by name. */
+  const NAV_GROUP_LABELS = new Map([
+    ['App & Flows', msg('App & Flows')],
+    ['Data & API', msg('Data & API')],
+    ['Code & Platform', msg('Code & Platform')],
+    ['Quality', msg('Quality')],
+    ['Project views', msg('Project views')],
+  ]);
+
   function icon(name, extraClass) {
     return svgEl('svg', { class: 'ico' + (extraClass ? ' ' + extraClass : ''), viewBox: '0 0 20 20', 'aria-hidden': 'true' },
       svgEl('path', { d: ICONS[name] || '' }));
@@ -82,7 +91,7 @@
   }
 
   function renderThemes() {
-    replaceAll($('themes'), [['light', 'Light'], ['dark', 'Dark'], ['system', 'Match system']].map(function (entry) {
+    replaceAll($('themes'), [['light', msg('Light')], ['dark', msg('Dark')], ['system', msg('Match system')]].map(function (entry) {
       return el('button', {
         type: 'button',
         title: entry[1],
@@ -100,11 +109,13 @@
   }
 
   function setupShell() {
+    translateTemplate();
+    renderUiLanguages();
     const isMac = /Mac|iPhone|iPad/.test(window.navigator.platform || '');
     appendAll($('menu-btn'), icon('menu'));
     appendAll($('top-search'), icon('search'));
     appendAll($('palette-ico'), icon('search'));
-    appendAll($('find-btn'), icon('search'), el('span', {}, 'Quick search…'), el('kbd', {}, isMac ? '⌘K' : 'Ctrl K'));
+    appendAll($('find-btn'), icon('search'), el('span', {}, msg('Quick search…')), el('kbd', {}, isMac ? '⌘K' : 'Ctrl K'));
     $('menu-btn').onclick = function () { setMenu(!document.body.classList.contains('menu-open')); };
     $('scrim').onclick = function () { setMenu(false); };
     renderThemes();
@@ -114,7 +125,7 @@
     if (state.tab === 'big' && state.zoom) {
       if (state.zoom.startsWith('~')) {
         const file = files()[Number(state.zoom.slice(1))];
-        return file ? [titleCase(file.a), baseName(file.f)] : ['File details', ''];
+        return file ? [titleCase(file.a), baseName(file.f)] : [msg('File details'), ''];
       }
       const ft = FEATURE_TABS.find(function (t) { return t[0] === state.featureTab; });
       return [titleCase(state.zoom), ft ? ft[1] : ''];
@@ -132,7 +143,7 @@
     replaceAll(bar,
       el('div', { class: 'wb-left' },
         state.tab === 'big' && state.zoom
-          ? el('button', { type: 'button', class: 'lnk sm', onclick: function () { zoomTo(null); } }, 'App map')
+          ? el('button', { type: 'button', class: 'lnk sm', onclick: function () { zoomTo(null); } }, msg('App map'))
           : null,
         state.tab === 'big' && state.zoom ? el('span', { class: 'mut', 'aria-hidden': 'true' }, '›') : null,
         el('span', { class: 'wb-title' }, titlePair[0]),
@@ -143,23 +154,23 @@
           type: 'button',
           class: 'wb-pill',
           onclick: function () { state.healthSeverity = 'bug'; navigateTab('health'); },
-        }, el('i', { class: 'dot sev-bug' }), countLabel(bugCount, 'bug')) : null,
+        }, el('i', { class: 'dot sev-bug' }), plural('{n} bug', '{n} bugs', bugCount)) : null,
         shortCommit ? el('span', { class: 'wb-pill mono' }, shortCommit + (META.dirty ? '*' : '')) : null,
         el('button', {
           type: 'button',
           class: 'wb-search-btn',
           onclick: function () { if ($('find-btn')) $('find-btn').click(); },
-        }, icon('search', 'ico-sm'), el('span', {}, 'Search'), el('kbd', {}, isMac ? '⌘K' : 'Ctrl K'))
+        }, icon('search', 'ico-sm'), el('span', {}, msg('Search')), el('kbd', {}, isMac ? '⌘K' : 'Ctrl K'))
       )
     );
   }
 
   function renderHeader() {
-    const titleText = META.name || D.name || 'Flutter project map';
+    const titleText = META.name || D.name || msg('Flutter project map');
     $('project-title').textContent = titleText;
     $('project-title').title = titleText;
     $('top-title').textContent = titleText;
-    document.title = titleText + ' — Flutter project map';
+    document.title = msg('{name} — Flutter project map', { name: titleText });
 
     const meta = [];
     if (META.commit) {
@@ -168,7 +179,7 @@
       meta.push(treeHref
         ? el('a', { href: treeHref, target: '_blank', rel: 'noopener noreferrer', class: 'mono' }, shortCommit)
         : el('span', { class: 'mono' }, shortCommit));
-      if (META.dirty) meta.push(' · uncommitted');
+      if (META.dirty) meta.push(' · ' + msg('uncommitted'));
     }
     if (META.generatedAt) {
       meta.push(meta.length ? el('br') : null, el('time', { datetime: META.generatedAt }, formatScanTime(META.generatedAt)));
@@ -188,7 +199,7 @@
     const bugCount = FINDINGS.filter(function (f) { return f.severity === 'bug'; }).length;
     replaceAll($('nav'), navGroups().map(function (group) {
       return el('div', { class: 'nav-group' },
-        group[0] ? el('p', {}, group[0]) : null,
+        group[0] ? el('p', {}, NAV_GROUP_LABELS.get(group[0]) || group[0]) : null,
         group[1].map(function (key) {
           const count = tabCount(key);
           const isBuggyHealth = key === 'health' && bugCount > 0;
@@ -199,7 +210,7 @@
           },
           icon(ICONS[key] ? key : 'custom'),
           el('span', {}, tabLabel(key)),
-          count ? el('small', { class: isBuggyHealth ? 'bug-count' : null }, count.toLocaleString()) : null);
+          count ? el('small', { class: isBuggyHealth ? 'bug-count' : null }, formatNumber(count)) : null);
         })
       );
     }));
@@ -207,6 +218,18 @@
   }
 
   /* ---------- global command palette search (⌘K / Ctrl+K) */
+  const PACKAGE_CATEGORY_LABELS = new Map([
+    ['State & DI', msg('State & DI')],
+    ['Network', msg('Network')],
+    ['Storage', msg('Storage')],
+    ['Navigation', msg('Navigation')],
+    ['Languages', msg('Languages')],
+    ['Firebase & telemetry', msg('Firebase & telemetry')],
+    ['Device & platform', msg('Device & platform')],
+    ['Tools', msg('Tools')],
+    ['UI & other', msg('UI & other')],
+  ]);
+
   function searchProject(query) {
     const term = String(query || '').toLowerCase();
     const results = [];
@@ -215,38 +238,38 @@
     };
     Object.keys(getAreas()).forEach(function (areaName) {
       if (areaName.replace(/_/g, ' ').toLowerCase().includes(term)) {
-        add('Feature', titleCase(areaName), countLabel(getAreas()[areaName].scr, 'page'), function () { zoomTo(areaName); });
+        add(msg('Feature'), titleCase(areaName), plural('{n} page', '{n} pages', getAreas()[areaName].scr), function () { zoomTo(areaName); });
       }
     });
     asArray(D.screens).forEach(function (scr) {
       if ((String(scr.id || '') + ' ' + String(scr.route || '')).toLowerCase().includes(term)) {
-        add('Screen', niceName(scr.id), titleCase(areaOf(scr.f)) || realRoute(scr), function () { openScreen(scr.id); });
+        add(msg('Screen'), niceName(scr.id), titleCase(areaOf(scr.f)) || realRoute(scr), function () { openScreen(scr.id); });
       }
     });
     asArray(D.api).forEach(function (api) {
       if ((String(api.u || '') + ' ' + String(api.v || '') + ' ' + String(api.m || '')).toLowerCase().includes(term)) {
-        add('API', api.v + ' ' + cut(formatApiPath(api.u), 52), baseName(api.f), function () { openFileOnMap(api.f); });
+        add(msg('API'), api.v + ' ' + cut(formatApiPath(api.u), 52), baseName(api.f), function () { openFileOnMap(api.f); });
       }
     });
     asArray(D.logic).forEach(function (holder) {
       if ((String(holder.n || '') + ' ' + String(holder.k || '')).toLowerCase().includes(term)) {
-        add('State', holder.n, holder.k || '', function () { openFileOnMap(holder.f); });
+        add(msg('State'), holder.n, holder.k || '', function () { openFileOnMap(holder.f); });
       }
     });
     asArray(D.store).forEach(function (item) {
       if (String(item.k || '').toLowerCase().includes(term)) {
-        add('Storage', cut(item.k, 48), item.on || item.op || '', function () { openFileOnMap(item.f); });
+        add(msg('Storage'), cut(item.k, 48), item.on || item.op || '', function () { openFileOnMap(item.f); });
       }
     });
     asArray(D.trig).forEach(function (trig) {
       const label = triggerLabel(trig);
       if ((label + ' ' + String(trig.T || '') + ' ' + String(trig.m || '')).toLowerCase().includes(term)) {
-        add('Action', cut(label, 48), niceName(trig.scr), function () { navigateTab('flows'); });
+        add(msg('Action'), cut(label, 48), niceName(trig.scr), function () { navigateTab('flows'); });
       }
     });
     FINDINGS.forEach(function (finding) {
       if ((String(finding.title || '') + ' ' + String(finding.rule || '')).toLowerCase().includes(term)) {
-        add('Health', cut(finding.title, 54), SEVERITY_LABELS[finding.severity] || finding.severity, function () {
+        add(msg('Health'), cut(finding.title, 54), SEVERITY_LABELS[finding.severity] || finding.severity, function () {
           state.healthSeverity = 'all';
           navigateTab('health');
         });
@@ -254,24 +277,24 @@
     });
     asArray(D.pk).forEach(function (pkg) {
       if (String(pkg.n || '').toLowerCase().includes(term)) {
-        add('Package', pkg.n, pkg.cat || '', function () { navigateTab('packages'); });
+        add(msg('Package'), pkg.n, PACKAGE_CATEGORY_LABELS.get(pkg.cat) || pkg.cat || '', function () { navigateTab('packages'); });
       }
     });
     asArray(X.cls).forEach(function (cls) {
       if (String(cls.n || '').toLowerCase().includes(term) && files()[cls.q]) {
-        add('Class', cls.n, baseName(files()[cls.q].f), function () { openFileOnMap(files()[cls.q].f); });
+        add(msg('Class'), cls.n, baseName(files()[cls.q].f), function () { openFileOnMap(files()[cls.q].f); });
       }
     });
     files().forEach(function (file) {
       if (String(file.f || '').toLowerCase().includes(term)) {
-        add('File', baseName(file.f), titleCase(file.a || ''), function () { openFileOnMap(file.f); });
+        add(msg('File'), baseName(file.f), titleCase(file.a || ''), function () { openFileOnMap(file.f); });
       }
     });
     TEXTS.forEach(function (item) {
       if (item.search.includes(term)) {
         const place = item.places[0];
-        const area = place && files()[place[0]] ? titleCase(files()[place[0]].a) : 'not used';
-        add('Text', cut(mainText(item), 60), area, function () {
+        const area = place && files()[place[0]] ? titleCase(files()[place[0]].a) : msg('not used');
+        add(msg('Text'), cut(mainText(item), 60), area, function () {
           if (place && files()[place[0]]) openFileOnMap(files()[place[0]].f);
           else navigateTab('texts');
         });
@@ -305,13 +328,13 @@
     const draw = function () {
       const term = input.value.trim();
       const pages = TABS
-        .filter(function (tab) { return tab[1].toLowerCase().includes(term.toLowerCase()); })
-        .map(function (tab) { return ['Go to', tab[1], '', function () { navigateTab(tab[0]); }]; });
+        .filter(function (tab) { return tab[1].toLowerCase().includes(term.toLowerCase()) || tab[0] === term.toLowerCase(); })
+        .map(function (tab) { return [msg('Go to'), tab[1], '', function () { navigateTab(tab[0]); }]; });
       const matches = term.length < 2 ? pages : pages.concat(searchProject(term)).slice(0, 45);
       state.searchIndex = 0;
       if (!matches.length) {
         input.removeAttribute('aria-activedescendant');
-        replaceAll(box, el('p', {}, 'Nothing found for “' + cut(term, 40) + '”.'));
+        replaceAll(box, el('p', {}, msg('Nothing found for “{term}”.', { term: cut(term, 40) })));
         return;
       }
       replaceAll(box, matches.map(function (item, idx) {

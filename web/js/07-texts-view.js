@@ -1,18 +1,21 @@
   /* ---------- texts studio: RTL/LTR-safe cards, inline locale comparison, zero-jank search */
   function viewTexts(main) {
-    appendAll(main, makeSectionHead('Texts', 'Every text people see in the app, with translations, keys, copy actions, and exact source locations.'));
+    appendAll(main, makeSectionHead(msg('Texts'), msg('Every text people see in the app, with translations, keys, copy actions, and exact source locations.')));
     const omitted = asArray((X.texts || {}).omitted);
     if (omitted.length) {
-      appendAll(main, el('p', { class: 'mut' },
-        countLabel(omitted.length, 'language') + ' left out of this report: ',
-        el('code', {}, omitted.join(', ')),
-        '. Scan again without --languages to include ' + (omitted.length > 1 ? 'them' : 'it') + '.'));
+      const left = {
+        languages: plural('{n} language', '{n} languages', omitted.length),
+        codes: el('code', {}, omitted.join(', ')),
+      };
+      appendAll(main, el('p', { class: 'mut' }, omitted.length > 1
+        ? msgNodes('{languages} left out of this report: {codes}. Scan again without --languages to include them.', left)
+        : msgNodes('{languages} left out of this report: {codes}. Scan again without --languages to include it.', left)));
     }
     const unreadable = asArray((X.texts || {}).unres);
     if (unreadable.length) {
       appendAll(main, el('details', { class: 'langs-summary' },
         el('summary', {},
-          'Translations that could not be read',
+          msg('Translations that could not be read'),
           el('span', { class: 'badge warn' }, String(unreadable.length))
         ),
         el('div', { class: 'langs-summary-body' },
@@ -22,7 +25,7 @@
         )));
     }
     if (!TEXTS.length) {
-      appendAll(main, el('div', { class: 'empty-state' }, 'No texts were found in this project.'));
+      appendAll(main, el('div', { class: 'empty-state' }, msg('No texts were found in this project.')));
       return;
     }
     const i18n = D.i18n;
@@ -30,10 +33,10 @@
       const incomplete = i18n.langs.filter(function (l) { return l.n < i18n.total; }).length;
       appendAll(main, el('details', { class: 'langs-summary' },
         el('summary', {},
-          countLabel(i18n.langs.length, 'language') + ' · ' + Number(i18n.total || 0).toLocaleString() + ' keys',
-          incomplete ? el('span', { class: 'badge warn' }, incomplete + ' incomplete') : el('span', { class: 'badge ok' }, 'All complete'),
-          asArray(i18n.rtl).length ? el('span', { class: 'chip info' }, 'RTL: ' + i18n.rtl.join(', ')) : null,
-          i18n.unused ? el('span', { class: 'chip' }, i18n.unused + ' unused') : null
+          msg('{languages} · {n} keys', { languages: plural('{n} language', '{n} languages', i18n.langs.length), n: Number(i18n.total || 0) }),
+          incomplete ? el('span', { class: 'badge warn' }, msg('{n} incomplete', { n: incomplete })) : el('span', { class: 'badge ok' }, msg('All complete')),
+          asArray(i18n.rtl).length ? el('span', { class: 'chip info' }, msg('RTL: {codes}', { codes: i18n.rtl.join(', ') })) : null,
+          i18n.unused ? el('span', { class: 'chip' }, msg('{n} unused', { n: i18n.unused })) : null
         ),
         el('div', { class: 'langs-summary-body' },
           el('div', { class: 'langs' }, i18n.langs.map(function (lang) {
@@ -47,7 +50,7 @@
         )
       ));
     }
-    textTable(main, TEXTS, 'No texts were found.');
+    textTable(main, TEXTS, msg('No texts were found.'));
   }
 
   function textTable(main, items, empty, areaName) {
@@ -57,18 +60,18 @@
     }
     const isMissing = function (t) { return !t.fixed && LANGS.some(function (lang) { return !t.values[lang]; }); };
     const statusOf = function (t) {
-      if (t.fixed) return ['Hardcoded', 'warn'];
-      if (!t.places.length) return ['Unused', ''];
-      if (isMissing(t)) return ['Missing', 'err'];
-      return ['Translated', 'ok'];
+      if (t.fixed) return [msg('Hardcoded'), 'warn'];
+      if (!t.places.length) return [msg('Unused'), ''];
+      if (isMissing(t)) return [msg('Missing'), 'err'];
+      return [msg('Translated'), 'ok'];
     };
 
     const filters = [
-      ['all', 'All', function () { return true; }],
-      ['translated', 'Translated', function (t) { return !t.fixed && t.places.length && !isMissing(t); }],
-      ['fixed', 'Hardcoded', function (t) { return t.fixed; }],
-      ['missing', 'Missing', isMissing],
-      ['unused', 'Unused', function (t) { return !t.places.length; }],
+      ['all', msg('All'), function () { return true; }],
+      ['translated', msg('Translated'), function (t) { return !t.fixed && t.places.length && !isMissing(t); }],
+      ['fixed', msg('Hardcoded'), function (t) { return t.fixed; }],
+      ['missing', msg('Missing'), isMissing],
+      ['unused', msg('Unused'), function (t) { return !t.places.length; }],
     ].map(function (f) { return f.concat(items.filter(f[2]).length); }).filter(function (f) { return f[0] === 'all' || f[3] > 0; });
 
     if (!filters.some(function (f) { return f[0] === state.textFilter; })) state.textFilter = 'all';
@@ -80,7 +83,7 @@
 
     const toolbar = makeSectionToolbar({
       id: areaName ? 'feat-texts-search' : 'texts-search',
-      placeholder: 'Search text, key, or file…',
+      placeholder: msg('Search text, key, or file…'),
       onSearch: function (val) {
         searchVal = val.trim().toLowerCase();
         shown = 60;
@@ -91,7 +94,7 @@
     const syncToolbar = function () {
       const lang = textLanguage();
       toolbar.setFilters(
-        filters.length > 1 ? segmented('Text status', filters.map(function (f) { return [f[0], f[1] + ' ' + f[3].toLocaleString()]; }), state.textFilter, function (kind) {
+        filters.length > 1 ? segmented(msg('Text status'), filters.map(function (f) { return [f[0], f[1] + ' ' + formatNumber(f[3])]; }), state.textFilter, function (kind) {
           state.textFilter = kind;
           shown = 60;
           syncToolbar();
@@ -101,19 +104,19 @@
           state.textArea = val;
           shown = 60;
           draw();
-        }, 'Filter texts by feature') : null
+        }, msg('Filter texts by feature')) : null
       );
       toolbar.setRight(
         LANGS.length > 1 ? el('select', {
-          'aria-label': 'Primary language',
+          'aria-label': msg('Primary language'),
           onchange: function (ev) { state.textLang = ev.target.value; draw(); },
         }, LANGS.map(function (l) { return el('option', { value: l, selected: l === lang }, l.toUpperCase()); })) : null,
         LANGS.length > 1 ? el('button', {
           type: 'button',
           class: 'btn btn-sm' + (state.textCompare ? ' pill on' : ''),
           onclick: function () { state.textCompare = !state.textCompare; syncToolbar(); draw(); },
-        }, state.textCompare ? 'Comparing all' : 'Compare languages') : null,
-        segmented('Layout', [['cards', 'Cards'], ['table', 'Table']], state.textMode, function (mode) {
+        }, state.textCompare ? msg('Comparing all') : msg('Compare languages')) : null,
+        segmented(msg('Layout'), [['cards', msg('Cards')], ['table', msg('Table')]], state.textMode, function (mode) {
           state.textMode = mode;
           syncToolbar();
           draw();
@@ -138,10 +141,10 @@
       const test = filters.find(function (f) { return f[0] === state.textFilter; })[2];
       const rows = items.filter(function (t) { return test(t) && matchesItem(t); });
       const lang = textLanguage();
-      toolbar.setCount(rows.length, items.length, 'texts');
+      toolbar.setCount(rows.length, items.length, msg('texts'));
 
       if (!rows.length) {
-        replaceAll(host, el('div', { class: 'empty-state' }, 'No texts match your search or filters.'));
+        replaceAll(host, el('div', { class: 'empty-state' }, msg('No texts match your search or filters.')));
         return;
       }
 
@@ -159,12 +162,12 @@
                   t.key ? el('code', { title: t.key }, t.key) : null
                 ),
                 el('div', { class: 'text-card-actions' },
-                  t.key ? makeCopyButton(t.key, 'Key', 'Key') : null,
-                  makeCopyButton(val, 'Text', 'Copy')
+                  t.key ? makeCopyButton(t.key, msg('Key'), msg('Key')) : null,
+                  makeCopyButton(val, msg('Text'), msg('Copy'))
                 )
               ),
               el('div', { class: 'text-value' + (missingCurrent ? ' missing-val' : ''), dir: 'auto', lang: t.fixed ? null : lang },
-                missingCurrent ? 'Missing translation for ' + lang : val
+                missingCurrent ? msg('Missing translation for {language}', { language: lang }) : val
               ),
               state.textCompare && !t.fixed && LANGS.length > 1
                 ? el('div', { class: 'lang-compare' }, LANGS.map(function (code) {
@@ -172,7 +175,7 @@
                     return el('div', { class: 'lang-compare-row' },
                       el('code', {}, code),
                       el('span', { dir: RTL.test(code) ? 'rtl' : 'auto', lang: code, class: lv ? '' : 'mut' },
-                        lv || el('span', { class: 'badge err' }, 'missing'))
+                        lv || el('span', { class: 'badge err' }, msg('missing')))
                     );
                   }))
                 : null,
@@ -187,50 +190,50 @@
             rows: rows,
             shown: shown,
             pageSize: 60,
-            emptyText: 'No texts match.',
+            emptyText: msg('No texts match.'),
             onShowMore: function () { shown += 60; draw(); },
             onShowAll: function () { shown = rows.length; draw(); },
             columns: [
               {
-                label: 'Text (' + (lang || 'code') + ')',
+                label: msg('Text ({language})', { language: lang || msg('code') }),
                 render: function (t) {
                   const val = mainText(t);
                   const missingCurrent = !t.fixed && !t.values[lang];
                   return el('div', {},
                     el('span', { class: 'say', dir: 'auto', lang: t.fixed ? null : lang }, val,
-                      missingCurrent ? el('span', { class: 'badge err', style: 'margin-left:6px' }, 'missing ' + lang) : null),
+                      missingCurrent ? el('span', { class: 'badge err', style: 'margin-left:6px' }, msg('missing {language}', { language: lang })) : null),
                     state.textCompare && !t.fixed && LANGS.length > 1
                       ? el('div', { class: 'lang-compare', style: 'margin-top:6px' }, LANGS.filter(function (c) { return c !== lang; }).map(function (c) {
-                          return el('div', { class: 'lang-compare-row' }, el('code', {}, c), el('span', { dir: RTL.test(c) ? 'rtl' : 'auto', lang: c }, t.values[c] || el('span', { class: 'mut' }, 'missing')));
+                          return el('div', { class: 'lang-compare-row' }, el('code', {}, c), el('span', { dir: RTL.test(c) ? 'rtl' : 'auto', lang: c }, t.values[c] || el('span', { class: 'mut' }, msg('missing'))));
                         }))
                       : null
                   );
                 },
               },
               {
-                label: 'Key',
+                label: msg('Key'),
                 render: function (t) {
                   return t.key
                     ? el('div', { style: 'display:flex;flex-wrap:nowrap;gap:6px;align-items:center;max-width:220px' },
                         el('code', { class: 'mut', style: 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap', title: t.key }, t.key),
-                        makeCopyButton(t.key, 'Key'))
-                    : el('span', { class: 'badge warn' }, 'Hardcoded');
+                        makeCopyButton(t.key, msg('Key')))
+                    : el('span', { class: 'badge warn' }, msg('Hardcoded'));
                 },
               },
               {
-                label: 'Status',
+                label: msg('Status'),
                 render: function (t) {
                   const st = statusOf(t);
                   return el('span', { class: 'badge ' + st[1] }, st[0]);
                 },
               },
               {
-                label: 'Where used',
+                label: msg('Where used'),
                 render: function (t) { return makeExpandablePlaces(t.places, areaName, 2); },
               },
               {
                 label: '',
-                render: function (t) { return makeCopyButton(mainText(t), 'Text'); },
+                render: function (t) { return makeCopyButton(mainText(t), msg('Text')); },
               },
             ],
           })

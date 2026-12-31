@@ -5,9 +5,9 @@
   function jsonNameNote(names, field) {
     if (!names.has(field)) return null;
     const name = names.get(field);
-    if (name === false) return el('span', { class: 'sm mut' }, ' not in JSON');
-    if (name === null) return el('span', { class: 'sm mut' }, ' JSON name not readable');
-    return el('span', { class: 'sm mut' }, ' JSON: ', el('code', {}, name));
+    if (name === false) return el('span', { class: 'sm mut' }, ' ' + msg('not in JSON'));
+    if (name === null) return el('span', { class: 'sm mut' }, ' ' + msg('JSON name not readable'));
+    return el('span', { class: 'sm mut' }, ' ', msgNodes('JSON: {name}', { name: el('code', {}, name) }));
   }
 
   function buildFlowSteps(trigger) {
@@ -22,7 +22,7 @@
     const pushStep = function (step) { if (stepList.length < 70) stepList.push(step); };
     const walk = function (node, from) {
       const me = ensureLane(String(node.c || '').replace(/^var:/, ''), node.logic ? 'logic' : 'data');
-      if (node.if && !/state is/.test(node.if)) pushStep({ k: 'note', a: from, t: 'if ' + cut(node.if, 46), f: node.f, l: node.l });
+      if (node.if && !/state is/.test(node.if)) pushStep({ k: 'note', a: from, t: msg('if {condition}', { condition: cut(node.if, 46) }), f: node.f, l: node.l });
       pushStep({ k: 'call', a: from, b: me, t: node.m === 'call' ? 'call()' : node.m + '()', f: node.f, l: node.l });
       asArray(node.ch).forEach(function (child) {
         if (child.emit) {
@@ -33,7 +33,7 @@
             pushStep({
               k: 'react',
               a: uiLane,
-              t: (mine.length ? '' : item.w + ': ') + cut(String(item.x || '').replace(/^add\((?:const )?(.*)\)$/, 'sends $1'), 44),
+              t: (mine.length ? '' : item.w + ': ') + cut(String(item.x || '').replace(/^add\((?:const )?(.*)\)$/, function (_, event) { return msg('sends {event}', { event: event }); }), 44),
               f: item.f,
               l: item.l,
             });
@@ -43,14 +43,15 @@
           ensureLane('Server', 'ext');
           pushStep({ k: 'api', a: me, b: 'Server', t: api.v + ' ' + formatApiPath(api.u), f: api.f, l: api.l });
           const codes = asArray(api.st).map(function (st) { return String(st).replace(/.*statusCode\s*/, '').replace('== ', ''); }).join(', ');
-          pushStep({ k: 'back', a: 'Server', b: me, t: (codes ? 'checks ' + codes + ' · ' : '') + cut(String(api.ret || '').replace(/^Future<(.*)>$/, '$1') || 'response', 30), f: api.f, l: api.l });
+          const result = cut(String(api.ret || '').replace(/^Future<(.*)>$/, '$1') || msg('response'), 30);
+          pushStep({ k: 'back', a: 'Server', b: me, t: codes ? msg('checks {codes} · {result}', { codes: codes, result: result }) : result, f: api.f, l: api.l });
         } else if (child.store) {
           ensureLane('Device storage', 'ext');
           pushStep({ k: 'store', a: me, b: 'Device storage', t: child.store.op + ' ' + cut(child.store.k, 20), f: child.store.f, l: child.store.l });
         } else if (child.throw) {
-          pushStep({ k: 'throw', a: me, t: 'can throw ' + cut(String(child.throw).replace(/\(.*/, ''), 30), f: node.f, l: child.l });
+          pushStep({ k: 'throw', a: me, t: msg('can throw {error}', { error: cut(String(child.throw).replace(/\(.*/, ''), 30) }), f: node.f, l: child.l });
         } else if (child.catch) {
-          pushStep({ k: 'note', a: me, t: 'on error (' + child.catch + ')', f: node.f, l: child.l });
+          pushStep({ k: 'note', a: me, t: msg('on error ({type})', { type: child.catch }), f: node.f, l: child.l });
         } else if (child.ch || child.c) {
           walk(child, me);
         }
@@ -70,7 +71,7 @@
     const height = top + stepList.length * rowHeight + 24;
     const xOf = function (id) { return lanes.findIndex(function (l) { return l.id === id; }) * laneWidth + laneWidth / 2; };
     const colors = { call: 'currentColor', state: 'var(--accent)', api: 'var(--start)', back: 'var(--start)', store: 'var(--hub)', throw: 'var(--red)', react: 'var(--accent)', note: 'var(--mut)' };
-    const svg = svgEl('svg', { viewBox: '0 0 ' + width + ' ' + height, width: width, height: height, role: 'img', 'aria-label': 'Sequence of ' + stepList.length + ' steps starting at ' + trigger.w });
+    const svg = svgEl('svg', { viewBox: '0 0 ' + width + ' ' + height, width: width, height: height, role: 'img', 'aria-label': plural('Sequence of {n} steps starting at {name}', 'Sequence of {n} steps starting at {name}', stepList.length, { name: trigger.w }) });
     appendAll(svg, svgEl('defs', {}, ['call', 'state', 'api', 'back', 'store'].map(function (kind) {
       return svgEl('marker', { id: 'm-' + kind, viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: 'auto-start-reverse' },
         svgEl('path', { d: 'M0 0L10 5L0 10z', fill: colors[kind] }));
@@ -78,12 +79,13 @@
     const borderColor = { ui: 'var(--accent)', logic: 'var(--L-logic)', data: 'var(--line-strong)', ext: 'var(--hub)' };
     lanes.forEach(function (lane, idx) {
       const cx = idx * laneWidth + laneWidth / 2;
-      const roleLabel = lane.k === 'ui' ? 'screen' : lane.k === 'logic' ? 'logic' : lane.k === 'ext' ? 'outside the app'
-        : /UseCase$/.test(lane.id) ? 'use case' : /Repo/.test(lane.id) ? 'repository' : /Source/.test(lane.id) ? 'data source' : 'service';
+      const roleLabel = lane.k === 'ui' ? msg('screen') : lane.k === 'logic' ? msg('logic') : lane.k === 'ext' ? msg('outside the app')
+        : /UseCase$/.test(lane.id) ? msg('use case') : /Repo/.test(lane.id) ? msg('repository') : /Source/.test(lane.id) ? msg('data source') : msg('service');
+      const title = (lane.k === 'ext' && SYSTEM_WORDS[lane.id]) || lane.id;
       appendAll(svg,
         svgEl('line', { x1: cx, x2: cx, y1: 48, y2: height, stroke: 'var(--line)', 'stroke-width': 1.5 }),
         svgEl('rect', { x: cx - laneWidth / 2 + 8, y: 4, width: laneWidth - 16, height: 44, rx: 8, fill: 'var(--soft)', stroke: borderColor[lane.k], 'stroke-width': 1.6 }),
-        svgEl('text', { x: cx, y: 22, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 600 }, cut(lane.id, 24)),
+        svgEl('text', { x: cx, y: 22, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 600 }, cut(title, 24)),
         svgEl('text', { x: cx, y: 38, 'text-anchor': 'middle', 'font-size': 11, style: 'fill:var(--mut)' }, roleLabel)
       );
     });
@@ -101,10 +103,10 @@
           svgEl('text', { x: a + (dir > 0 ? 10 : -10), y: y - 5, 'text-anchor': dir > 0 ? 'start' : 'end', 'font-size': 12, style: 'fill:' + col + ';paint-order:stroke;stroke:var(--card);stroke-width:4px' }, step.t)
         );
       } else {
-        const prefix = step.k === 'call' ? 'calls own ' : step.k === 'react' ? '↳ ' : '';
+        const text = step.k === 'call' ? msg('calls own {method}', { method: step.t }) : step.k === 'react' ? '↳ ' + step.t : step.t;
         node.append(
           svgEl('circle', { cx: a, cy: y - 4, r: 4, fill: col }),
-          svgEl('text', { x: a + 10, y: y, 'font-size': 12, style: 'fill:' + col + ';paint-order:stroke;stroke:var(--card);stroke-width:4px' }, prefix + step.t)
+          svgEl('text', { x: a + 10, y: y, 'font-size': 12, style: 'fill:' + col + ';paint-order:stroke;stroke:var(--card);stroke-width:4px' }, text)
         );
       }
       appendAll(svg, node);
@@ -121,20 +123,20 @@
     return isBack(trigger) || /tap|press|click|submit|onChanged|refresh|confirm|select|dismiss|swipe|drag/i.test((trigger.on || '').split('.').pop());
   }
   function triggerLabel(trigger) {
-    if (trigger.scr === 'App start') return 'App launches';
-    if (isBack(trigger)) return 'Go back';
+    if (trigger.scr === 'App start') return msg('App launches');
+    if (isBack(trigger)) return msg('Go back');
     return edgeLabel(trigger) || methodWords(trigger.e || trigger.m);
   }
   function triggerHow(trigger) {
     const parts = String(trigger.on || '').split('.'), event = parts.pop();
     const widget = parts.length ? ' · ' + parts.join('.') : '';
-    if (!event) return 'From the page';
-    if (isBack(trigger)) return 'Back button';
-    if (/listener|builder/i.test(event)) return 'When data changes';
-    if (/submit/i.test(event)) return 'Submit' + widget;
-    if (/onChanged/.test(event)) return 'Change' + widget;
-    if (/refresh/i.test(event)) return 'Pull to refresh';
-    if (/tap|press|click/i.test(event)) return 'Tap' + widget;
+    if (!event) return msg('From the page');
+    if (isBack(trigger)) return msg('Back button');
+    if (/listener|builder/i.test(event)) return msg('When data changes');
+    if (/submit/i.test(event)) return msg('Submit') + widget;
+    if (/onChanged/.test(event)) return msg('Change') + widget;
+    if (/refresh/i.test(event)) return msg('Pull to refresh');
+    if (/tap|press|click/i.test(event)) return msg('Tap') + widget;
     return event + widget;
   }
 
@@ -148,10 +150,12 @@
     });
     if (!areaName && !embedded) {
       const total = D.ntrig != null ? D.ntrig : allTriggers.length;
-      appendAll(main, makeSectionHead('Actions', 'What happens after each tap, from UI control to state, server, storage, and back. ' + total.toLocaleString() + ' trigger sites found.'));
+      appendAll(main, makeSectionHead(msg('Actions'), msg('What happens after each tap, from UI control to state, server, storage, and back. {count} trigger sites found.', { count: total })));
     }
     if (!allTriggers.length) {
-      appendAll(main, el('div', { class: 'empty-state' }, 'No taps could be followed to logic ' + (areaName ? 'in this feature.' : 'in this project.') + ' This is a gap in the scan, not proof that nothing happens.'));
+      appendAll(main, el('div', { class: 'empty-state' }, areaName
+        ? msg('No taps could be followed to logic in this feature. This is a gap in the scan, not proof that nothing happens.')
+        : msg('No taps could be followed to logic in this project. This is a gap in the scan, not proof that nothing happens.')));
       return;
     }
 
@@ -160,20 +164,20 @@
     const right = el('div', { class: 'card' });
     const toolbar = makeSectionToolbar({
       id: areaName ? 'feat-flows-search' : 'flows-search',
-      placeholder: 'Search actions, screens, controllers, methods…',
+      placeholder: msg('Search actions, screens, controllers, methods…'),
       onSearch: function (val) { query = val.trim().toLowerCase(); draw(); },
     });
     const hasApi = function (t) { return JSON.stringify(t.tr || '').includes('"api"'); };
 
     const syncToolbar = function () {
       toolbar.setFilters(
-        segmented('Action kind', [
-          ['all', 'All'],
-          ['user', 'User taps'],
-          ['api', 'Calls API'],
-          ['auto', 'Automatic'],
+        segmented(msg('Action kind'), [
+          ['all', msg('All')],
+          ['user', msg('User taps')],
+          ['api', msg('Calls API')],
+          ['auto', msg('Automatic')],
         ], kindFilter, function (v) { kindFilter = v; syncToolbar(); draw(); }),
-        !areaName ? makeAreaSelect(areaFilter, function (v) { areaFilter = v; draw(); }, 'Filter actions by feature') : null
+        !areaName ? makeAreaSelect(areaFilter, function (v) { areaFilter = v; draw(); }, msg('Filter actions by feature')) : null
       );
     };
 
@@ -183,13 +187,17 @@
         btn.setAttribute('aria-pressed', Number(btn.dataset.idx) === idx ? 'true' : 'false');
       });
       const trigger = triggers[idx];
-      if (!trigger) { replaceAll(right, el('div', { class: 'empty-state' }, 'Select an action to inspect its sequence.')); return; }
+      if (!trigger) { replaceAll(right, el('div', { class: 'empty-state' }, msg('Select an action to inspect its sequence.'))); return; }
       replaceAll(right,
         el('div', { class: 'card-head' },
           el('div', {},
             el('h3', { style: 'font-size:17px' }, el('bdi', {}, triggerLabel(trigger))),
             el('p', { class: 'sm mut', style: 'margin:4px 0 0' },
-              triggerHow(trigger), ' in ', el('code', {}, trigger.w), ' → ', el('code', {}, trigger.T + '.' + (trigger.e || trigger.m)), ' ',
+              msgNodes('{how} in {widget} → {method}', {
+                how: triggerHow(trigger),
+                widget: el('code', {}, trigger.w),
+                method: el('code', {}, trigger.T + '.' + (trigger.e || trigger.m)),
+              }), ' ',
               makeSourceLink(trigger.f, trigger.l)
             )
           ),
@@ -198,7 +206,7 @@
             hasApi(trigger) ? el('span', { class: 'badge ok' }, 'API') : null
           )
         ),
-        el('p', { class: 'sm mut' }, 'All branches found in code are shown. Click any step with a link to open its source line.'),
+        el('p', { class: 'sm mut' }, msg('All branches found in code are shown. Click any step with a link to open its source line.')),
         el('div', { class: 'scroll' }, renderSequenceSvg(trigger))
       );
     };
@@ -212,10 +220,10 @@
         if (!query) return true;
         return (triggerLabel(t) + ' ' + (t.scr || '') + ' ' + (t.T || '') + ' ' + (t.e || t.m || '') + ' ' + (t.f || '')).toLowerCase().includes(query);
       });
-      toolbar.setCount(matched.length, allTriggers.length, 'actions');
+      toolbar.setCount(matched.length, allTriggers.length, msg('actions'));
       if (!matched.length) {
-        replaceAll(listHost, el('p', { class: 'mut sm', style: 'padding:12px' }, 'No actions match.'));
-        replaceAll(right, el('div', { class: 'empty-state' }, 'Try clearing your search or filters.'));
+        replaceAll(listHost, el('p', { class: 'mut sm', style: 'padding:12px' }, msg('No actions match.')));
+        replaceAll(right, el('div', { class: 'empty-state' }, msg('Try clearing your search or filters.')));
         return;
       }
       const grouped = {};
@@ -234,9 +242,9 @@
         const own = entry[1].filter(function (p) { return byPerson(p[0]); });
         const auto = entry[1].filter(function (p) { return !byPerson(p[0]); });
         return [
-          el('h3', {}, niceName(entry[0])),
+          el('h3', {}, entry[0] === 'App start' ? msg('App start') : niceName(entry[0])),
           own.sort(function (a, b) { return isBack(a[0]) - isBack(b[0]); }).map(entryButton),
-          auto.length ? el('details', { class: 'auto', open: !own.length }, el('summary', {}, 'Automatic (' + auto.length + ')'), auto.map(entryButton)) : null,
+          auto.length ? el('details', { class: 'auto', open: !own.length }, el('summary', {}, msg('Automatic ({count})', { count: auto.length })), auto.map(entryButton)) : null,
         ];
       }));
       const firstApi = matched.findIndex(function (t) { return byPerson(t) && hasApi(t); });
@@ -257,7 +265,7 @@
     if (!events.length || !states.length) return null;
     const eSlice = events.slice(0, 9), sSlice = states.slice(0, 9), rowH = 30;
     const height = Math.max(eSlice.length, sSlice.length) * rowH + 8, width = 560;
-    const svg = svgEl('svg', { viewBox: '0 0 ' + width + ' ' + height, style: 'width:100%;min-width:420px;height:auto', role: 'img', 'aria-label': 'Events lead to states' });
+    const svg = svgEl('svg', { viewBox: '0 0 ' + width + ' ' + height, style: 'width:100%;min-width:420px;height:auto', role: 'img', 'aria-label': msg('Events lead to states') });
     eSlice.forEach(function (ev, i) {
       asArray(ev.m && ev.m.emit).forEach(function (targetState) {
         const j = sSlice.indexOf(targetState);
@@ -291,10 +299,10 @@
     });
     const list = asArray(D.logic).slice().sort(function (a, b) { return asArray(b.states).length - asArray(a.states).length; });
     if (!embedded) {
-      appendAll(main, makeSectionHead('State', 'Where state lives and how events or methods change it. Red highlights failure/error states.'));
+      appendAll(main, makeSectionHead(msg('State'), msg('Where state lives and how events or methods change it. Red highlights failure/error states.')));
     }
     if (!list.length) {
-      appendAll(main, el('div', { class: 'empty-state' }, 'No state holders were found in this project.'));
+      appendAll(main, el('div', { class: 'empty-state' }, msg('No state holders were found in this project.')));
       return;
     }
 
@@ -303,13 +311,13 @@
     const host = el('div');
     const toolbar = makeSectionToolbar({
       id: 'state-search',
-      placeholder: 'Search state holders, methods, dependencies, screens…',
+      placeholder: msg('Search state holders, methods, dependencies, screens…'),
       onSearch: function (val) { query = val.trim().toLowerCase(); shown = 40; draw(); },
     });
     const syncToolbar = function () {
       toolbar.setFilters(
-        kinds.length > 1 ? segmented('State kind', [['all', 'All']].concat(kinds.map(function (k) { return [k, k + ' ' + D.kinds[k]]; })), kindFilter, function (v) { kindFilter = v; shown = 40; syncToolbar(); draw(); }) : null,
-        makeAreaSelect(areaFilter, function (v) { areaFilter = v; shown = 40; draw(); }, 'Filter state by feature')
+        kinds.length > 1 ? segmented(msg('State kind'), [['all', msg('All')]].concat(kinds.map(function (k) { return [k, (STATE_KIND_WORDS[k] || k) + ' ' + formatNumber(D.kinds[k])]; })), kindFilter, function (v) { kindFilter = v; shown = 40; syncToolbar(); draw(); }) : null,
+        makeAreaSelect(areaFilter, function (v) { areaFilter = v; shown = 40; draw(); }, msg('Filter state by feature'))
       );
     };
     const draw = function () {
@@ -320,9 +328,9 @@
         const users = (usedBy[item.n] || []).concat(usedBy[item.prov] || []).join(' ');
         return (String(item.n || '') + ' ' + String(item.k || '') + ' ' + asArray(item.deps).join(' ') + ' ' + users + ' ' + asArray(item.m).map(function (m) { return m.n; }).join(' ')).toLowerCase().includes(query);
       });
-      toolbar.setCount(matched.length, list.length, 'holders');
+      toolbar.setCount(matched.length, list.length, msg('holders'));
       if (!matched.length) {
-        replaceAll(host, el('div', { class: 'empty-state' }, 'No state holders match your search or filters.'));
+        replaceAll(host, el('div', { class: 'empty-state' }, msg('No state holders match your search or filters.')));
         return;
       }
       const slice = matched.slice(0, shown);
@@ -337,19 +345,19 @@
                 el('div', { class: 'sm mut', style: 'margin-top:2px' }, makeSourceLink(holder.f, holder.l))
               ),
               el('div', { style: 'display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end' },
-                el('span', { class: 'chip info' }, holder.k),
+                el('span', { class: 'chip info' }, STATE_KIND_WORDS[holder.k] || holder.k),
                 area ? makeAreaChip(area, 'data') : null
               )
             ),
             renderStateMachine(holder) || el('p', { class: 'sm mut' },
               String(holder.k || '').includes('ValueNotifier')
-                ? 'Watched values: ' + holder.x
-                : 'Methods: ' + (cut(asArray(holder.m).map(function (m) { return m.n; }).join(', '), 140) || 'none found')),
+                ? msg('Watched values: {values}', { values: holder.x })
+                : msg('Methods: {methods}', { methods: cut(asArray(holder.m).map(function (m) { return m.n; }).join(', '), 140) || msg('none found') })),
             asArray(holder.deps).length > 0
-              ? el('p', { class: 'sm', style: 'margin:8px 0 4px' }, 'Depends on: ', holder.deps.slice(0, 6).map(function (dep) { return el('span', { class: 'chip' }, dep); }))
+              ? el('p', { class: 'sm', style: 'margin:8px 0 4px' }, msgNodes('Depends on: {names}', { names: holder.deps.slice(0, 6).map(function (dep) { return el('span', { class: 'chip' }, dep); }) }))
               : null,
             users.length > 0
-              ? el('p', { class: 'sm', style: 'margin:4px 0 0' }, 'Used by: ', users.slice(0, 8).map(makeScreenChip))
+              ? el('p', { class: 'sm', style: 'margin:4px 0 0' }, msgNodes('Used by: {screens}', { screens: users.slice(0, 8).map(makeScreenChip) }))
               : null
           );
         })),
@@ -366,13 +374,13 @@
     const apiList = asArray(D.api);
     const localBaseFinding = FINDINGS.find(function (f) { return f.rule === 'local-base-url'; });
     appendAll(main, makeSectionHead(
-      'API Explorer · ' + countLabel(apiList.length, 'endpoint'),
+      msg('API Explorer · {endpoints}', { endpoints: plural('{n} endpoint', '{n} endpoints', apiList.length) }),
       localBaseFinding
-        ? localBaseFinding.detail
-        : 'Interactive request, response, model schema, static JSON example, cURL, and connected code view inferred from source.'
+        ? factText(localBaseFinding.detail)
+        : msg('Interactive request, response, model schema, static JSON example, cURL, and connected code view inferred from source.')
     ));
     if (!apiList.length) {
-      appendAll(main, el('div', { class: 'empty-state' }, 'No API calls were found in this project.'));
+      appendAll(main, el('div', { class: 'empty-state' }, msg('No API calls were found in this project.')));
       return;
     }
 
@@ -522,11 +530,11 @@
       if (!model || !model.fl.length) {
         if (asArray(fallbackKeys).length) {
           return el('div', { class: 'swagger-sub' },
-            el('div', { class: 'swagger-sub-label' }, el('span', {}, 'Body keys'), el('span', { class: 'chip' }, fallbackKeys.length)),
+            el('div', { class: 'swagger-sub-label' }, el('span', {}, msg('Body keys')), el('span', { class: 'chip' }, fallbackKeys.length)),
             el('table', { class: 'schema-table' },
-              el('thead', {}, el('tr', {}, el('th', {}, 'Key'), el('th', {}, 'Type'))),
+              el('thead', {}, el('tr', {}, el('th', {}, msg('Key')), el('th', {}, msg('Type')))),
               el('tbody', {}, fallbackKeys.map(function (k) {
-                return el('tr', {}, el('td', {}, el('code', {}, k)), el('td', { class: 'mut' }, 'inferred from code'));
+                return el('tr', {}, el('td', {}, el('code', {}, k)), el('td', { class: 'mut' }, msg('inferred from code')));
               }))
             )
           );
@@ -552,8 +560,8 @@
                   const nextSeen = new Set(visited); nextSeen.add(base);
                   replaceAll(nestedHost, el('div', { class: 'swagger-panel', style: 'margin-top:8px' },
                     el('div', { class: 'swagger-sub-label' },
-                      el('span', {}, 'Nested model: ', el('code', {}, cleanNested)),
-                      el('button', { type: 'button', class: 'btn btn-sm btn-ghost', onclick: function () { nestedHost.replaceChildren(); } }, 'Close')
+                      el('span', {}, msgNodes('Nested model: {name}', { name: el('code', {}, cleanNested) })),
+                      el('button', { type: 'button', class: 'btn btn-sm btn-ghost', onclick: function () { nestedHost.replaceChildren(); } }, msg('Close'))
                     ),
                     renderModelSchema(cleanNested, [], nextSeen)
                   ));
@@ -561,21 +569,21 @@
               }, fType)
             : el('code', { class: 'mut' }, fType)
           ),
-          el('td', { class: 'sm mut' }, String(fType).endsWith('?') ? 'optional' : 'required')
+          el('td', { class: 'sm mut' }, String(fType).endsWith('?') ? msg('optional') : msg('required'))
         );
       });
 
       return el('div', { class: 'swagger-sub' },
         el('div', { class: 'swagger-sub-label' },
           el('span', {}, el('code', {}, model.n), ' ', model.f ? makeSourceLink(model.f, model.l) : null),
-          el('span', { class: 'chip' }, model.fl.length + ' fields')
+          el('span', { class: 'chip' }, plural('{n} fields', '{n} fields', model.fl.length))
         ),
         el('table', { class: 'schema-table' },
-          el('thead', {}, el('tr', {}, el('th', {}, 'Field'), el('th', {}, 'Type'), el('th', {}, 'Nullability'))),
+          el('thead', {}, el('tr', {}, el('th', {}, msg('Field')), el('th', {}, msg('Type')), el('th', {}, msg('Nullability')))),
           el('tbody', {}, rows)
         ),
         nestedNames.length ? el('div', { class: 'nested-models' },
-          el('span', { class: 'sm mut', style: 'margin-right:4px' }, 'Nested:'),
+          el('span', { class: 'sm mut', style: 'margin-right:4px' }, msg('Nested:')),
           nestedNames.slice(0, 6).map(function (n) {
             return el('button', {
               type: 'button',
@@ -584,8 +592,8 @@
                 const nextSeen = new Set(visited); nextSeen.add(base);
                 replaceAll(nestedHost, el('div', { class: 'swagger-panel', style: 'margin-top:8px' },
                   el('div', { class: 'swagger-sub-label' },
-                    el('span', {}, 'Nested model: ', el('code', {}, n)),
-                    el('button', { type: 'button', class: 'btn btn-sm btn-ghost', onclick: function () { nestedHost.replaceChildren(); } }, 'Close')
+                    el('span', {}, msgNodes('Nested model: {name}', { name: el('code', {}, n) })),
+                    el('button', { type: 'button', class: 'btn btn-sm btn-ghost', onclick: function () { nestedHost.replaceChildren(); } }, msg('Close'))
                   ),
                   renderModelSchema(n, [], nextSeen)
                 ));
@@ -602,8 +610,8 @@
       const text = JSON.stringify(obj, null, 2);
       return el('div', { class: 'json-preview swagger-sub' },
         el('div', { class: 'json-preview-head' },
-          el('span', {}, label + ' · static shape from code'),
-          makeCopyButton(text, 'JSON', 'Copy JSON')
+          el('span', {}, msg('{label} · static shape from code', { label: label })),
+          makeCopyButton(text, 'JSON', msg('Copy JSON'))
         ),
         el('pre', {}, text)
       );
@@ -619,11 +627,11 @@
       if (a.res) resModelTotal++;
     });
     appendAll(main, el('div', { class: 'api-stats-bar' },
-      el('span', {}, el('strong', {}, apiList.length), ' endpoints'),
-      el('span', { class: 'chip ok' }, reqModelTotal + ' with request body/model'),
-      el('span', { class: 'chip info' }, resModelTotal + ' with response model'),
-      el('span', { class: 'chip warn' }, authTotal + ' auth-protected'),
-      el('span', { class: 'chip' }, Object.keys(modelIndex).length + ' models/types indexed'),
+      el('span', {}, msgNodes('{count} endpoints', { count: el('strong', {}, formatNumber(apiList.length)) })),
+      el('span', { class: 'chip ok' }, msg('{count} with request body/model', { count: reqModelTotal })),
+      el('span', { class: 'chip info' }, msg('{count} with response model', { count: resModelTotal })),
+      el('span', { class: 'chip warn' }, msg('{count} auth-protected', { count: authTotal })),
+      el('span', { class: 'chip' }, msg('{count} models/types indexed', { count: Object.keys(modelIndex).length })),
       Object.entries(verbCounts).sort(function (a, b) { return b[1] - a[1]; }).map(function (e) {
         return el('span', { class: 'verb ' + e[0] }, e[0] + ' ' + e[1]);
       })
@@ -634,18 +642,18 @@
     const host = el('div');
     const toolbar = makeSectionToolbar({
       id: 'api-search',
-      placeholder: 'Search URL, model, param…',
+      placeholder: msg('Search URL, model, param…'),
       onSearch: function (val) { query = val.trim().toLowerCase(); shown = 80; draw(); },
     });
     const syncToolbar = function () {
       toolbar.setFilters(
-        segmented('HTTP verb', [['all', 'All']].concat(verbs.map(function (v) { return [v, v]; })), verbFilter, function (v) { verbFilter = v; shown = 80; syncToolbar(); draw(); }),
-        el('button', { type: 'button', class: 'btn btn-sm' + (authOnly ? ' pill on' : ''), onclick: function () { authOnly = !authOnly; shown = 80; syncToolbar(); draw(); } }, 'Auth only'),
-        makeAreaSelect(areaFilter, function (v) { areaFilter = v; shown = 80; draw(); }, 'Filter API calls by feature')
+        segmented(msg('HTTP verb'), [['all', msg('All')]].concat(verbs.map(function (v) { return [v, v]; })), verbFilter, function (v) { verbFilter = v; shown = 80; syncToolbar(); draw(); }),
+        el('button', { type: 'button', class: 'btn btn-sm' + (authOnly ? ' pill on' : ''), onclick: function () { authOnly = !authOnly; shown = 80; syncToolbar(); draw(); } }, msg('Auth only')),
+        makeAreaSelect(areaFilter, function (v) { areaFilter = v; shown = 80; draw(); }, msg('Filter API calls by feature'))
       );
       toolbar.setRight(
-        viewMode === 'swagger' ? el('button', { type: 'button', class: 'btn btn-sm btn-ghost', onclick: function () { expandAll = !expandAll; syncToolbar(); draw(); } }, expandAll ? 'Collapse all' : 'Expand all') : null,
-        segmented('Layout', [['swagger', 'Swagger'], ['table', 'Flat table']], viewMode, function (m) { viewMode = m; syncToolbar(); draw(); })
+        viewMode === 'swagger' ? el('button', { type: 'button', class: 'btn btn-sm btn-ghost', onclick: function () { expandAll = !expandAll; syncToolbar(); draw(); } }, expandAll ? msg('Collapse all') : msg('Expand all')) : null,
+        segmented(msg('Layout'), [['swagger', 'Swagger'], ['table', msg('Flat table')]], viewMode, function (m) { viewMode = m; syncToolbar(); draw(); })
       );
     };
 
@@ -679,11 +687,11 @@
           el('span', { class: 'verb ' + api.v }, api.v),
           renderPathFormatted(api.u),
           el('div', { class: 'swagger-meta' },
-            api.auth ? el('span', { class: 'badge warn' }, 'Auth') : null,
-            isOverride(api) ? el('span', { class: 'src-tag override' }, 'Project override') : null,
-            api.req ? el('span', { class: 'chip ok' }, 'In: ' + baseType(api.req)) : null,
-            api.res ? el('span', { class: 'chip info' }, 'Out: ' + api.res) : null,
-            screens.length ? el('span', { class: 'chip' }, countLabel(screens.length, 'screen')) : null,
+            api.auth ? el('span', { class: 'badge warn' }, msg('Auth')) : null,
+            isOverride(api) ? el('span', { class: 'src-tag override' }, msg('Project override')) : null,
+            api.req ? el('span', { class: 'chip ok' }, msg('In: {type}', { type: baseType(api.req) })) : null,
+            api.res ? el('span', { class: 'chip info' }, msg('Out: {type}', { type: api.res })) : null,
+            screens.length ? el('span', { class: 'chip' }, plural('{n} screen', '{n} screens', screens.length)) : null,
             el('span', { class: 'swagger-owner' }, (api.c ? api.c + '.' : '') + (api.m || '')),
             makeCopyButton(curl, 'cURL', 'cURL')
           )
@@ -695,32 +703,32 @@
           el('div', { class: 'swagger-cols' },
             /* REQUEST PANEL */
             el('section', { class: 'swagger-panel' },
-              el('h4', {}, 'Request', api.req ? el('code', {}, api.req) : el('span', { class: 'mut' }, api.b ? 'body expr' : 'no body')),
+              el('h4', {}, msg('Request'), api.req ? el('code', {}, api.req) : el('span', { class: 'mut' }, api.b ? msg('body expr') : msg('no body'))),
               pathParams.length ? el('div', { class: 'swagger-sub' },
-                el('div', { class: 'swagger-sub-label' }, 'Path parameters'),
+                el('div', { class: 'swagger-sub-label' }, msg('Path parameters')),
                 el('table', { class: 'schema-table' },
-                  el('thead', {}, el('tr', {}, el('th', {}, 'Param'), el('th', {}, 'In'))),
+                  el('thead', {}, el('tr', {}, el('th', {}, msg('Param')), el('th', {}, msg('In')))),
                   el('tbody', {}, pathParams.map(function (p) {
-                    return el('tr', {}, el('td', {}, el('code', {}, p)), el('td', { class: 'mut' }, 'path'));
+                    return el('tr', {}, el('td', {}, el('code', {}, p)), el('td', { class: 'mut' }, msg('path')));
                   }))
                 )
               ) : null,
               qp.length ? el('div', { class: 'swagger-sub' },
-                el('div', { class: 'swagger-sub-label' }, 'Query parameters'),
+                el('div', { class: 'swagger-sub-label' }, msg('Query parameters')),
                 el('table', { class: 'schema-table' },
-                  el('thead', {}, el('tr', {}, el('th', {}, 'Param'), el('th', {}, 'Value / Expr'))),
+                  el('thead', {}, el('tr', {}, el('th', {}, msg('Param')), el('th', {}, msg('Value / Expr')))),
                   el('tbody', {}, qp.map(function (pair) {
                     return el('tr', {}, el('td', {}, el('code', {}, pair[0])), el('td', { class: 'mut mono' }, cut(pair[1], 48)));
                   }))
                 )
               ) : null,
               (hdrs.length || api.auth) ? el('div', { class: 'swagger-sub' },
-                el('div', { class: 'swagger-sub-label' }, 'Headers & Auth'),
+                el('div', { class: 'swagger-sub-label' }, msg('Headers & Auth')),
                 el('table', { class: 'schema-table' },
-                  el('thead', {}, el('tr', {}, el('th', {}, 'Header'), el('th', {}, 'Value'))),
+                  el('thead', {}, el('tr', {}, el('th', {}, msg('Header')), el('th', {}, msg('Value')))),
                   el('tbody', {},
                     api.auth && !hdrs.some(function (h) { return /authorization/i.test(h[0]); })
-                      ? el('tr', {}, el('td', {}, el('code', {}, 'Authorization')), el('td', { class: 'mut' }, 'required (from code)'))
+                      ? el('tr', {}, el('td', {}, el('code', {}, 'Authorization')), el('td', { class: 'mut' }, msg('required (from code)')))
                       : null,
                     hdrs.map(function (h) {
                       return el('tr', {}, el('td', {}, el('code', {}, h[0])), el('td', { class: 'mut mono' }, cut(h[1], 56)));
@@ -729,60 +737,60 @@
                 )
               ) : null,
               mp.length ? el('div', { class: 'swagger-sub' },
-                el('div', { class: 'swagger-sub-label' }, 'Dart method parameters'),
+                el('div', { class: 'swagger-sub-label' }, msg('Dart method parameters')),
                 el('table', { class: 'schema-table' },
-                  el('thead', {}, el('tr', {}, el('th', {}, 'Name'), el('th', {}, 'Type'))),
+                  el('thead', {}, el('tr', {}, el('th', {}, msg('Name')), el('th', {}, msg('Type')))),
                   el('tbody', {}, mp.map(function (p) {
                     return el('tr', {}, el('td', {}, el('code', {}, p[1])), el('td', { class: 'mut mono' }, p[0]));
                   }))
                 )
               ) : null,
               renderModelSchema(api.req, api.bk),
-              renderJsonBox('Request example', reqExample),
+              renderJsonBox(msg('Request example'), reqExample),
               (!reqExample && api.b) ? el('div', { class: 'swagger-sub' },
-                el('div', { class: 'swagger-sub-label' }, 'Body expression in code'),
+                el('div', { class: 'swagger-sub-label' }, msg('Body expression in code')),
                 el('code', { class: 'sm mut' }, api.b)
               ) : null,
               (!pathParams.length && !qp.length && !hdrs.length && !api.auth && !mp.length && !api.req && !api.b)
-                ? el('p', { class: 'sm mut', style: 'margin:0' }, 'No request parameters or body detected.')
+                ? el('p', { class: 'sm mut', style: 'margin:0' }, msg('No request parameters or body detected.'))
                 : null
             ),
 
             /* RESPONSE PANEL */
             el('section', { class: 'swagger-panel' },
-              el('h4', {}, 'Response', el('code', {}, cut(api.ret || 'unknown', 42))),
+              el('h4', {}, msg('Response'), el('code', {}, cut(api.ret || msg('unknown'), 42))),
               renderModelSchema(api.res, []),
-              renderJsonBox('Response example', resExample),
+              renderJsonBox(msg('Response example'), resExample),
               asArray(api.st).length ? el('div', { class: 'swagger-sub' },
-                el('div', { class: 'swagger-sub-label' }, 'Status code checks'),
+                el('div', { class: 'swagger-sub-label' }, msg('Status code checks')),
                 el('div', {}, asArray(api.st).map(function (s) {
                   return el('span', { class: 'chip ' + (/4\d\d|5\d\d/.test(s) ? 'err' : 'ok') }, s);
                 }))
               ) : null,
               asArray(api.thr).length ? el('div', { class: 'swagger-sub' },
-                el('div', { class: 'swagger-sub-label' }, 'Errors / exceptions thrown'),
+                el('div', { class: 'swagger-sub-label' }, msg('Errors / exceptions thrown')),
                 el('ul', { class: 'conn-list' }, asArray(api.thr).map(function (t) {
                   return el('li', {}, el('code', { class: 'sm', style: 'color:var(--red)' }, cut(t, 80)));
                 }))
               ) : null,
               (!api.res && !asArray(api.st).length && !asArray(api.thr).length && resExample == null)
-                ? el('p', { class: 'sm mut', style: 'margin:0' }, 'Return type is ', el('code', {}, api.ret || 'unknown'), '. No explicit status checks found here.')
+                ? el('p', { class: 'sm mut', style: 'margin:0' }, msgNodes('Return type is {type}. No explicit status checks found here.', { type: el('code', {}, api.ret || msg('unknown')) }))
                 : null
             )
           ),
 
           /* CONNECTED CODE FOOTER */
           el('section', { class: 'swagger-panel' },
-            el('h4', {}, 'Connected code', el('div', { style: 'display:flex;gap:8px;align-items:center' }, makeSourceLink(api.f, api.l), makeCopyButton(formatApiPath(api.u), 'URL', 'Copy URL'))),
+            el('h4', {}, msg('Connected code'), el('div', { style: 'display:flex;gap:8px;align-items:center' }, makeSourceLink(api.f, api.l), makeCopyButton(formatApiPath(api.u), msg('URL'), msg('Copy URL')))),
             el('div', { class: 'conn-grid' },
               el('div', { class: 'conn-block' },
-                el('div', { class: 'conn-block-title' }, 'Screens (' + screens.length + ')'),
+                el('div', { class: 'conn-block-title' }, msg('Screens ({count})', { count: screens.length })),
                 screens.length
                   ? el('div', {}, screens.slice(0, 10).map(makeScreenChip))
-                  : el('span', { class: 'sm mut' }, 'No screen directly linked.')
+                  : el('span', { class: 'sm mut' }, msg('No screen directly linked.'))
               ),
               el('div', { class: 'conn-block' },
-                el('div', { class: 'conn-block-title' }, 'User actions (' + triggers.length + ')'),
+                el('div', { class: 'conn-block-title' }, msg('User actions ({count})', { count: triggers.length })),
                 triggers.length
                   ? el('ul', { class: 'conn-list' }, triggers.slice(0, 6).map(function (t) {
                       return el('li', {},
@@ -791,29 +799,29 @@
                         makeSourceLink(t.f, t.l)
                       );
                     }))
-                  : el('span', { class: 'sm mut' }, 'No traced tap action reaches this line.')
+                  : el('span', { class: 'sm mut' }, msg('No traced tap action reaches this line.'))
               ),
               el('div', { class: 'conn-block' },
-                el('div', { class: 'conn-block-title' }, 'State holders (' + logic.length + ')'),
+                el('div', { class: 'conn-block-title' }, msg('State holders ({count})', { count: logic.length })),
                 logic.length
                   ? el('ul', { class: 'conn-list' }, logic.slice(0, 6).map(function (l) {
-                      return el('li', {}, el('code', {}, l.n), ' ', el('span', { class: 'chip info' }, l.k), ' ', makeSourceLink(l.f, l.l));
+                      return el('li', {}, el('code', {}, l.n), ' ', el('span', { class: 'chip info' }, STATE_KIND_WORDS[l.k] || l.k), ' ', makeSourceLink(l.f, l.l));
                     }))
-                  : el('span', { class: 'sm mut' }, 'None in same file or direct dep.')
+                  : el('span', { class: 'sm mut' }, msg('None in same file or direct dep.'))
               ),
               el('div', { class: 'conn-block' },
-                el('div', { class: 'conn-block-title' }, 'Files importing source (' + importers.length + ')'),
+                el('div', { class: 'conn-block-title' }, msg('Files importing source ({count})', { count: importers.length })),
                 importers.length
                   ? el('ul', { class: 'conn-list' }, importers.slice(0, 5).map(function (idx) {
                       return el('li', {}, makeFileButton(idx));
                     }))
-                  : el('span', { class: 'sm mut' }, 'No direct importers recorded.')
+                  : el('span', { class: 'sm mut' }, msg('No direct importers recorded.'))
               )
             ),
             el('details', { class: 'curl-box' },
-              el('summary', {}, 'Show cURL snippet'),
+              el('summary', {}, msg('Show cURL snippet')),
               renderJsonBox('cURL', null) || el('div', { class: 'json-preview', style: 'margin-top:6px' },
-                el('div', { class: 'json-preview-head' }, el('span', {}, 'Template cURL command (replace host/token)'), makeCopyButton(curl, 'cURL', 'Copy')),
+                el('div', { class: 'json-preview-head' }, el('span', {}, msg('Template cURL command (replace host/token)')), makeCopyButton(curl, 'cURL', msg('Copy'))),
                 el('pre', {}, curl)
               )
             )
@@ -834,9 +842,9 @@
         const hdr = api.hdr ? Object.keys(api.hdr).join(' ') : '';
         return (api.v + ' ' + (api.u || '') + ' ' + (api.c || '') + ' ' + (api.m || '') + ' ' + (api.req || '') + ' ' + (api.res || '') + ' ' + (api.ret || '') + ' ' + asArray(api.bk).join(' ') + ' ' + qp + ' ' + hdr + ' ' + scr).toLowerCase().includes(query);
       });
-      toolbar.setCount(matched.length, apiList.length, 'endpoints');
+      toolbar.setCount(matched.length, apiList.length, msg('endpoints'));
       if (!matched.length) {
-        replaceAll(host, el('div', { class: 'empty-state' }, 'No endpoints match your search or filters.'));
+        replaceAll(host, el('div', { class: 'empty-state' }, msg('No endpoints match your search or filters.')));
         return;
       }
 
@@ -856,14 +864,14 @@
           onShowMore: function () { shown += 80; draw(); },
           onShowAll: function () { shown = sorted.length; draw(); },
           columns: [
-            { label: 'Verb', sortKey: 'verb', defaultDir: 'asc', render: function (a) { return el('span', { class: 'verb ' + a.v }, a.v); } },
-            { label: 'Endpoint', sortKey: 'path', defaultDir: 'asc', render: function (a) { return el('div', { style: 'display:flex;gap:6px;align-items:center;flex-wrap:wrap;min-width:180px' }, el('span', { class: 'swagger-path', style: 'word-break:normal;overflow-wrap:anywhere' }, formatApiPath(a.u).split('?')[0]), a.auth ? el('span', { class: 'badge warn' }, 'Auth') : null); } },
-            { label: 'Request', render: function (a) { return a.req ? el('span', { class: 'chip ok' }, baseType(a.req)) : asArray(a.bk).length ? el('code', { class: 'sm' }, a.bk.join(', ')) : el('span', { class: 'mut' }, '–'); } },
-            { label: 'Response', sortKey: 'res', defaultDir: 'asc', render: function (a) { return a.res ? el('span', { class: 'chip info' }, a.res) : el('code', { class: 'sm mut' }, cut(a.ret || '–', 30)); } },
-            { label: 'Query', render: function (a) { return a.qp ? el('code', { class: 'sm', style: 'white-space:nowrap' }, cut(Object.keys(a.qp).join(', '), 24)) : el('span', { class: 'mut' }, '–'); } },
-            { label: 'Code', sortKey: 'file', defaultDir: 'asc', render: function (a) { return el('div', { style: 'white-space:nowrap' }, makeSourceLink(a.f, a.l)); } },
+            { label: msg('Verb'), sortKey: 'verb', defaultDir: 'asc', render: function (a) { return el('span', { class: 'verb ' + a.v }, a.v); } },
+            { label: msg('Endpoint'), sortKey: 'path', defaultDir: 'asc', render: function (a) { return el('div', { style: 'display:flex;gap:6px;align-items:center;flex-wrap:wrap;min-width:180px' }, el('span', { class: 'swagger-path', style: 'word-break:normal;overflow-wrap:anywhere' }, formatApiPath(a.u).split('?')[0]), a.auth ? el('span', { class: 'badge warn' }, msg('Auth')) : null); } },
+            { label: msg('Request'), render: function (a) { return a.req ? el('span', { class: 'chip ok' }, baseType(a.req)) : asArray(a.bk).length ? el('code', { class: 'sm' }, a.bk.join(', ')) : el('span', { class: 'mut' }, '–'); } },
+            { label: msg('Response'), sortKey: 'res', defaultDir: 'asc', render: function (a) { return a.res ? el('span', { class: 'chip info' }, a.res) : el('code', { class: 'sm mut' }, cut(a.ret || '–', 30)); } },
+            { label: msg('Query'), render: function (a) { return a.qp ? el('code', { class: 'sm', style: 'white-space:nowrap' }, cut(Object.keys(a.qp).join(', '), 24)) : el('span', { class: 'mut' }, '–'); } },
+            { label: msg('Code'), sortKey: 'file', defaultDir: 'asc', render: function (a) { return el('div', { style: 'white-space:nowrap' }, makeSourceLink(a.f, a.l)); } },
           ].concat(apiList.some(function (a) { return isOverride(a) || apiNotes(a).length; }) ? [
-            { label: 'Source', render: function (a) { return el('div', {}, sourceMark(a, apiList.some(isOverride)), inferredNotes(apiNotes(a))); } },
+            { label: msg('Source'), render: function (a) { return el('div', {}, sourceMark(a, apiList.some(isOverride)), inferredNotes(apiNotes(a))); } },
           ] : []),
         }));
       } else {
@@ -877,7 +885,7 @@
           const groupVerbs = Array.from(new Set(items.map(function (a) { return a.v; }))).sort();
           return el('details', { class: 'swagger-group', open: true },
             el('summary', {},
-              el('code', {}, entry[0]),
+              el('code', {}, entry[0] === 'Dynamic URL' ? msg('Dynamic URL') : entry[0]),
               el('span', { class: 'chip' }, items.length),
               el('div', { style: 'display:flex;gap:4px;margin-left:auto' }, groupVerbs.map(function (v) { return el('span', { class: 'verb ' + v }, v); }))
             ),
@@ -906,19 +914,19 @@
     const models = asArray(D.models);
     const backendsAll = Array.from(new Set(storeRows.flatMap(function (r) { return r.backends; }))).sort();
 
-    appendAll(main, makeSectionHead('Storage & Models', 'Device storage keys (reads, writes, clears) and JSON data models extracted from code.'));
+    appendAll(main, makeSectionHead(msg('Storage & Models'), msg('Device storage keys (reads, writes, clears) and JSON data models extracted from code.')));
     let query = '', opFilter = 'all', backendFilter = 'all', shownStore = 50, shownModels = 40;
     const host = el('div');
     const toolbar = makeSectionToolbar({
       id: 'data-search',
-      placeholder: 'Search storage keys or models…',
+      placeholder: msg('Search storage keys or models…'),
       onSearch: function (val) { query = val.trim().toLowerCase(); shownStore = 50; shownModels = 40; draw(); },
     });
     const syncToolbar = function () {
       toolbar.setFilters(
-        segmented('Access', [['all', 'All'], ['rw', 'Read & Write'], ['r', 'Read only'], ['w', 'Write only']], opFilter, function (v) { opFilter = v; shownStore = 50; syncToolbar(); draw(); }),
-        backendsAll.length > 1 ? el('select', { 'aria-label': 'Storage backend', onchange: function (ev) { backendFilter = ev.target.value; shownStore = 50; draw(); } },
-          el('option', { value: 'all', selected: backendFilter === 'all' }, 'All backends'),
+        segmented(msg('Access'), [['all', msg('All')], ['rw', msg('Read & Write')], ['r', msg('Read only')], ['w', msg('Write only')]], opFilter, function (v) { opFilter = v; shownStore = 50; syncToolbar(); draw(); }),
+        backendsAll.length > 1 ? el('select', { 'aria-label': msg('Storage backend'), onchange: function (ev) { backendFilter = ev.target.value; shownStore = 50; draw(); } },
+          el('option', { value: 'all', selected: backendFilter === 'all' }, msg('All backends')),
           backendsAll.map(function (b) { return el('option', { value: b, selected: b === backendFilter }, b); })) : null
       );
     };
@@ -941,31 +949,31 @@
         if (!query) return true;
         return (String(m.n || '') + ' ' + String(m.x || '') + ' ' + asArray(m.fl).concat(asArray(m.jn)).map(function (f) { return f.join(' '); }).join(' ')).toLowerCase().includes(query);
       });
-      toolbar.setCount(matchedStore.length + matchedModels.length, storeRows.length + models.length, 'items');
+      toolbar.setCount(matchedStore.length + matchedModels.length, storeRows.length + models.length, msg('items'));
       replaceAll(host,
-        el('h3', { style: 'margin:0 0 10px;font-size:16px' }, 'Device storage ', el('span', { class: 'chip' }, matchedStore.length)),
+        el('h3', { style: 'margin:0 0 10px;font-size:16px' }, msg('Device storage'), ' ', el('span', { class: 'chip' }, matchedStore.length)),
         makeDataTable({
           rows: matchedStore,
           shown: shownStore,
           pageSize: 50,
-          emptyText: storeRows.length ? 'No storage keys match.' : 'No device storage operations were found.',
+          emptyText: storeRows.length ? msg('No storage keys match.') : msg('No device storage operations were found.'),
           onShowMore: function () { shownStore += 50; draw(); },
           onShowAll: function () { shownStore = matchedStore.length; draw(); },
           columns: [
-            { label: 'Key', render: function (r) { return el('div', { style: 'display:flex;gap:6px;align-items:center;flex-wrap:wrap' }, el('code', {}, cut(r.key, 56)), makeCopyButton(r.key, 'Key')); } },
-            { label: 'Backend', render: function (r) { return r.backends.map(function (b) { return el('span', { class: 'chip' }, b); }); } },
-            { label: 'Read by', render: function (r) { return renderOps(r.reads); } },
-            { label: 'Written / cleared by', render: function (r) { return renderOps(r.writes); } },
+            { label: msg('Key'), render: function (r) { return el('div', { style: 'display:flex;gap:6px;align-items:center;flex-wrap:wrap' }, el('code', {}, cut(r.key, 56)), makeCopyButton(r.key, msg('Key'))); } },
+            { label: msg('Backend'), render: function (r) { return r.backends.map(function (b) { return el('span', { class: 'chip' }, b); }); } },
+            { label: msg('Read by'), render: function (r) { return renderOps(r.reads); } },
+            { label: msg('Written / cleared by'), render: function (r) { return renderOps(r.writes); } },
           ],
         }),
-        el('h3', { class: 'mt', style: 'margin-bottom:10px;font-size:16px' }, 'JSON data models ', el('span', { class: 'chip' }, matchedModels.length)),
+        el('h3', { class: 'mt', style: 'margin-bottom:10px;font-size:16px' }, msg('JSON data models'), ' ', el('span', { class: 'chip' }, matchedModels.length)),
         matchedModels.length
           ? [
               el('div', { class: 'grid' }, matchedModels.slice(0, shownModels).map(function (model) {
                 return el('article', { class: 'card' },
                   el('div', { class: 'card-head' },
-                    el('div', { style: 'min-width:0' }, el('h3', {}, model.n), el('div', { class: 'sm mut' }, makeSourceLink(model.f, model.l), model.x ? ' extends ' + model.x : null)),
-                    el('div', { style: 'display:flex;gap:4px;align-items:center' }, el('span', { class: 'chip' }, asArray(model.fl).length + ' fields'), makeCopyButton(model.n, 'Name'))
+                    el('div', { style: 'min-width:0' }, el('h3', {}, model.n), el('div', { class: 'sm mut' }, makeSourceLink(model.f, model.l), model.x ? ' ' + msg('extends {name}', { name: model.x }) : null)),
+                    el('div', { style: 'display:flex;gap:4px;align-items:center' }, el('span', { class: 'chip' }, plural('{n} fields', '{n} fields', asArray(model.fl).length)), makeCopyButton(model.n, msg('Name')))
                   ),
                   el('ul', { class: 'plain' }, asArray(model.fl).slice(0, 14).map(function (field) {
                     return el('li', { class: 'sm' }, el('code', {}, field[0]), jsonNameNote(jsonNames(model), field[0]), ' ', el('span', { class: 'mut' }, field[1]));
@@ -974,7 +982,7 @@
               })),
               makePagination(Math.min(shownModels, matchedModels.length), matchedModels.length, 40, function () { shownModels += 40; draw(); }, function () { shownModels = matchedModels.length; draw(); }),
             ]
-          : el('p', { class: 'mut' }, models.length ? 'No models match.' : 'No model classes with a fromJson factory were found.')
+          : el('p', { class: 'mut' }, models.length ? msg('No models match.') : msg('No model classes with a fromJson factory were found.'))
       );
     };
     appendAll(main, toolbar.node, host);

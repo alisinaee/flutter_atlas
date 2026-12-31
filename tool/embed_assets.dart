@@ -1,7 +1,10 @@
+import 'dart:convert';
 import 'dart:io';
 
-/// Embeds `web/index.html`, `web/css/*.css`, and `web/js/*.js` into
-/// `lib/src/report/assets.g.dart`.
+import 'ui_messages.dart';
+
+/// Embeds `web/index.html`, `web/css/*.css`, `web/js/*.js`, and the
+/// translations in `web/i18n/*.json` into `lib/src/report/assets.g.dart`.
 ///
 /// Pass `--check` to exit non-zero when the generated file is out of date.
 const List<String> _cssFiles = [
@@ -13,6 +16,7 @@ const List<String> _cssFiles = [
 ];
 
 const List<String> _jsFiles = [
+  'web/js/00-i18n.js',
   'web/js/01-core.js',
   'web/js/02-ui-kit.js',
   'web/js/03-shell.js',
@@ -34,7 +38,8 @@ void main(List<String> args) {
   final jsBody = _jsFiles
       .map((path) => File(path).readAsStringSync())
       .join('\n\n');
-  final js = "(function () {\n  'use strict';\n\n$jsBody\n}());\n";
+  final js =
+      "(function () {\n  'use strict';\n\n${_uiCatalogsScript()}\n$jsBody\n}());\n";
 
   final expected = generateAssetsDart(
     html: File('web/index.html').readAsStringSync(),
@@ -67,6 +72,24 @@ void main(List<String> args) {
   outFile.writeAsStringSync(expected);
   stdout.writeln('Wrote ${outFile.path}.');
 }
+
+/// Declares `UI_KEYS` and `UI_CATALOGS`: each language lists its texts in the
+/// order of the keys, so that the keys are written once.
+String _uiCatalogsScript() {
+  final keys = readUiMessages().keys;
+  final buf = StringBuffer()
+    ..writeln('  const UI_KEYS = ${_scriptJson(keys)};')
+    ..writeln('  const UI_CATALOGS = {');
+  for (final MapEntry(key: language, value: catalog)
+      in readCatalogs().entries) {
+    final texts = [for (final key in keys) catalog[key]];
+    buf.writeln('    ${_scriptJson(language)}: ${_scriptJson(texts)},');
+  }
+  return (buf..writeln('  };')).toString();
+}
+
+String _scriptJson(Object value) =>
+    jsonEncode(value).replaceAll('<', r'\u003c');
 
 /// Builds the Dart source for `lib/src/report/assets.g.dart`.
 String generateAssetsDart({

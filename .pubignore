@@ -22,3 +22,6 @@ test/fixtures/
 
 # README visual assets are loaded from raw.githubusercontent.com to keep the archive small.
 doc/assets/
+
+# Translated READMEs are read on GitHub.
+doc/i18n/

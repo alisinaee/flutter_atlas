@@ -6,14 +6,14 @@
 
   function overrideNote(src) {
     return el('div', { class: 'src-note' },
-      el('span', { class: 'src-tag override' }, 'Project override · ', makeSourceLink(src.file, src.line, src.file + ':' + src.line)),
+      el('span', { class: 'src-tag override' }, msgNodes('Project override · {source}', { source: makeSourceLink(src.file, src.line, src.file + ':' + src.line) })),
       src.reason ? el('span', { class: 'src-reason', dir: 'auto' }, src.reason) : null);
   }
 
   /** The label of one row. "Static" is written only where an override is listed beside it. */
   function sourceMark(item, mixed) {
     if (isOverride(item)) return overrideNote(item.src);
-    return mixed ? el('span', { class: 'src-tag' }, 'Static') : null;
+    return mixed ? el('span', { class: 'src-tag' }, msg('Static')) : null;
   }
 
   function inferredNotes(notes) {
@@ -21,7 +21,7 @@
     return el('div', { class: 'notes' }, notes.map(function (note) {
       const target = [note.targetKind, note.targetId].filter(Boolean).join(' ');
       return el('div', { class: 'src-note' },
-        el('span', { class: 'src-tag inferred' }, 'Inferred · unverified'),
+        el('span', { class: 'src-tag inferred' }, msg('Inferred · unverified')),
         el('span', { class: 'src-reason', dir: 'auto' }, note.text),
         target ? el('small', { class: 'mut' }, target) : null,
         note.file ? makeSourceLink(note.file, note.line) : null);
@@ -60,7 +60,7 @@
   }
 
   function makeBreadcrumbs(items) {
-    return el('nav', { class: 'crumb', 'aria-label': 'Breadcrumb' }, items.map(function (item, idx) {
+    return el('nav', { class: 'crumb', 'aria-label': msg('Breadcrumb') }, items.map(function (item, idx) {
       const label = item[0];
       const target = item[1];
       return [
@@ -74,11 +74,11 @@
 
   function makeFileButton(index, extra) {
     const file = files()[index];
-    if (!file) return el('span', { class: 'mut' }, 'unknown file');
+    if (!file) return el('span', { class: 'mut' }, msg('unknown file'));
     return el('button', {
       class: 'lnk',
       type: 'button',
-      title: 'Open ' + file.f + ' details',
+      title: msg('Open {file} details', { file: file.f }),
       onclick: function () { openFileOnMap(file.f); },
     }, baseName(file.f), extra);
   }
@@ -88,7 +88,7 @@
     return el('button', {
       type: 'button',
       class: 'chip screen',
-      title: 'Open screen ' + niceName(screenId),
+      title: msg('Open screen {screen}', { screen: niceName(screenId) }),
       onclick: function () { openScreen(screenId); },
     }, niceName(screenId));
   }
@@ -98,7 +98,7 @@
     return el('button', {
       type: 'button',
       class: 'chip area',
-      title: 'Open feature ' + titleCase(areaName),
+      title: msg('Open feature {feature}', { feature: titleCase(areaName) }),
       onclick: function () { zoomTo(areaName, tab || 'flow'); },
     }, titleCase(areaName));
   }
@@ -107,10 +107,10 @@
     return el('button', {
       type: 'button',
       class: 'copy-btn',
-      title: 'Copy ' + (label || 'text'),
+      title: msg('Copy {what}', { what: label || msg('text') }),
       onclick: function (ev) {
         ev.stopPropagation();
-        copyText(text, label || 'Text');
+        copyText(text, label || msg('Text'));
       },
     }, icon('copy', 'ico-sm'), buttonLabel ? el('span', {}, buttonLabel) : null);
   }
@@ -118,10 +118,10 @@
   function makeRoleBadge(role, customText) {
     if (!role || role === 'step') return null;
     const labels = {
-      start: 'Start',
-      hub: 'Router',
-      end: 'End',
-      unlinked: 'No link',
+      start: msg('Start'),
+      hub: msg('Router'),
+      end: msg('End'),
+      unlinked: msg('No link'),
     };
     return el('span', { class: 'role-badge ' + role }, customText || labels[role] || role);
   }
@@ -129,7 +129,7 @@
   function makeExpandablePlaces(places, areaName, initialLimit) {
     const max = initialLimit || 2;
     if (!places || !places.length) {
-      return el('span', { class: 'chip unlinked' }, 'Not used');
+      return el('span', { class: 'chip unlinked' }, msg('Not used'));
     }
     const sorted = areaName
       ? places.slice().sort(function (a, b) {
@@ -157,14 +157,14 @@
         return f ? makeSourceLink(f.f, p[1]) : null;
       }));
       if (toggleBtn) {
-        toggleBtn.textContent = expanded ? 'Show less' : '+' + (sorted.length - max) + ' more place' + (sorted.length - max === 1 ? '' : 's');
+        toggleBtn.textContent = expanded ? msg('Show less') : plural('+{n} more place', '+{n} more places', sorted.length - max);
       }
     };
     renderLinks();
     return el('div', { class: 'places-wrap' },
       areas.length ? el('div', { class: 'places-chips' },
         areas.slice(0, 3).map(function (a) { return makeAreaChip(a, 'texts'); }),
-        areas.length > 3 ? el('small', { class: 'mut' }, '+' + (areas.length - 3) + ' more') : null
+        areas.length > 3 ? el('small', { class: 'mut' }, msg('+{n} more', { n: areas.length - 3 })) : null
       ) : null,
       linksBox,
       toggleBtn
@@ -180,14 +180,14 @@
       type: 'search',
       id: config.id || null,
       value: config.initialQuery || '',
-      placeholder: config.placeholder || 'Search…',
-      'aria-label': config.placeholder || 'Search',
+      placeholder: config.placeholder || msg('Search…'),
+      'aria-label': config.placeholder || msg('Search'),
       dir: 'auto',
     });
     const clearBtn = el('button', {
       type: 'button',
       class: 'search-clear',
-      'aria-label': 'Clear search',
+      'aria-label': msg('Clear search'),
       hidden: !input.value,
       onclick: function () {
         input.value = '';
@@ -211,9 +211,8 @@
       node: node,
       input: input,
       setCount: function (shown, total, label) {
-        if (total == null) countBadge.textContent = shown.toLocaleString() + (label ? ' ' + label : '');
-        else if (shown === total) countBadge.textContent = total.toLocaleString() + (label ? ' ' + label : '');
-        else countBadge.textContent = shown.toLocaleString() + ' of ' + total.toLocaleString();
+        if (total != null && shown !== total) countBadge.textContent = msg('{shown} of {total}', { shown: shown, total: total });
+        else countBadge.textContent = label ? msg('{n} {label}', { n: shown, label: label }) : formatNumber(shown);
       },
       setFilters: function () {
         filtersHost.replaceChildren();
@@ -230,10 +229,10 @@
     const names = areaNamesSorted();
     if (names.length < 2) return null;
     return el('select', {
-      'aria-label': labelPrefix || 'Filter by feature',
+      'aria-label': labelPrefix || msg('Filter by feature'),
       onchange: function (ev) { onChange(ev.target.value); },
     },
-    el('option', { value: 'all', selected: current === 'all' }, 'All features'),
+    el('option', { value: 'all', selected: current === 'all' }, msg('All features')),
     names.map(function (name) {
       return el('option', { value: name, selected: current === name }, titleCase(name));
     }));
@@ -257,7 +256,7 @@
   function makeDataTable(opts) {
     const rows = opts.rows || [];
     if (!rows.length) {
-      return el('div', { class: 'empty-state' }, opts.emptyText || 'No matching items found.');
+      return el('div', { class: 'empty-state' }, opts.emptyText || msg('No matching items found.'));
     }
     const pageSize = opts.pageSize || 50;
     const shownCount = Math.min(rows.length, opts.shown || pageSize);
@@ -291,13 +290,13 @@
 
     const pager = rows.length > shownCount
       ? el('div', { class: 'pagination-bar' },
-          el('span', {}, 'Showing ' + shownCount.toLocaleString() + ' of ' + rows.length.toLocaleString()),
+          el('span', {}, msg('Showing {shown} of {total}', { shown: shownCount, total: rows.length })),
           el('div', { class: 'pagination-actions' },
-            opts.onShowMore ? el('button', { type: 'button', class: 'btn btn-sm', onclick: opts.onShowMore }, 'Show ' + Math.min(pageSize, rows.length - shownCount) + ' more') : null,
-            opts.onShowAll && (rows.length - shownCount) <= 1000 ? el('button', { type: 'button', class: 'btn btn-sm btn-ghost', onclick: opts.onShowAll }, 'Show all (' + rows.length.toLocaleString() + ')') : null
+            opts.onShowMore ? el('button', { type: 'button', class: 'btn btn-sm', onclick: opts.onShowMore }, msg('Show {n} more', { n: Math.min(pageSize, rows.length - shownCount) })) : null,
+            opts.onShowAll && (rows.length - shownCount) <= 1000 ? el('button', { type: 'button', class: 'btn btn-sm btn-ghost', onclick: opts.onShowAll }, msg('Show all ({total})', { total: rows.length })) : null
           )
         )
-      : (rows.length > pageSize ? el('div', { class: 'pagination-bar' }, el('span', {}, 'Showing all ' + rows.length.toLocaleString() + ' items')) : null);
+      : (rows.length > pageSize ? el('div', { class: 'pagination-bar' }, el('span', {}, plural('Showing all {n} items', 'Showing all {n} items', rows.length))) : null);
 
     return el('div', {},
       el('div', { class: 'table-wrap' }, el('table', {}, el('thead', {}, headRow), el('tbody', {}, bodyRows))),
@@ -308,10 +307,10 @@
   function makePagination(shown, total, step, onMore, onAll) {
     if (total <= shown) return null;
     return el('div', { class: 'pagination-bar' },
-      el('span', {}, 'Showing ' + shown.toLocaleString() + ' of ' + total.toLocaleString()),
+      el('span', {}, msg('Showing {shown} of {total}', { shown: shown, total: total })),
       el('div', { class: 'pagination-actions' },
-        el('button', { type: 'button', class: 'btn btn-sm', onclick: onMore }, 'Show ' + Math.min(step, total - shown) + ' more'),
-        total - shown <= 800 ? el('button', { type: 'button', class: 'btn btn-sm btn-ghost', onclick: onAll }, 'Show all (' + total.toLocaleString() + ')') : null
+        el('button', { type: 'button', class: 'btn btn-sm', onclick: onMore }, msg('Show {n} more', { n: Math.min(step, total - shown) })),
+        total - shown <= 800 ? el('button', { type: 'button', class: 'btn btn-sm btn-ghost', onclick: onAll }, msg('Show all ({total})', { total: total })) : null
       )
     );
   }
@@ -319,7 +318,7 @@
   /* Inspector panel helpers */
   function statList(pairs) {
     return el('dl', { class: 'stats' }, pairs.filter(function (p) { return p && p[1] != null && p[1] !== 0; }).map(function (p) {
-      return el('div', {}, el('dt', {}, p[0]), el('dd', {}, typeof p[1] === 'number' ? p[1].toLocaleString() : p[1]));
+      return el('div', {}, el('dt', {}, p[0]), el('dd', {}, typeof p[1] === 'number' ? formatNumber(p[1]) : p[1]));
     }));
   }
 
@@ -331,7 +330,7 @@
       ? el('button', { type: 'button', class: 'more', onclick: function () {
           appendAll(list, rows.slice(max).map(function (row) { return el('li', {}, row); }));
           more.remove();
-        } }, 'Show ' + (rows.length - max) + ' more')
+        } }, msg('Show {n} more', { n: rows.length - max }))
       : null;
     return el('section', {}, el('h3', {}, title, el('small', {}, rows.length)), list, more);
   }
@@ -347,11 +346,16 @@
     return [el('span', { class: 'row-t' }, label, note ? el('small', {}, note) : null), makeSourceLink(file, line)];
   }
 
+  /** Text from the scan, mostly English: it keeps its own reading direction. */
+  function factText(value) {
+    return value ? el('bdi', {}, value) : null;
+  }
+
   function findingRow(finding) {
     const first = asArray(finding.evidence)[0];
     return [
       el('i', { class: 'dot sev-' + finding.severity }),
-      el('span', { class: 'row-t' }, softBreak(finding.title)),
+      el('span', { class: 'row-t' }, factText(softBreak(finding.title))),
       first ? makeSourceLink(first.file, first.line) : null,
     ];
   }

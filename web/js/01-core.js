@@ -2,59 +2,59 @@
   const STORAGE_EDITOR_KEY = 'flutter_atlas_editor';
   const LAYERS = ['interface', 'logic', 'domain', 'data', 'shared'];
   const LAYER_NAMES = {
-    interface: 'Interface',
-    logic: 'State & logic',
-    domain: 'Domain & models',
-    data: 'Data & network',
-    shared: 'Shared',
+    interface: msg('Interface'),
+    logic: msg('State & logic'),
+    domain: msg('Domain & models'),
+    data: msg('Data & network'),
+    shared: msg('Shared'),
   };
   const SEVERITY_ORDER = { bug: 0, risk: 1, note: 2 };
   const SEVERITY_LABELS = {
-    bug: 'Likely bug',
-    risk: 'Risk',
-    note: 'Worth knowing',
+    bug: msg('Likely bug'),
+    risk: msg('Risk'),
+    note: msg('Worth knowing'),
   };
   const TABS = [
-    ['overview', 'Dashboard'],
-    ['big', 'App map'],
-    ['journey', 'User flow'],
-    ['map', 'Screens'],
-    ['flows', 'Actions'],
-    ['texts', 'Texts'],
-    ['network', 'API calls'],
-    ['state', 'State'],
-    ['data', 'Storage'],
-    ['code', 'Files'],
-    ['diagrams', 'Diagrams'],
-    ['packages', 'Packages'],
-    ['platforms', 'Platforms'],
-    ['health', 'Health'],
-    ['coverage', 'Coverage'],
+    ['overview', msg('Dashboard')],
+    ['big', msg('App map')],
+    ['journey', msg('User flow')],
+    ['map', msg('Screens')],
+    ['flows', msg('Actions')],
+    ['texts', msg('Texts')],
+    ['network', msg('API calls')],
+    ['state', msg('State')],
+    ['data', msg('Storage')],
+    ['code', msg('Files')],
+    ['diagrams', msg('Diagrams')],
+    ['packages', msg('Packages')],
+    ['platforms', msg('Platforms')],
+    ['health', msg('Health')],
+    ['coverage', msg('Coverage')],
   ];
   const DIAGRAM_LIST = [
-    ['context', 'System context', 'What does the app talk to?'],
-    ['layers', 'Layers', 'Do dependencies point the right way?'],
-    ['matrix', 'Dependency matrix', 'Which parts are tangled together?'],
-    ['classes', 'Classes and data', 'What are the types, and how do they relate?'],
-    ['hot', 'Change hotspots', 'Which complex code keeps changing?'],
-    ['nav', 'Navigation graph', 'How do I reach a screen?'],
-    ['sequence', 'Sequence', 'What happens after a tap?'],
-    ['state', 'State machine', 'Which states can it reach?'],
+    ['context', msg('System context'), msg('What does the app talk to?')],
+    ['layers', msg('Layers'), msg('Do dependencies point the right way?')],
+    ['matrix', msg('Dependency matrix'), msg('Which parts are tangled together?')],
+    ['classes', msg('Classes and data'), msg('What are the types, and how do they relate?')],
+    ['hot', msg('Change hotspots'), msg('Which complex code keeps changing?')],
+    ['nav', msg('Navigation graph'), msg('How do I reach a screen?')],
+    ['sequence', msg('Sequence'), msg('What happens after a tap?')],
+    ['state', msg('State machine'), msg('Which states can it reach?')],
   ];
   const PLATFORM_NAMES = [
     ['android', 'Android'],
     ['ios', 'iOS'],
-    ['web', 'Web'],
+    ['web', msg('Web')],
     ['macos', 'macOS'],
     ['windows', 'Windows'],
     ['linux', 'Linux'],
   ];
   const FEATURE_TABS = [
-    ['flow', 'User flow'],
-    ['actions', 'Actions'],
-    ['data', 'Data'],
-    ['texts', 'Texts'],
-    ['code', 'Code'],
+    ['flow', msg('User flow')],
+    ['actions', msg('Actions')],
+    ['data', msg('Data')],
+    ['texts', msg('Texts')],
+    ['code', msg('Code')],
   ];
 
   const payload = parsePayload();
@@ -181,7 +181,7 @@
       options.push(['vscode', 'VS Code'], ['cursor', 'Cursor'], ['idea', 'Android Studio / IntelliJ']);
     }
     if (HAS_GITHUB) options.push(['github', 'GitHub']);
-    options.push(['text', 'Plain text']);
+    options.push(['text', msg('Plain text')]);
     return options;
   }
 
@@ -246,7 +246,7 @@
       for (const item of value) appendChildValue(parent, item);
       return;
     }
-    parent.append(value instanceof Node ? value : document.createTextNode(String(value)));
+    parent.append(value instanceof Node ? value : document.createTextNode(typeof value === 'number' ? formatNumber(value) : String(value)));
   }
 
   function appendAll(parent) {
@@ -275,7 +275,7 @@
   }
 
   function formatApiPath(url) {
-    if (!url) return 'address built at runtime';
+    if (!url) return msg('address built at runtime');
     return String(url)
       .replace(/^\{_?base\w*\}/i, '')
       .replace(/\{([^{}]*)\}/g, function (_, inner) {
@@ -288,12 +288,15 @@
     return String(name || '').replace(/(Screen|View)$/, '').replace(/([a-z])([A-Z])/g, '$1 $2') || String(name || '');
   }
 
-  function countLabel(n, singular) { return Number(n).toLocaleString() + ' ' + singular + (n === 1 ? '' : 's'); }
-  function titleCase(text) { return String(text || '').replace(/_/g, ' ').replace(/^./, function (c) { return c.toUpperCase(); }); }
+  function titleCase(text) {
+    /* The scanner's own name for files outside any feature folder; every other name is the project's. */
+    if (text === 'app start') return msg('App start');
+    return String(text || '').replace(/_/g, ' ').replace(/^./, function (c) { return c.toUpperCase(); });
+  }
   function baseName(filePath) { return String(filePath || '').split('/').pop(); }
   function humanizeFileStem(filePath) {
     const stem = baseName(filePath).replace(/\.dart$/i, '');
-    return stem ? titleCase(stem) : 'Service or loader';
+    return stem ? titleCase(stem) : msg('Service or loader');
   }
 
   function softBreak(text) {
@@ -488,7 +491,7 @@
     const date = new Date(raw);
     if (Number.isNaN(date.getTime())) return String(raw);
     try {
-      return date.toLocaleString(undefined, { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+      return date.toLocaleString(UI_LANG, { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
     } catch (_) {
       return date.toISOString();
     }
@@ -600,8 +603,8 @@
   function dynamicPlaceholder(expr) {
     const parts = String(expr || '').replace(/^r'\$' \+ /, '').split('(')[0].replace(/[!?]|<.*/g, '').split('.').filter(Boolean);
     if (String(expr || '').includes('(') && parts.length > 1) parts.pop();
-    const last = parts.pop() || 'value';
-    return /^(context|items|cart|""|read)$/.test(last) ? 'value' : last;
+    const last = parts.pop() || msg('value');
+    return /^(context|items|cart|""|read)$/.test(last) ? msg('value') : last;
   }
 
   function renderWire(item) {
@@ -611,11 +614,11 @@
     const isDyn = /^\$?\{/.test(text || '');
     const known = realText(text);
     let value = known || String(text || '').replace(/\{([^{}]*)\}?/g, function (_, inner) { return dynamicPlaceholder(inner); });
-    if (kind === 'image') value = /network/.test(text || '') ? 'image from network' : (text || 'image');
-    if (kind === 'icon') value = '◦ ' + (text || 'icon button');
-    if (kind === 'list') value = 'list';
-    if (kind === 'button' && text === 'button') value = 'button (label varies)';
-    if (kind === 'input' && text === 'input') value = 'text field';
+    if (kind === 'image') value = /network/.test(text || '') ? msg('image from network') : (text || msg('image'));
+    if (kind === 'icon') value = '◦ ' + (text || msg('icon button'));
+    if (kind === 'list') value = msg('list');
+    if (kind === 'button' && text === 'button') value = msg('button (label varies)');
+    if (kind === 'input' && text === 'input') value = msg('text field');
     return el('span', { class: 'w ' + kind + (isDyn && !known ? ' dyn' : ''), dir: 'auto' }, value || '…');
   }
 
@@ -626,7 +629,7 @@
     const shown = new Set(wire.map(function (w) { return realText(w[1]) || w[1]; }));
     const more = textsOfScreen(scr).map(function (t) { return mainText(t.item); })
       .filter(function (text) { return !shown.has(text); }).slice(0, Math.max(0, limit - wire.length));
-    if (!wire.length && !more.length) return el('span', { class: 'w list' }, 'No fixed texts or standard widgets found');
+    if (!wire.length && !more.length) return el('span', { class: 'w list' }, msg('No fixed texts or standard widgets found'));
     return wire.map(renderWire).concat(more.map(function (text) { return el('span', { class: 'w', dir: 'auto' }, text); }));
   }
 
@@ -755,7 +758,7 @@
     const list = function (items, write) { return items.length ? items.slice(0, 40).map(write).join('\n') : '- none found'; };
     return '# ' + titleCase(areaName) + ' (' + (META.name || '') + ')\n\nPages:\n' +
       list(facts.screens, function (s) { return '- ' + s.id + ' ' + s.f + ':' + s.l; }) +
-      '\n\nAPI calls:\n' + list(facts.api, function (a) { return '- ' + a.v + ' ' + formatApiPath(a.u) + ' ' + a.f + ':' + a.l; }) +
+      '\n\nAPI calls:\n' + list(facts.api, function (a) { return '- ' + a.v + ' ' + (a.u ? formatApiPath(a.u) : 'address built at runtime') + ' ' + a.f + ':' + a.l; }) +
       '\n\nState:\n' + list(facts.state, function (l) { return '- ' + l.n + ' ' + l.f + ':' + l.l; });
   }
 
@@ -820,7 +823,7 @@
   }
 
   function copyText(text, what) {
-    const done = function () { toast((what || 'Text') + ' copied'); };
+    const done = function () { toast(msg('{what} copied', { what: what || msg('Text') })); };
     const byHand = function () {
       const area = el('textarea', { style: 'position:fixed;opacity:0' });
       area.value = text;
@@ -829,7 +832,8 @@
       let ok = false;
       try { ok = document.execCommand('copy'); } catch (_) { ok = false; }
       area.remove();
-      toast(ok ? (what || 'Text') + ' copied' : 'Copying is blocked by this browser');
+      if (ok) done();
+      else toast(msg('Copying is blocked by this browser'));
     };
     if (window.navigator.clipboard && window.isSecureContext) {
       window.navigator.clipboard.writeText(text).then(done, byHand);
@@ -854,12 +858,12 @@
     const href = buildSourceHref(file, line);
     const place = file + (line ? ':' + line : '');
     return [
-      href ? ['Open in the editor', function () { window.location.href = href; }] : undefined,
-      fileIndex(file) >= 0 ? ['Show file details', function () { openFileOnMap(file); }] : undefined,
-      areaOf(file) ? ['Go to feature ' + titleCase(areaOf(file)), function () { zoomTo(areaOf(file)); }] : undefined,
+      href ? [msg('Open in the editor'), function () { window.location.href = href; }] : undefined,
+      fileIndex(file) >= 0 ? [msg('Show file details'), function () { openFileOnMap(file); }] : undefined,
+      areaOf(file) ? [msg('Go to feature {feature}', { feature: titleCase(areaOf(file)) }), function () { zoomTo(areaOf(file)); }, 'goto'] : undefined,
       null,
-      ['Copy path', function () { copyText(place, 'Path'); }],
-      ['Copy as a question for AI', function () { copyText('In ' + (META.name || 'this Flutter project') + ', explain what ' + place + ' does and what depends on it.', 'Question'); }],
+      [msg('Copy path'), function () { copyText(place, msg('Path')); }],
+      [msg('Copy as a question for AI'), function () { copyText('In ' + (META.name || 'this Flutter project') + ', explain what ' + place + ' does and what depends on it.', msg('Question')); }],
     ];
   }
 
@@ -872,9 +876,9 @@
         '\nTexts: ' + textsOfScreen(scr).slice(0, 12).map(function (t) { return mainText(t.item); }).join(' | ');
     };
     return [
-      area && !(state.tab === 'big' && state.zoom === area) ? ['Go to feature ' + titleCase(area), function () { zoomTo(area, 'flow'); }] : undefined,
-      state.tab !== 'map' ? ['Show among all screens', function () { openScreen(scr.id); }] : undefined,
-    ].concat(fileMenu(scr.f, scr.l).filter(function (e) { return !e || !e[0].startsWith('Go to'); }), [
-      ['Copy page summary', function () { copyText(lines(), 'Summary'); }],
+      area && !(state.tab === 'big' && state.zoom === area) ? [msg('Go to feature {feature}', { feature: titleCase(area) }), function () { zoomTo(area, 'flow'); }] : undefined,
+      state.tab !== 'map' ? [msg('Show among all screens'), function () { openScreen(scr.id); }] : undefined,
+    ].concat(fileMenu(scr.f, scr.l).filter(function (e) { return !e || e[2] !== 'goto'; }), [
+      [msg('Copy page summary'), function () { copyText(lines(), msg('Summary')); }],
     ]);
   }

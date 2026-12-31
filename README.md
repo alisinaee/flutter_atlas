@@ -8,6 +8,20 @@
 </p>
 
 <p align="center">
+  <b>English</b>
+  &middot; <a href="https://github.com/alisinaee/flutter_atlas/blob/main/doc/i18n/README.zh-CN.md">简体中文</a>
+  &middot; <a href="https://github.com/alisinaee/flutter_atlas/blob/main/doc/i18n/README.es.md">Español</a>
+  &middot; <a href="https://github.com/alisinaee/flutter_atlas/blob/main/doc/i18n/README.pt-BR.md">Português (Brasil)</a>
+  &middot; <a href="https://github.com/alisinaee/flutter_atlas/blob/main/doc/i18n/README.fr.md">Français</a>
+  &middot; <a href="https://github.com/alisinaee/flutter_atlas/blob/main/doc/i18n/README.de.md">Deutsch</a>
+  &middot; <a href="https://github.com/alisinaee/flutter_atlas/blob/main/doc/i18n/README.ru.md">Русский</a>
+  &middot; <a href="https://github.com/alisinaee/flutter_atlas/blob/main/doc/i18n/README.ja.md">日本語</a>
+  &middot; <a href="https://github.com/alisinaee/flutter_atlas/blob/main/doc/i18n/README.ko.md">한국어</a>
+  &middot; <a href="https://github.com/alisinaee/flutter_atlas/blob/main/doc/i18n/README.ar.md">العربية</a>
+  &middot; <a href="https://github.com/alisinaee/flutter_atlas/blob/main/doc/i18n/README.fa.md">فارسی</a>
+</p>
+
+<p align="center">
   <a href="https://pub.dev/packages/flutter_atlas"><img src="https://img.shields.io/pub/v/flutter_atlas?label=pub&color=8B5CF6" alt="pub version"></a>
   <a href="https://pub.dev/packages/flutter_atlas/score"><img src="https://img.shields.io/pub/points/flutter_atlas" alt="pub points"></a>
   <a href="https://github.com/alisinaee/flutter_atlas/actions/workflows/ci.yml"><img src="https://github.com/alisinaee/flutter_atlas/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
@@ -103,7 +117,7 @@ Click any screenshot to open that view in the live demo.
   </tr>
 </table>
 
-Also included: **Routing** (Navigator, `go_router`, `auto_route`, GetX, Fluro, Beamer, Routemaster, Qlevar), **Workspaces** (`pub workspace:` / Melos), **Custom declarative report pages**, **Dark/Light/System themes**, and **`⌘K` quick search**.
+Also included: **Routing** (Navigator, `go_router`, `auto_route`, GetX, Fluro, Beamer, Routemaster, Qlevar), **Workspaces** (`pub workspace:` / Melos), **Custom declarative report pages**, **Dark/Light/System themes**, **`⌘K` quick search**, and a **report in 11 languages**, right-to-left for Arabic and Persian.
 
 ## How flutter_atlas compares
 
@@ -173,6 +187,10 @@ Both project-layer files are optional and git-committable. `atlas.json` never ch
 - `flutter_atlas/views/<id>.json` adds custom declarative report pages (KPIs, markdown, tables, endpoint lists, file lists, flow graphs, cards) rendered under the strict offline CSP.
 
 Formats and examples are in the [skill](https://github.com/alisinaee/flutter_atlas/blob/main/ai/skills/flutter-atlas/SKILL.md). Run `flutter_atlas validate` after editing.
+
+### Report language
+
+The report opens in the language of your browser when it is English, Chinese (Simplified), Spanish, Portuguese (Brazil), French, German, Russian, Japanese, Korean, Arabic or Persian. Change it at the bottom of the sidebar, or link to one with `atlas.html?lang=fa`. Names, paths, app texts and health findings stay as the scan wrote them. `--languages` is a different setting: it limits which translations of your app the report includes.
 
 ### Use in CI
 
@@ -274,6 +292,7 @@ Before sharing `atlas.json` or `atlas.html`, note that they include identifiers,
 | [Map schema](https://github.com/alisinaee/flutter_atlas/blob/main/doc/schema.md) | Complete `atlas.json` format (schema 1). |
 | [Workspaces](https://github.com/alisinaee/flutter_atlas/blob/main/doc/workspaces.md) | Multi-package `pub workspace:` and Melos support. |
 | [Goals &amp; design](https://github.com/alisinaee/flutter_atlas/blob/main/doc/goals.md) | Questions the report answers and UI design rules. |
+| [Translations](https://github.com/alisinaee/flutter_atlas/blob/main/doc/translations.md) | How to fix a translation or add a language to the report and README. |
 | [Roadmap](https://github.com/alisinaee/flutter_atlas/blob/main/doc/roadmap.md) | What is shipped and what is planned next. |
 | [Changelog](https://github.com/alisinaee/flutter_atlas/blob/main/CHANGELOG.md) | Release history. |
 

@@ -1,8 +1,8 @@
   /* ---------- graph & canvas engine: categorized layered Start → End flows */
   const HEAD_H = 38;
   const VIEWS_KEY = 'flutter_atlas_views';
-  const VIEW_MODES = [['graph', 'Graph'], ['columns', 'Columns'], ['list', 'List']];
-  const SPACINGS = [['0.7', 'Tight'], ['1', 'Normal'], ['1.6', 'Wide']];
+  const VIEW_MODES = [['graph', msg('Graph')], ['columns', msg('Columns')], ['list', msg('List')]];
+  const SPACINGS = [['0.7', msg('Tight')], ['1', msg('Normal')], ['1.6', msg('Wide')]];
 
   function loadViews() {
     try {
@@ -204,12 +204,12 @@
       const allStart = items.every(function (i) { return roles[i.key] === 'start'; });
       const allHub = items.every(function (i) { return roles[i.key] === 'hub'; });
       const allEnd = items.every(function (i) { return roles[i.key] === 'end'; });
-      let title = 'Step ' + idx;
+      let title = msg('Step {n}', { n: idx });
       let role = null;
-      if (idx === 0 || allStart) { title = 'Start · Entry points'; role = 'start'; }
-      else if (allHub) { title = 'Decision routers'; role = 'hub'; }
-      else if (idx === arr.length - 1 && allEnd) { title = 'End · Destinations'; role = 'end'; }
-      else if (items.length && items.every(function (i) { return i.outside === 'out'; })) { title = 'Exits to other features'; role = 'end'; }
+      if (idx === 0 || allStart) { title = msg('Start · Entry points'); role = 'start'; }
+      else if (allHub) { title = msg('Decision routers'); role = 'hub'; }
+      else if (idx === arr.length - 1 && allEnd) { title = msg('End · Destinations'); role = 'end'; }
+      else if (items.length && items.every(function (i) { return i.outside === 'out'; })) { title = msg('Exits to other features'); role = 'end'; }
       return { title: title, role: role, items: items };
     });
 
@@ -255,7 +255,7 @@
         x: padX,
         y: trayTop,
         w: trayW,
-        title: 'No link found in code',
+        title: msg('No link found in code'),
         note: alone.length,
         role: 'unlinked',
         frame: true,
@@ -377,8 +377,8 @@
     const svg = svgEl('svg', { 'aria-hidden': 'true' });
     const world = el('div', { class: 'world' }, svg);
     const view = el('div', { class: 'cv', role: 'group', 'aria-label': opts.label }, world);
-    const inspector = el('aside', { class: 'insp', 'aria-label': 'Details', 'aria-live': 'polite' });
-    const zoomPctBtn = el('button', { type: 'button', class: 'zoom-pct', title: 'Reset zoom', onclick: function () { fit(true, true); } }, '100%');
+    const inspector = el('aside', { class: 'insp', 'aria-label': msg('Details'), 'aria-live': 'polite' });
+    const zoomPctBtn = el('button', { type: 'button', class: 'zoom-pct', title: msg('Reset zoom'), onclick: function () { fit(true, true); } }, '100%');
     const minimapEl = el('div', { class: 'minimap', hidden: !state.showMinimap || saved.mode !== 'graph' });
     const cards = {};
     const cam = { x: 0, y: 0, k: 1 };
@@ -543,7 +543,7 @@
 
     const panel = function (key) {
       const close = key
-        ? el('button', { type: 'button', class: 'icon-btn insp-x', 'aria-label': 'Close details', onclick: function () { traceMode = null; select(null); } }, icon('close'))
+        ? el('button', { type: 'button', class: 'icon-btn insp-x', 'aria-label': msg('Close details'), onclick: function () { traceMode = null; select(null); } }, icon('close'))
         : null;
       inspector.classList.toggle('idle', !key);
       if (!key) {
@@ -557,17 +557,17 @@
               type: 'button',
               class: 'btn btn-sm' + (traceMode === 'up' ? ' pill on' : ''),
               onclick: function () { traceMode = traceMode === 'up' ? null : 'up'; applySelectionClasses(); panel(key); },
-            }, 'Trace from Start'),
+            }, msg('Trace from Start')),
             el('button', {
               type: 'button',
               class: 'btn btn-sm' + (traceMode === 'down' ? ' pill on' : ''),
               onclick: function () { traceMode = traceMode === 'down' ? null : 'down'; applySelectionClasses(); panel(key); },
-            }, 'Trace to End'),
+            }, msg('Trace to End')),
             el('button', {
               type: 'button',
               class: 'btn btn-sm btn-ghost',
               onclick: function () { state.focus = key; state.keepSelected = key; render(); },
-            }, 'Isolate')
+            }, msg('Isolate'))
           )
         : null;
       replaceAll(inspector, close, el('div', { style: 'margin-bottom:6px' }, makeRoleBadge(roles[key])), traceBar, opts.details(key, select));
@@ -619,10 +619,10 @@
       if (item.instant) return [];
       return asArray(opts.menu ? opts.menu(item.key) : null).concat([
         null,
-        ['Trace from Start', function () { selected = item.key; traceMode = 'up'; applySelectionClasses(); panel(item.key); }],
-        ['Trace to End', function () { selected = item.key; traceMode = 'down'; applySelectionClasses(); panel(item.key); }],
-        ['Show only its connections', function () { state.focus = item.key; state.keepSelected = item.key; render(); }],
-        ['Hide from this map', function () { state.hidden.add(opts.id + ':' + item.key); render(); }],
+        [msg('Trace from Start'), function () { selected = item.key; traceMode = 'up'; applySelectionClasses(); panel(item.key); }],
+        [msg('Trace to End'), function () { selected = item.key; traceMode = 'down'; applySelectionClasses(); panel(item.key); }],
+        [msg('Show only its connections'), function () { state.focus = item.key; state.keepSelected = item.key; render(); }],
+        [msg('Hide from this map'), function () { state.hidden.add(opts.id + ':' + item.key); render(); }],
       ]);
     };
 
@@ -638,7 +638,7 @@
         if (hit) searchHits.push(k);
       });
       searchCursor = 0;
-      searchCountEl.textContent = searchTerm ? searchHits.length + ' hit' + (searchHits.length === 1 ? '' : 's') : '';
+      searchCountEl.textContent = searchTerm ? plural('{n} hit', '{n} hits', searchHits.length) : '';
       if (searchHits.length && saved.mode !== 'list') reveal(searchHits[0]);
       else if (wasSearching && !searchTerm && saved.mode !== 'list') fit(true);
     };
@@ -694,8 +694,8 @@
                 el('span', {}, item.sub || ''),
                 role !== 'step' ? el('div', { class: 'node-meta' }, makeRoleBadge(role)) : null
               ),
-              item.warn ? el('em', { title: item.warn + ' to check' }, item.warn) : null,
-              item.open && !item.instant ? el('span', { class: 'go', title: 'Open' }, icon('go')) : null,
+              item.warn ? el('em', { title: msg('{n} to check', { n: item.warn }) }, item.warn) : null,
+              item.open && !item.instant ? el('span', { class: 'go', title: msg('Open') }, icon('go')) : null,
             ]);
             cards[item.key] = card;
             return withMenu(card, function () { return itemMenu(item); });
@@ -716,11 +716,11 @@
           el('h3', {}, c.title, el('small', { class: 'mut' }, c.items.length)),
           el('div', { class: 'table-wrap' },
             el('table', {},
-              el('thead', {}, el('tr', {}, ['Role', 'Name', 'Details', 'Out →', '← In'].map(function (h) { return el('th', { scope: 'col' }, h); }))),
+              el('thead', {}, el('tr', {}, [msg('Role'), msg('Name'), msg('Details'), msg('Out →'), msg('← In')].map(function (h) { return el('th', { scope: 'col' }, h); }))),
               el('tbody', {}, c.items.map(function (item) {
                 const role = roles[item.key];
                 const row = el('tr', {},
-                  el('td', {}, makeRoleBadge(role, role === 'step' ? 'Step' : null) || el('span', { class: 'role-badge step' }, 'Step')),
+                  el('td', {}, makeRoleBadge(role, role === 'step' ? msg('Step') : null) || el('span', { class: 'role-badge step' }, msg('Step'))),
                   el('td', {}, el('button', { type: 'button', class: 'lnk', 'aria-pressed': 'false', onclick: function (ev) { press(item, ev); } }, item.title)),
                   el('td', { class: 'mut' }, item.sub || ''),
                   el('td', {}, outgoing[item.key] || el('span', { class: 'mut' }, '–')),
@@ -787,8 +787,8 @@
 
     const searchInput = el('input', {
       type: 'search',
-      placeholder: 'Find in graph…',
-      'aria-label': 'Find in graph',
+      placeholder: msg('Find in graph…'),
+      'aria-label': msg('Find in graph'),
       oninput: function () { applySearch(searchInput.value); },
       onkeydown: function (ev) {
         if (ev.key === 'Enter' && searchHits.length) {
@@ -804,38 +804,39 @@
     const catSelect = categories.length > 2
       ? el('select', {
           class: 'cv-cat',
-          'aria-label': 'Filter category',
+          'aria-label': msg('Filter category'),
           onchange: function () {
             stateCats[opts.id] = catSelect.value;
             render();
           },
         },
-        el('option', { value: 'all', selected: activeCat === 'all' }, 'All categories (' + categories.length + ')'),
+        el('option', { value: 'all', selected: activeCat === 'all' }, msg('All categories ({n})', { n: categories.length })),
         categories.map(function (c) { return el('option', { value: c, selected: activeCat === c }, c); }))
       : null;
 
     withMenu(view, function () {
       return [
-        isList ? undefined : ['Fit everything on screen', function () { fit(true, true); }],
+        isList ? undefined : [msg('Fit everything on screen'), function () { fit(true, true); }],
         null,
       ].concat(VIEW_MODES.filter(function (m) { return m[0] !== saved.mode; }).map(function (m) {
-        return ['Show as ' + m[1].toLowerCase(), function () { setView({ mode: m[0] }); }];
+        const label = { graph: msg('Show as graph'), columns: msg('Show as columns'), list: msg('Show as list') }[m[0]];
+        return [label, function () { setView({ mode: m[0] }); }];
       }), [
         null,
-        totalUnlinked ? [state.showUnlinked ? 'Hide unlinked items' : 'Show unlinked items', function () { state.showUnlinked = !state.showUnlinked; render(); }] : undefined,
-        state.focus ? ['Show everything again', function () { state.focus = null; render(); }] : undefined,
-        hiddenCount ? ['Show ' + hiddenCount + ' hidden', showHidden] : undefined,
+        totalUnlinked ? [state.showUnlinked ? msg('Hide unlinked items') : msg('Show unlinked items'), function () { state.showUnlinked = !state.showUnlinked; render(); }] : undefined,
+        state.focus ? [msg('Show everything again'), function () { state.focus = null; render(); }] : undefined,
+        hiddenCount ? [msg('Show {n} hidden', { n: hiddenCount }), showHidden] : undefined,
       ]);
     });
 
     const legend = !isList
-      ? el('div', { class: 'cv-legend', 'aria-label': 'Graph legend' },
-          el('span', {}, el('i', { class: 'lg-dot', style: 'background:var(--start)' }), 'Start'),
-          el('span', {}, el('i', { class: 'lg-dot', style: 'background:var(--hub)' }), 'Router'),
-          el('span', {}, el('i', { class: 'lg-dot', style: 'background:var(--end)' }), 'End'),
-          el('span', {}, el('i', { class: 'lg-line', style: 'background:var(--accent)' }), 'Opens'),
-          el('span', {}, el('i', { class: 'lg-line', style: 'background:var(--in)' }), 'From'),
-          el('span', {}, el('i', { class: 'lg-dash' }), 'Loop')
+      ? el('div', { class: 'cv-legend', 'aria-label': msg('Graph legend') },
+          el('span', {}, el('i', { class: 'lg-dot', style: 'background:var(--start)' }), msg('Start')),
+          el('span', {}, el('i', { class: 'lg-dot', style: 'background:var(--hub)' }), msg('Router')),
+          el('span', {}, el('i', { class: 'lg-dot', style: 'background:var(--end)' }), msg('End')),
+          el('span', {}, el('i', { class: 'lg-line', style: 'background:var(--accent)' }), msg('Opens')),
+          el('span', {}, el('i', { class: 'lg-line', style: 'background:var(--in)' }), msg('From')),
+          el('span', {}, el('i', { class: 'lg-dash' }), msg('Loop'))
         )
       : null;
 
@@ -859,19 +860,21 @@
         type: 'button',
         class: 'pill' + (!state.showUnlinked ? ' on' : ''),
         onclick: function () { state.showUnlinked = !state.showUnlinked; state.keepSelected = selected; render(); },
-      }, (state.showUnlinked ? 'Hide' : 'Show') + ' unlinked (' + totalUnlinked + ')') : null,
-      state.focus ? el('button', { type: 'button', class: 'pill on', onclick: function () { state.focus = null; render(); } }, 'Only ' + allItems[state.focus].title, icon('close')) : null,
-      hiddenCount ? el('button', { type: 'button', class: 'pill', onclick: showHidden }, 'Show ' + hiddenCount + ' hidden') : null
+      }, state.showUnlinked
+        ? msg('Hide unlinked ({n})', { n: totalUnlinked })
+        : msg('Show unlinked ({n})', { n: totalUnlinked })) : null,
+      state.focus ? el('button', { type: 'button', class: 'pill on', onclick: function () { state.focus = null; render(); } }, msg('Only {name}', { name: allItems[state.focus].title }), icon('close')) : null,
+      hiddenCount ? el('button', { type: 'button', class: 'pill', onclick: showHidden }, msg('Show {n} hidden', { n: hiddenCount })) : null
     ),
     el('div', { class: 'cv-bottom' },
-      segmented('View', VIEW_MODES, saved.mode, function (mode) { setView({ mode: mode }); }),
-      isList ? null : segmented('Spacing', SPACINGS, saved.gap, function (gap) { setView({ gap: gap }); }),
-      isList ? null : el('div', { class: 'cv-zoom', role: 'group', 'aria-label': 'Zoom' },
-        el('button', { type: 'button', 'aria-label': 'Zoom out', onclick: function () { middleZoom(0.8); } }, icon('minus')),
+      segmented(msg('View'), VIEW_MODES, saved.mode, function (mode) { setView({ mode: mode }); }),
+      isList ? null : segmented(msg('Spacing'), SPACINGS, saved.gap, function (gap) { setView({ gap: gap }); }),
+      isList ? null : el('div', { class: 'cv-zoom', role: 'group', 'aria-label': msg('Zoom') },
+        el('button', { type: 'button', 'aria-label': msg('Zoom out'), onclick: function () { middleZoom(0.8); } }, icon('minus')),
         zoomPctBtn,
-        el('button', { type: 'button', 'aria-label': 'Zoom in', onclick: function () { middleZoom(1.25); } }, icon('plus')),
-        el('button', { type: 'button', 'aria-label': 'Fit entire map', title: 'Fit', onclick: function () { fit(true, true); } }, icon('fit')),
-        el('button', { type: 'button', 'aria-label': 'Toggle minimap', title: 'Minimap', onclick: function () { state.showMinimap = !state.showMinimap; drawMinimap(); } }, icon('minimap'))
+        el('button', { type: 'button', 'aria-label': msg('Zoom in'), onclick: function () { middleZoom(1.25); } }, icon('plus')),
+        el('button', { type: 'button', 'aria-label': msg('Fit entire map'), title: msg('Fit'), onclick: function () { fit(true, true); } }, icon('fit')),
+        el('button', { type: 'button', 'aria-label': msg('Toggle minimap'), title: msg('Minimap'), onclick: function () { state.showMinimap = !state.showMinimap; drawMinimap(); } }, icon('minimap'))
       ),
       legend
     ),

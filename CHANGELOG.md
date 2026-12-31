@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.3
+
+- The report page is available in 11 languages: English, Chinese (Simplified), Spanish, Portuguese (Brazil), French, German, Russian, Japanese, Korean, Arabic and Persian, with right-to-left layout for the last two. It follows the browser; change it in the sidebar or with `?lang=`. Health findings stay in English.
+- `README.md` is translated into the same languages in `doc/i18n/`.
+
 ## 0.1.2
 
 - `scan --open` opens the report when the scan is done.
