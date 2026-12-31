@@ -72,6 +72,10 @@ There are 15 tools. They read the project and never edit your code. The server s
 
 It works with Claude Code, Codex, Cursor, VS Code with Copilot, Gemini CLI, Antigravity and OpenCode. Settings for each are in [doc/ai-setup.md](https://github.com/alisinaee/flutter_atlas/blob/main/doc/ai-setup.md). The plugin folder is `ai/`.
 
+[![flutter_atlas MCP server on Glama](https://glama.ai/mcp/servers/alisinaee/flutter_atlas/badges/score.svg)](https://glama.ai/mcp/servers/alisinaee/flutter_atlas)
+
+The [Glama listing](https://glama.ai/mcp/servers/alisinaee/flutter_atlas) shows the tools and a quality score.
+
 ## The same map for you
 
 `flutter_atlas scan --open` writes one offline HTML file. `flutter_atlas serve` shows it on `http://127.0.0.1:4040` and reloads when your code changes. Add `.flutter_atlas/` to your `.gitignore`.
