@@ -39,6 +39,8 @@
       '../README.md': '#overview',
       'doc/goals.md': '#goals',
       'goals.md': '#goals',
+      'doc/architecture.md': '#architecture',
+      'architecture.md': '#architecture',
       'doc/roadmap.md': '#roadmap',
       'roadmap.md': '#roadmap',
       'doc/rules.md': '#rules',

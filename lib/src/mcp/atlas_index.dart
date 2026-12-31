@@ -10,6 +10,7 @@ import '../diff/baseline.dart';
 import '../project/overrides.dart';
 import '../project/project_layer.dart';
 import '../scan/atlas_exception.dart';
+import '../scan/saved_map.dart';
 import 'atlas_expanders.dart';
 import 'notes_store.dart';
 import 'safety.dart';
@@ -20,6 +21,9 @@ const int maxResponseChars = 20000;
 
 /// Target upper bound leaving headroom for envelope fields when packing lists.
 const int _targetPackedChars = 19400;
+
+/// Files listed as not read in full; the total is always given.
+const int _maxUnreadFiles = 20;
 
 /// Exception thrown for invalid tool arguments or missing items.
 class ToolInputException implements Exception {
@@ -458,17 +462,34 @@ class AtlasIndex {
           'problems': view.problems.length,
         },
       'truncated': false,
-      'stale': isMapStaleForFiles(atlas, projectRoot, const <String>[]),
+      'stale': _isStale(const <String>[]),
     };
 
     return _enforceBudgetOnMap(response);
   }
 
+  /// Whether [files] (all scanned files when empty) changed since the scan, or
+  /// the project has files the scan never saw. An answer about one file only
+  /// needs [isMapStaleForFiles].
+  bool _isStale(Iterable<String> files) =>
+      isMapStaleForFiles(atlas, projectRoot, files) ||
+      hasUnscannedFiles(atlas, projectRoot);
+
+  /// Files the scan could not read in full, as many as fit in one answer.
+  List<Map<String, Object?>> _unreadFiles() => [
+    for (final file in atlas.meta.unreadFiles.take(_maxUnreadFiles))
+      <String, Object?>{
+        'file': sanitizeText(file.file, maxLength: 240),
+        'line': file.line,
+        'reason': sanitizeText(redactSecrets(file.reason), maxLength: 200),
+      },
+  ];
+
   /// Resolved and total of each category.
   Map<String, Object?> coverage() => _expandCoverage();
 
   /// What the scan found but could not resolve, in file order. Each entry has
-  /// `gap` (`navigation`, `api` or `trigger`), `file`, `line` and `text`.
+  /// `gap` (`file`, `navigation`, `api` or `trigger`), `file`, `line` and `text`.
   /// [isUnresolvedUrl] says whether a request address is unreadable.
   List<Map<String, Object?>> gaps({
     required bool Function(String url) isUnresolvedUrl,
@@ -485,6 +506,11 @@ class AtlasIndex {
       'text': ?text,
     };
     final result = <Map<String, Object?>>[
+      for (final file in atlas.meta.unreadFiles)
+        gap('file', {
+          'file': file.file,
+          'line': file.line,
+        }, redactSecrets(file.reason)),
       for (final item in _unresolved)
         gap('navigation', item, item['sourceText']),
       for (final item in _apiCalls)
@@ -543,7 +569,7 @@ class AtlasIndex {
         'items': page,
         'truncated': truncated,
         'nextCursor': ?nextCursor,
-        'stale': isMapStaleForFiles(atlas, projectRoot, _filesFromItems(page)),
+        'stale': _isStale(_filesFromItems(page)),
       },
     );
   }
@@ -598,7 +624,7 @@ class AtlasIndex {
       'item': itemCopy,
       if (related.isNotEmpty) 'related': related,
       'truncated': false,
-      'stale': isMapStaleForFiles(atlas, projectRoot, involvedFiles),
+      'stale': _isStale(involvedFiles),
     };
     return _enforceBudgetOnMap(response);
   }
@@ -668,7 +694,7 @@ class AtlasIndex {
         'results': page,
         'truncated': truncated,
         'nextCursor': ?nextCursor,
-        'stale': isMapStaleForFiles(atlas, projectRoot, _filesFromItems(page)),
+        'stale': _isStale(_filesFromItems(page)),
       },
     );
   }
@@ -751,7 +777,7 @@ class AtlasIndex {
         .where((u) => u['file'] == relPath)
         .toList(growable: false);
 
-    final stale = isMapStaleForFiles(atlas, projectRoot, <String>[relPath]);
+    final stale = _isStale(<String>[relPath]);
 
     if (cursor != null) {
       return _paginateFindByFileSections(
@@ -920,7 +946,7 @@ class AtlasIndex {
         'links': page,
         'truncated': truncated,
         'nextCursor': ?nextCursor,
-        'stale': isMapStaleForFiles(atlas, projectRoot, involvedFiles),
+        'stale': _isStale(involvedFiles),
       },
     );
   }
@@ -976,7 +1002,7 @@ class AtlasIndex {
           'selfLoops': _selfLoops,
         'truncated': truncated,
         'nextCursor': ?nextCursor,
-        'stale': isMapStaleForFiles(atlas, projectRoot, _filesFromItems(page)),
+        'stale': _isStale(_filesFromItems(page)),
       },
     );
   }
@@ -1002,7 +1028,7 @@ class AtlasIndex {
         'pathLength': 0,
         'path': const <Map<String, Object?>>[],
         'truncated': false,
-        'stale': isMapStaleForFiles(atlas, projectRoot, involvedFiles),
+        'stale': _isStale(involvedFiles),
       };
     }
 
@@ -1040,7 +1066,7 @@ class AtlasIndex {
         'pathLength': null,
         'path': const <Map<String, Object?>>[],
         'truncated': false,
-        'stale': isMapStaleForFiles(atlas, projectRoot, involvedFiles),
+        'stale': _isStale(involvedFiles),
       };
     }
 
@@ -1062,7 +1088,7 @@ class AtlasIndex {
       'pathLength': orderedPath.length,
       'path': orderedPath,
       'truncated': false,
-      'stale': isMapStaleForFiles(atlas, projectRoot, involvedFiles),
+      'stale': _isStale(involvedFiles),
     });
   }
 
@@ -1149,7 +1175,7 @@ class AtlasIndex {
         'users': page,
         'truncated': truncated,
         'nextCursor': ?nextCursor,
-        'stale': isMapStaleForFiles(atlas, projectRoot, involvedFiles),
+        'stale': _isStale(involvedFiles),
       },
     );
   }
@@ -1169,7 +1195,9 @@ class AtlasIndex {
         },
     ];
 
-    return _paginate(
+    final hasMoreUnread =
+        offset == 0 && atlas.meta.unreadFiles.length > _maxUnreadFiles;
+    final response = _paginate(
       items: _unresolved,
       offset: offset,
       limit: clampedLimit,
@@ -1179,21 +1207,30 @@ class AtlasIndex {
         'count': page.length,
         'unresolved': page,
         if (offset == 0) ...<String, Object?>{
+          if (atlas.meta.unreadFiles.isNotEmpty) ...{
+            'totalUnreadFiles': atlas.meta.unreadFiles.length,
+            'unreadFiles': _unreadFiles(),
+          },
           if (atlas.code['fc'] != null)
             'importCycleSizes': sanitizeJsonValue(atlas.code['fc']),
           if (atlas.code['ac'] != null)
             'areaCycles': sanitizeJsonValue(atlas.code['ac']),
           if (violations.isNotEmpty) 'layerViolations': violations,
         },
-        'truncated': truncated,
+        'truncated': truncated || hasMoreUnread,
         'nextCursor': ?nextCursor,
-        'stale': isMapStaleForFiles(
-          atlas,
-          projectRoot,
-          page.isEmpty ? const <String>[] : _filesFromItems(page),
+        'stale': _isStale(
+          page.isEmpty
+              ? const <String>[]
+              : [
+                  ..._filesFromItems(page),
+                  for (final file in atlas.meta.unreadFiles) file.file,
+                ],
         ),
       },
     );
+    // Paging shortens the unresolved items only.
+    return _enforceBudgetOnMap(response);
   }
 
   /// Reads up to 40 lines of source around [file]:[line] for files inside the
@@ -1244,11 +1281,10 @@ class AtlasIndex {
     }
 
     final extracted = <Map<String, Object?>>[];
+    final redactedLines = redactSecretLines(allLines);
     for (var ln = start; ln <= end; ln++) {
-      final rawLine = allLines[ln - 1];
-      final redacted = redactSecrets(rawLine);
       final sanitized = sanitizeText(
-        redacted,
+        redactedLines[ln - 1],
         maxLength: maxEvidenceLineLength,
         singleLine: false,
       );
@@ -1329,7 +1365,7 @@ class AtlasIndex {
         'notes': page,
         'truncated': truncated,
         'nextCursor': ?nextCursor,
-        'stale': isMapStaleForFiles(atlas, projectRoot, _filesFromItems(page)),
+        'stale': _isStale(_filesFromItems(page)),
       },
     );
   }

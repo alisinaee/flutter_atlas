@@ -3,19 +3,19 @@
 
   const PREVIEW_META = {
     map: {
-      caption: 'Categorized Start→End DAG with inline search & trace paths',
+      caption: 'Each step names the file and line that opens the next screen',
       href: './play.html?app=lichess&tab=big',
     },
     api: {
-      caption: 'Grouped HTTP/WS endpoints, request/response schemas & example JSON',
+      caption: 'Endpoints with the model each one returns',
       href: './play.html?app=lichess&tab=network',
     },
     texts: {
-      caption: 'Hardcoded vs l10n catalog with RTL/LTR filters and copyable keys',
+      caption: 'Translated texts next to hardcoded ones',
       href: './play.html?app=lichess&tab=texts',
     },
     health: {
-      caption: 'Precision static rules with file:line evidence & stdio MCP server',
+      caption: '35 rules, each finding with its line',
       href: './play.html?app=lichess&tab=health',
     },
   };

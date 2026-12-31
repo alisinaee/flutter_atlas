@@ -1,0 +1,62 @@
+<!doctype html>
+<!--
+  Source of doc/assets/agent-answer.gif and demo/preview.png.
+  The path is the real answer of the MCP tool `navigation_graph` for the
+  Lichess app (commit eb8ff7f), from HomeTabScreen to PuzzleHistoryScreen.
+  Rebuild with: python3 tool/share_image/render.py
+  Address: ?mode=answer&step=0..3&typed=n   or   ?mode=card
+-->
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { background: #07090f; color: #e6e9f2; font: 15px/1.5 -apple-system, "Segoe UI", Roboto, sans-serif; overflow: hidden; }
+  code, .mono { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+  .answer { width: 760px; height: 430px; padding: 26px 30px; }
+  .ask { font-size: 19px; font-weight: 600; min-height: 30px; }
+  .ask i { font-style: normal; color: #8b5cf6; margin-right: 10px; }
+  .caret { display: inline-block; width: 9px; height: 20px; background: #8b5cf6; vertical-align: -3px; margin-left: 2px; }
+  .call { margin-top: 16px; padding: 11px 14px; border: 1px solid #232a3d; border-radius: 10px; background: #0d111c; font-size: 13.5px; color: #9aa4bd; }
+  .call b { color: #c4b5fd; font-weight: 600; }
+  .call span { color: #e6e9f2; }
+  .path { margin-top: 20px; }
+  .screen { display: inline-block; padding: 7px 14px; border-radius: 9px; border: 1px solid #38bdf8; background: #0b1a26; color: #e0f2fe; font-weight: 600; font-size: 15.5px; }
+  .screen.end { border-color: #34d399; background: #0b1f19; color: #d1fae5; }
+  .hop { margin: 0 0 0 22px; padding: 9px 0 9px 24px; border-left: 2px solid #3b4563; font-size: 14px; color: #b6bfd4; }
+  .hop .mono { color: #fbbf24; font-size: 13.5px; }
+  .hop em { font-style: normal; color: #e6e9f2; }
+  .hidden { visibility: hidden; }
+  .card { width: 1200px; height: 630px; padding: 58px 68px; display: grid; grid-template-columns: 430px 1fr; gap: 50px; align-items: center;
+          background: radial-gradient(900px 500px at 0% 0%, #1a1440 0%, #07090f 60%); }
+  .card h1 { font-size: 50px; line-height: 1.12; letter-spacing: -0.02em; }
+  .card p { margin-top: 22px; font-size: 22px; line-height: 1.45; color: #b6bfd4; }
+  .name { font-size: 22px; font-weight: 700; color: #c4b5fd; margin-bottom: 22px; }
+  .card .panel { border: 1px solid #2a3350; border-radius: 18px; background: #0a0d16; padding: 30px 30px 32px; }
+  .card .ask { font-size: 23px; line-height: 1.35; }
+  .card .screen { font-size: 21px; padding: 9px 18px; }
+  .card .hop { font-size: 18px; padding: 13px 0 13px 26px; }
+  .card .hop .mono { font-size: 18px; }
+</style>
+<body></body>
+<script>
+  const query = new URLSearchParams(location.search);
+  const question = 'How does a user get from Home to Puzzle history?';
+  const step = Number(query.get('step') ?? 3);
+  const typed = Number(query.get('typed') ?? question.length);
+  const show = (from) => (step >= from ? '' : 'hidden');
+  const path = (long) => `
+    <div class="path">
+      <div class="${show(1)}"><span class="screen mono">HomeTabScreen</span></div>
+      <div class="hop ${show(2)}">Tap a player in <em>FollowingCarousel</em><br><span class="mono">${long ? 'lib/src/view/home/' : ''}following_carousel.dart:84</span></div>
+      <div class="${show(2)}"><span class="screen mono">UserOrProfileScreen</span></div>
+      <div class="hop ${show(3)}">Tap the puzzles row, only if <em>entry.puzzles != null</em><br><span class="mono">${long ? 'lib/src/view/user/' : ''}user_activity.dart:159</span></div>
+      <div class="${show(3)}"><span class="screen end mono">PuzzleHistoryScreen</span></div>
+    </div>`;
+  document.body.innerHTML = query.get('mode') === 'card'
+    ? `<div class="card"><div><div class="name mono">flutter_atlas</div>
+         <h1>Give your AI agent a map of your Flutter app</h1>
+         <p>Screens, navigation, state and API calls, each with its file and line.</p></div>
+       <div class="panel"><div class="ask">${question}</div>${path(false)}</div></div>`
+    : `<div class="answer"><div class="ask"><i>&gt;</i>${question.slice(0, typed)}${step === 0 ? '<span class="caret"></span>' : ''}</div>
+       <div class="call mono ${show(1)}"><b>flutter-atlas</b> navigation_graph &nbsp;from: <span>HomeTabScreen</span> &nbsp;to: <span>PuzzleHistoryScreen</span></div>
+       ${path(true)}</div>`;
+</script>

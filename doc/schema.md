@@ -2,7 +2,7 @@
 
 > **More Flutter & Dart packages:** [alisinaee.github.io/packages](https://alisinaee.github.io/packages/) · [flutter_atlas README](../README.md) · [Live Demo](https://alisinaee.github.io/flutter_atlas/)
 
-Empty keys are left out. `f` = file relative to the project root, `l` = line.
+`meta.unreadFiles[{file, line, reason}]` lists the files that could not be read in full (optional). Empty keys are left out. `f` = file relative to the project root, `l` = line.
 
 ## `map`
 - `screens[{id, route, kind, arg, f, l, wire, np, logic, api, keys, hard, ov}]` screens. `kind: 'pushed'` means opened in place without a named route. `wire` = widget outline, `logic` = state holders used, `api`/`keys` = API calls and storage keys it reaches. Optional `steps[{n, i, f, l}]`: the pages inside one screen (`PageView`, `IndexedStack`, `Stepper`, `switch (currentStep)`), widget `n` at index `i`; `stepEdges[{from, to, m, f, l, if}]`: method `m` moves from page `from` to `to` (`from` is absent when not known). A move to an unknown page is listed in `unres`.

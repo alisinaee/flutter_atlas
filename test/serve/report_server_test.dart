@@ -67,6 +67,22 @@ void main() {
     await events.cancel();
   });
 
+  test('keeps telling a page to reload after two quick changes', () async {
+    final response = await send(path: '/events');
+    final done = Completer<void>();
+    var received = '';
+    final events = response.transform(utf8.decoder).listen((text) {
+      received += text;
+      if ('event: reload'.allMatches(received).length == 3) done.complete();
+    });
+    server
+      ..update('<body>two</body>')
+      ..update('<body>three</body>')
+      ..update('<body>four</body>');
+    await done.future.timeout(const Duration(seconds: 5));
+    await events.cancel();
+  });
+
   test('the watcher reports one change once it settles', () async {
     final fixture = Fixture.app();
     addTearDown(fixture.dispose);

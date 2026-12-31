@@ -130,6 +130,7 @@ void main() {
 
   test('--out and a folder outside a workspace are errors', () async {
     expect(await run(['scan', '--workspace', '--out', 'x', fixture.root]), 2);
+    expect(await run(['scan', '--workspace', '--open', fixture.root]), 2);
     expect(err.toString(), contains('--out cannot be used'));
     final app = Fixture.app();
     addTearDown(app.dispose);

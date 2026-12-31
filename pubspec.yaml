@@ -1,17 +1,19 @@
 name: flutter_atlas
-description: Scans a Flutter project and maps its screens, navigation, state, API calls, storage and files, with the source line for every fact.
-version: 0.1.1
+description: >-
+  Gives AI coding agents a map of your Flutter app: an MCP server and offline
+  report of screens, navigation, state and API calls, each with its file and line.
+version: 0.1.2
 homepage: https://alisinaee.github.io/flutter_atlas/
 repository: https://github.com/alisinaee/flutter_atlas
 issue_tracker: https://github.com/alisinaee/flutter_atlas/issues
 topics:
-  - flutter
+  - mcp
+  - ai
   - architecture
   - static-analysis
   - cli
-  - mcp
 environment:
-  sdk: ^3.9.0
+  sdk: ^3.11.0
 executables:
   flutter_atlas:
 dependencies:

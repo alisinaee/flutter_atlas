@@ -587,62 +587,26 @@ code, pre, .mono {
 }
 
 /* Mockup panels inside hero preview */
-.dag-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.55rem;
-  align-items: stretch;
-}
-
-.dag-col {
-  background: rgb(21 26 39 / 0.65);
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  padding: 0.5rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.42rem;
-  min-width: 0;
-}
-
-.dag-col-head {
-  font-size: 0.62rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--muted);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.dag-node {
-  padding: 0.42rem 0.48rem;
-  border-radius: 7px;
-  font-size: 0.68rem;
-  font-weight: 600;
-  background: #0e121b;
-  border: 1px solid var(--line-strong);
-  color: var(--fg);
-  line-height: 1.25;
-}
-
-.dag-node span {
-  display: block;
-  margin-top: 2px;
+.answer-ask { font-weight: 650; font-size: 0.95rem; margin-bottom: 0.9rem; }
+.answer-screen {
+  display: inline-block;
+  padding: 0.34rem 0.7rem;
+  border-radius: 8px;
+  border: 1px solid rgb(56 189 248 / 0.6);
+  background: rgb(56 189 248 / 0.08);
   font-family: var(--font-mono);
-  font-size: 0.58rem;
-  font-weight: 400;
-  color: var(--muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  font-size: 0.8rem;
+  font-weight: 600;
 }
-
-.dag-node.is-entry { border-color: rgb(52 211 153 / 0.5); background: rgb(52 211 153 / 0.08); }
-.dag-node.is-feat { border-color: rgb(139 92 246 / 0.55); background: rgb(139 92 246 / 0.1); }
-.dag-node.is-core { border-color: rgb(56 189 248 / 0.5); background: rgb(56 189 248 / 0.08); }
-.dag-node.is-infra { border-color: rgb(251 191 36 / 0.45); background: rgb(251 191 36 / 0.07); }
+.answer-screen.is-end { border-color: rgb(52 211 153 / 0.6); background: rgb(52 211 153 / 0.08); }
+.answer-hop {
+  margin-left: 1rem;
+  padding: 0.5rem 0 0.5rem 1rem;
+  border-left: 2px solid var(--line-strong);
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+.answer-hop code { display: block; color: #fcd34d; font-family: var(--font-mono); font-size: 0.74rem; }
 
 .swagger-mock {
   display: flex;

@@ -8,6 +8,8 @@ import 'package:analyzer/dart/analysis/results.dart';
 import 'package:analyzer/dart/analysis/utilities.dart';
 import 'package:path/path.dart' as p;
 
+import '../atlas.dart' show UnreadFile;
+
 final RegExp _generated = RegExp(r'\.(g|freezed)\.dart$');
 
 /// Whether the scan reads the Dart file at [relativePath], relative to the
@@ -15,7 +17,7 @@ final RegExp _generated = RegExp(r'\.(g|freezed)\.dart$');
 bool isScannedSource(String relativePath) =>
     relativePath.endsWith('.dart') &&
     !_generated.hasMatch(relativePath) &&
-    !relativePath.startsWith('lib/l10n');
+    !relativePath.startsWith('lib/l10n/');
 
 /// One scanned file: its parse result, or why it could not be read.
 class ParsedFile {
@@ -76,6 +78,23 @@ class ParsedSources {
 
   /// The text of [path], or null when it is not scanned or was unreadable.
   String? content(String path) => _files[path]?.result?.content;
+
+  /// The files that were not read in full, with the place of the first error.
+  List<UnreadFile> get unread => [for (final file in files) ?_unread(file)];
+
+  static UnreadFile? _unread(ParsedFile file) {
+    final result = file.result;
+    if (result == null) {
+      return UnreadFile(file.path, 1, 'The file could not be read as text.');
+    }
+    if (result.errors.isEmpty) return null;
+    final first = result.errors.reduce((a, b) => b.offset < a.offset ? b : a);
+    return UnreadFile(
+      file.path,
+      result.lineInfo.getLocation(first.offset).lineNumber,
+      'Syntax error, so facts may be missing: ${first.message}',
+    );
+  }
 
   static ParsedFile _parse(File file, String path) {
     final String content;

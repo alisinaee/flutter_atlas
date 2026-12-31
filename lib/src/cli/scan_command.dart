@@ -10,6 +10,7 @@ import '../scan/atlas_exception.dart';
 import '../scan/project_finder.dart';
 import '../scan/scan_service.dart';
 import '../scan/workspace_finder.dart';
+import 'ai_setup.dart';
 import 'cli_context.dart';
 import 'cli_runner.dart' show errorExitCode;
 import 'language_option.dart';
@@ -23,6 +24,11 @@ class ScanCommand extends AtlasCommand {
     argParser
       ..addOption('out', help: 'Folder for atlas.json and atlas.html.')
       ..addFlag('json', negatable: false, help: 'Print the summary as JSON.')
+      ..addFlag(
+        'open',
+        negatable: false,
+        help: 'Open the report in the browser after the scan.',
+      )
       ..addFlag(
         'workspace',
         negatable: false,
@@ -48,16 +54,31 @@ class ScanCommand extends AtlasCommand {
     final scan = await _scan(project, folder, config);
     if (argResults!.flag('json')) {
       context.out.writeln(jsonEncode(_summaryJson(scan)));
-      return 0;
+    } else {
+      _printSummary(scan);
+      if (out == null) {
+        if (!_isIgnored(project.root)) _printIgnoreTip();
+        if (!hasAiSetup(project.root)) _printAiTip();
+      }
     }
-    _printSummary(scan);
-    if (out == null && !_isIgnored(project.root)) _printIgnoreTip();
+    if (argResults!.flag('open')) await _open(scan.html);
     return 0;
+  }
+
+  /// Opens [report]. The scan itself worked, so a failure is only a warning.
+  Future<void> _open(String report) async {
+    if (await context.launch(report)) return;
+    context.err.writeln(
+      'Warning: could not start a browser. Open $report yourself.',
+    );
   }
 
   Future<int> _scanWorkspace() async {
     if (argResults!.option('out') != null) {
       usageException('--out cannot be used with --workspace.');
+    }
+    if (argResults!.flag('open')) {
+      usageException('--open cannot be used with --workspace.');
     }
     final workspace = _findMembers(pathArgument);
     final asJson = argResults!.flag('json');
@@ -158,6 +179,20 @@ class ScanCommand extends AtlasCommand {
   void _printIgnoreTip() => context.out.writeln(
     'Tip: add ".flutter_atlas/" to your .gitignore (not done for you).',
   );
+
+  void _printAiTip() {
+    final path = pathArgument;
+    final target = path == '.'
+        ? ''
+        : path.contains(' ')
+        ? '"$path" '
+        : '$path ';
+    context.out.writeln(
+      'Next: connect your AI tool to this map with '
+      '"flutter_atlas init-ai $target--tool claude --write" '
+      '(or ${aiTools.keys.where((name) => name != 'claude').join(', ')}).',
+    );
+  }
 
   Map<String, Object?> _summaryJson(_Scan scan) {
     final (:atlas, :json, :html) = scan;

@@ -118,6 +118,13 @@ const List<_DocSpec> _docs = [
     sourcePath: 'doc/goals.md',
   ),
   _DocSpec(
+    id: 'architecture',
+    group: 'Architecture & Report',
+    title: 'Architecture',
+    description: 'The scan pipeline and what each module does.',
+    sourcePath: 'doc/architecture.md',
+  ),
+  _DocSpec(
     id: 'roadmap',
     group: 'Architecture & Report',
     title: 'Enhancement Roadmap',

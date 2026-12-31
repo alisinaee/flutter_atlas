@@ -27,7 +27,25 @@ Atlas? loadSavedMap(String folder) {
 /// Whether the project at [root] changed since [atlas] was scanned: a source or
 /// settings file that was edited, added or removed.
 bool isSavedMapStale(Atlas atlas, String root, AtlasConfig config) {
-  if (isMapStaleForFiles(atlas, root, const [])) return true;
+  return isMapStaleForFiles(atlas, root, const []) ||
+      _hasFilesOutsideMap(atlas, root, config);
+}
+
+/// Whether the project at [root] has a source or settings file that is not in
+/// [atlas], so it was added after the scan. False for a map without hashes.
+bool hasUnscannedFiles(Atlas atlas, String root) {
+  if (atlas.meta.fileHashes.isEmpty) return false;
+  try {
+    return _hasFilesOutsideMap(atlas, root, AtlasConfig.load(root));
+  } on AtlasException {
+    // The scan accepted the settings, so they changed since.
+    return true;
+  } on FileSystemException {
+    return true;
+  }
+}
+
+bool _hasFilesOutsideMap(Atlas atlas, String root, AtlasConfig config) {
   final hashes = atlas.meta.fileHashes;
   if (!hashes.containsKey(configFileName) &&
       File(p.join(root, configFileName)).existsSync()) {

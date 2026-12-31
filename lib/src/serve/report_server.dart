@@ -37,7 +37,9 @@ class ReportServer {
   }
 
   final HttpServer _server;
-  final Set<HttpResponse> _listeners = {};
+
+  /// Open event streams, each with the end of its last write.
+  final Map<HttpResponse, Future<void>> _listeners = {};
   String _page;
 
   int get port => _server.port;
@@ -47,7 +49,7 @@ class ReportServer {
   /// Replaces the page and tells open tabs to reload.
   void update(String html) {
     _page = livePage(html);
-    for (final listener in _listeners.toList()) {
+    for (final listener in _listeners.keys.toList()) {
       _send(listener, 'event: reload\ndata: 1\n\n');
     }
   }
@@ -84,7 +86,7 @@ class ReportServer {
             'event-stream',
             charset: 'utf-8',
           );
-        _listeners.add(response);
+        _listeners[response] = Future.value();
         unawaited(
           response.done.whenComplete(() => _listeners.remove(response)),
         );
@@ -109,14 +111,23 @@ class ReportServer {
     await response.close();
   }
 
+  /// Writes [event] after the writes before it: a response refuses a write
+  /// while it is still flushing. A stream that fails is dropped.
   void _send(HttpResponse response, String event) {
-    try {
-      response.write(event);
-      unawaited(
-        response.flush().catchError((_) => _listeners.remove(response)),
-      );
-    } on StateError {
-      _listeners.remove(response);
-    }
+    final previous = _listeners[response];
+    if (previous == null) return;
+    _listeners[response] = previous
+        .then((_) {
+          // An earlier write failed, or the page was closed.
+          if (!_listeners.containsKey(response)) return null;
+          response.write(event);
+          return response.flush();
+        })
+        .then<void>(
+          (_) {},
+          onError: (_) {
+            _listeners.remove(response);
+          },
+        );
   }
 }

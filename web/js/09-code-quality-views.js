@@ -442,6 +442,7 @@
     ].filter(Boolean).join(' ');
     const trigNote = cov.callbacks != null ? Number(cov.callbacks).toLocaleString() + ' total UI callbacks seen (many are local setState).' : '';
     const unresolved = asArray(D.unres);
+    const unread = asArray(META.unreadFiles);
 
     appendAll(main,
       makeSectionHead('Coverage', 'Reported per category as resolved of total. There is no single combined percentage because averages hide weak spots.'),
@@ -462,7 +463,13 @@
             'Exact visual styling (wireframes show structure & real texts).',
           ].map(function (txt) { return el('li', {}, txt); }))
         )
-      )
+      ),
+      unread.length ? el('div', { class: 'card mb' },
+        el('h3', {}, 'Files not read in full (' + unread.length + ')'),
+        el('p', { class: 'sm mut' }, 'Screens, calls and links in these files may be missing.'),
+        el('ul', { class: 'plain sm' }, unread.map(function (file) {
+          return el('li', {}, makeSourceLink(file.file, file.line), el('div', { dir: 'auto' }, file.reason));
+        }))) : null
     );
 
     appendAll(main,

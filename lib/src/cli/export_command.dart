@@ -5,6 +5,7 @@ import '../atlas.dart';
 import '../export/openapi_exporter.dart';
 import '../mcp/staleness.dart';
 import '../scan/project_finder.dart';
+import '../scan/saved_map.dart';
 import '../scan/scan_service.dart';
 import 'cli_context.dart';
 
@@ -56,7 +57,8 @@ class ExportCommand extends AtlasCommand {
     if (saved.existsSync()) {
       try {
         final atlas = Atlas.load(saved.path);
-        if (isMapStaleForFiles(atlas, project.root, const [])) {
+        if (isMapStaleForFiles(atlas, project.root, const []) ||
+            hasUnscannedFiles(atlas, project.root)) {
           context.err.writeln(
             'Warning: the saved map is out of date. Run "flutter_atlas scan".',
           );

@@ -110,6 +110,10 @@ Atlas scanProjectSync(String root, {AtlasConfig? config}) {
         configFileName,
         for (final file in ir) file['f']! as String,
       ]),
+      unreadFiles: [
+        for (final file in sources.unread)
+          if (!settings.isExcluded(file.file)) file,
+      ],
     ),
     map: map,
     code: code,
