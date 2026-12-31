@@ -3,62 +3,72 @@
 </p>
 
 <p align="center">
-  <b>Static architecture map &amp; Swagger API explorer for Flutter.</b><br>
-  Screens, navigation, state, APIs, storage, texts, diagrams and health findings &mdash; every fact with a <code>file:line</code> source link.
+  <b>Give your AI coding agent a map of your Flutter app.</b><br>
+  Screens, navigation, state, API calls and storage, each with the file and line that proves it.
 </p>
 
 <p align="center">
   <a href="https://pub.dev/packages/flutter_atlas"><img src="https://img.shields.io/pub/v/flutter_atlas?label=pub&color=8B5CF6" alt="pub version"></a>
   <a href="https://pub.dev/packages/flutter_atlas/score"><img src="https://img.shields.io/pub/points/flutter_atlas" alt="pub points"></a>
-  <a href="https://pub.dev/packages/flutter_atlas/score"><img src="https://img.shields.io/pub/likes/flutter_atlas" alt="pub likes"></a>
-  <a href="https://pub.dev/packages/flutter_atlas/score"><img src="https://img.shields.io/pub/dm/flutter_atlas?color=8B5CF6" alt="pub monthly downloads"></a>
-  <a href="https://github.com/alisinaee/flutter_atlas"><img src="https://img.shields.io/github/stars/alisinaee/flutter_atlas?style=flat&color=8B5CF6" alt="GitHub stars"></a>
   <a href="https://github.com/alisinaee/flutter_atlas/actions/workflows/ci.yml"><img src="https://github.com/alisinaee/flutter_atlas/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <img src="https://img.shields.io/badge/dart-3.11%2B-38BDF8" alt="Dart 3.11+">
   <a href="https://github.com/alisinaee/flutter_atlas/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="MIT license"></a>
-  <a href="https://alisinaee.github.io/packages/"><img src="https://img.shields.io/badge/more%20packages-Ali%20Sinaee-0F172A?logo=dart&logoColor=38BDF8" alt="More Flutter & Dart packages by Ali Sinaee"></a>
 </p>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/alisinaee/flutter_atlas/main/doc/assets/demo.gif" alt="The flutter_atlas offline HTML studio cycling through Dashboard, categorized Start-to-End App Map, Swagger API Explorer, RTL/LTR Texts Studio, inline Engineering Diagrams, and Health findings on Lichess Mobile" width="760">
+  <img src="https://raw.githubusercontent.com/alisinaee/flutter_atlas/main/doc/assets/agent-answer.gif" alt="An agent asks how a user gets from Home to Puzzle history in the Lichess app. The navigation_graph tool answers with two steps: HomeTabScreen to UserOrProfileScreen at following_carousel.dart line 84, then to PuzzleHistoryScreen at user_activity.dart line 159, only when entry.puzzles is not null." width="760">
 </p>
+
+<p align="center">The path, files and lines are the tool's real answer for the open-source <a href="https://github.com/lichess-org/mobile">Lichess app</a> (543 files, 100 screens).</p>
+
+In your Flutter project:
+
+```bash
+dart pub global activate flutter_atlas
+flutter_atlas init-ai --tool claude --write  # or cursor, codex, ...
+flutter_atlas scan --open                    # the same map, for you
+```
+
+Needs Dart 3.11 or newer. It reads your code without running, building or changing it, and it makes no network requests.
 
 <p align="center">
   <b><a href="https://alisinaee.github.io/flutter_atlas/">Try the live demo</a></b>
   &nbsp;&middot;&nbsp;
-  <b><a href="https://alisinaee.github.io/flutter_atlas/play.html?app=lichess&amp;tour=1&amp;mode=general">Guided feature tour</a></b>
-  &nbsp;&middot;&nbsp;
   <b><a href="https://alisinaee.github.io/flutter_atlas/docs/">Documentation</a></b>
   &nbsp;&middot;&nbsp;
-  <b><a href="https://alisinaee.github.io/packages/">More Flutter packages</a></b>
+  <b><a href="https://github.com/alisinaee/flutter_atlas/issues/new?template=missed.yml">Tell us what it missed</a></b>
 </p>
 
-Join a large Flutter codebase and wonder which screens exist, how navigation flows, which endpoints and models are called, or where state and storage live? **flutter_atlas** scans your project statically—without running, building, or modifying it—and generates a single-file offline HTML studio, CI checks, OpenAPI 3.1, SARIF 2.1.0, and a 15-tool MCP server for AI coding agents. Zero network requests, zero telemetry, zero API keys.
+## What your agent can ask
 
-## Try it in 60 seconds
+| Question | Tool |
+| --- | --- |
+| How does a user get from this screen to that one? | `navigation_graph` |
+| Which screen, state and request does this button reach? | `trace_links` |
+| Which files and screens use this file? | `impact_of_file` |
+| What is in this file? | `find_by_file` |
+| Where is this endpoint, storage key or screen? | `search_map` |
+| What could the scanner not resolve? | `list_gaps` |
+| Show me the lines behind that answer. | `get_evidence` |
 
-Needs Dart SDK **3.11** or newer.
+There are 15 tools. They read the project and never edit your code. The server scans on first use, marks answers `stale` when files changed after the scan, and lists what it could not resolve instead of guessing.
 
-```bash
-dart pub global activate flutter_atlas
-flutter_atlas scan path/to/app
-flutter_atlas serve path/to/app   # live reload on http://127.0.0.1:4040
-```
+<p align="center">
+  <img src="https://raw.githubusercontent.com/alisinaee/flutter_atlas/main/doc/assets/mcp-agent-workflow.svg" alt="flutter_atlas 15-tool stdio MCP server workflow supporting 7 AI coding editors with 10 query tools, 2 diagnose/validate tools, and 3 local maintenance tools" width="840">
+</p>
 
-Or run from a checkout of this repository:
+It works with Claude Code, Codex, Cursor, VS Code with Copilot, Gemini CLI, Antigravity and OpenCode. Settings for each are in [doc/ai-setup.md](https://github.com/alisinaee/flutter_atlas/blob/main/doc/ai-setup.md). The plugin folder is `ai/`.
 
-```bash
-dart pub get
-dart run bin/flutter_atlas.dart scan path/to/app
-```
+## The same map for you
 
-Add `.flutter_atlas/` to your `.gitignore`. The tool never edits your source files.
+`flutter_atlas scan --open` writes one offline HTML file. `flutter_atlas serve` shows it on `http://127.0.0.1:4040` and reloads when your code changes. Add `.flutter_atlas/` to your `.gitignore`.
 
-## Features at a glance
+<p align="center">
+  <img src="https://raw.githubusercontent.com/alisinaee/flutter_atlas/main/doc/assets/demo.gif" alt="The offline HTML report on Lichess Mobile, moving through the dashboard, app map, API explorer, texts, diagrams and health findings" width="760">
+</p>
 
-Click any screenshot to open that exact view in the interactive live demo.
+Click any screenshot to open that view in the live demo.
 
-### Dashboard, App Map &amp; User Flows
+### Dashboard, App Map and User Flows
 
 <table>
   <tr>
@@ -71,7 +81,7 @@ Click any screenshot to open that exact view in the interactive live demo.
   </tr>
 </table>
 
-### Swagger API Explorer, State, Storage &amp; Texts
+### Swagger API Explorer, State, Storage and Texts
 
 <table>
   <tr>
@@ -84,7 +94,7 @@ Click any screenshot to open that exact view in the interactive live demo.
   </tr>
 </table>
 
-### Inline Engineering Diagrams &amp; Precision Health Rules
+### Inline Engineering Diagrams and Precision Health Rules
 
 <table>
   <tr>
@@ -94,33 +104,6 @@ Click any screenshot to open that exact view in the interactive live demo.
 </table>
 
 Also included: **Routing** (Navigator, `go_router`, `auto_route`, GetX, Fluro, Beamer, Routemaster, Qlevar), **Workspaces** (`pub workspace:` / Melos), **Custom declarative report pages**, **Dark/Light/System themes**, and **`⌘K` quick search**.
-
-## Architecture &amp; package structure
-
-`flutter_atlas` parses each project once using the Dart `analyzer` AST, passes the extracted IR through a 5-stage pure-Dart static pipeline, and emits local-only artifacts with zero builds, zero `pub get`, and zero network calls.
-
-<p align="center">
-  <img src="https://raw.githubusercontent.com/alisinaee/flutter_atlas/main/doc/assets/architecture.svg" alt="flutter_atlas end-to-end static analysis pipeline: read-only inputs feed a 5-stage pure-Dart pipeline producing offline HTML studio, CI/SARIF/OpenAPI outputs, 15-tool MCP server, and Dart library API" width="840">
-</p>
-
-The repository separates AST extraction, semantic mapping, health checks, project overlays, web UI bundling, and MCP serving into small, focused Dart modules:
-
-<p align="center">
-  <img src="https://raw.githubusercontent.com/alisinaee/flutter_atlas/main/doc/assets/package-structure.svg" alt="flutter_atlas package structure showing bin/flutter_atlas.dart, lib/flutter_atlas.dart, ai plugin, action.yml, core lib/src modules, and verification/delivery modules" width="840">
-</p>
-
-| Module / Path | Role |
-| --- | --- |
-| `bin/flutter_atlas.dart` &rarr; `lib/src/cli/` | 12 CLI commands (`scan`, `open`, `check`, `explain`, `inspect`, `validate`, `render`, `export`, `diff`, `serve`, `mcp`, `init-ai`). |
-| `lib/flutter_atlas.dart` | Public Dart API exporting `scanProject`, `Atlas`, `AtlasView`, `diffAtlases`, `renderHtml`, and `AtlasConfig`. |
-| `lib/src/scan/` &amp; `lib/src/ir/` | Project/workspace discovery, `ParsedSources` AST cache, git metadata, config loader, and per-file IR extraction. |
-| `lib/src/types/` &amp; `lib/src/map/` | Static type/call resolver, screens, routes, hubs, triggers, HTTP/WS/Firestore/Supabase APIs, DTOs, storage, coverage &amp; adapters. |
-| `lib/src/code/` &amp; `lib/src/texts/` | Feature areas, 5 layers, Tarjan SCC import cycles, workspace cross-member edges, and ARB/Slang/`easy_localization`/GetX catalog. |
-| `lib/src/health/` &amp; `lib/src/project/` | 35 precision health rules, architecture limits (`deny_imports`), non-destructive overrides, custom views &amp; evidence drift checks. |
-| `lib/src/diff/` &amp; `lib/src/export/` | Map diffing, line-independent CI baselines, finding IDs, OpenAPI 3.1 JSON, and SARIF 2.1.0 exporters. |
-| `lib/src/report/` &amp; `web/` | Offline CSS/JS report studio bundled into `assets.g.dart` and rendered as a single self-contained `atlas.html`. |
-| `lib/src/mcp/` &amp; `lib/src/serve/` | 15-tool stdio MCP server, SHA-256 staleness detection, local `notes.json`, and localhost-only live-reload server (`127.0.0.1:4040`). |
-| `ai/` &amp; `action.yml` | Bundled AI plugin manifest, `SKILL.md` guide, and GitHub Action for PR annotations, SARIF, and diff comments. |
 
 ## How flutter_atlas compares
 
@@ -152,7 +135,7 @@ The repository separates AST extraction, semantic mapping, health checks, projec
 
 `explain` and `inspect` work on the current folder; pass `--project path` for another. Add `--verbose` to any command for full error details.
 
-## Configuration, overrides &amp; CI
+## Configuration, overrides and CI
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/alisinaee/flutter_atlas/main/doc/assets/project-layer-ci.svg" alt="flutter_atlas configuration, non-destructive project layer, evidence drift checker, baseline CI gate, SARIF 2.1.0, OpenAPI 3.1, and GitHub Action" width="840">
@@ -222,21 +205,6 @@ jobs:
 
 Findings appear as annotations. With `comment: 'true'`, the action also scans the base commit and maintains one PR diff comment (logging only a warning when a fork token lacks write permission).
 
-## AI agents &amp; MCP
-
-`flutter_atlas mcp` serves **15 stdio tools** (plus separate local notes) so Claude Code, Antigravity, Codex, Cursor, VS Code/Copilot, Gemini CLI, and OpenCode can orient, trace flows, explain missed calls (`explain_line`), validate setup (`validate_project_layer`), and keep notes without hallucinating paths.
-
-<p align="center">
-  <img src="https://raw.githubusercontent.com/alisinaee/flutter_atlas/main/doc/assets/mcp-agent-workflow.svg" alt="flutter_atlas 15-tool stdio MCP server workflow supporting 7 AI coding editors with 10 query tools, 2 diagnose/validate tools, and 3 local maintenance tools" width="840">
-</p>
-
-```bash
-flutter_atlas scan .
-flutter_atlas init-ai --tool claude --write
-```
-
-Setup instructions for all 7 editors are in [doc/ai-setup.md](https://github.com/alisinaee/flutter_atlas/blob/main/doc/ai-setup.md). Plugin folder: `ai/`.
-
 ## Dart API
 
 `scanProject` returns the map and `AtlasView` exposes typed, read-only lists for architecture unit tests. See [example/example.dart](https://github.com/alisinaee/flutter_atlas/blob/main/example/example.dart).
@@ -286,7 +254,7 @@ Measured against hand-written answer keys from the source ("found" = recall, "co
 
 The 3 apps were unseen when first measured (screens 67%, page links 27% found); fixes were made after that, so they are no longer a blind test. Saved data was 93% correct before HydratedBloc support (12 newly found HydratedBloc sites in one app are absent from its older answer key).
 
-## Privacy &amp; evidence model
+## Privacy and evidence model
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/alisinaee/flutter_atlas/main/doc/assets/privacy-evidence-model.svg" alt="flutter_atlas evidence-first trust model: mandatory file:line evidence, explicit unres gaps, per-category coverage, untrusted input safeguards, strict offline CSP, and local-only privacy boundaries" width="840">
@@ -302,6 +270,7 @@ Before sharing `atlas.json` or `atlas.html`, note that they include identifiers,
 | --- | --- |
 | [Health rules](https://github.com/alisinaee/flutter_atlas/blob/main/doc/rules.md) | All 35 static rules, severities, and when each stays silent. |
 | [AI &amp; MCP setup](https://github.com/alisinaee/flutter_atlas/blob/main/doc/ai-setup.md) | Config snippets for Claude, Codex, Antigravity, Cursor, Copilot, Gemini CLI &amp; OpenCode. |
+| [Architecture](https://github.com/alisinaee/flutter_atlas/blob/main/doc/architecture.md) | The scan pipeline and what each module does. |
 | [Map schema](https://github.com/alisinaee/flutter_atlas/blob/main/doc/schema.md) | Complete `atlas.json` format (schema 1). |
 | [Workspaces](https://github.com/alisinaee/flutter_atlas/blob/main/doc/workspaces.md) | Multi-package `pub workspace:` and Melos support. |
 | [Goals &amp; design](https://github.com/alisinaee/flutter_atlas/blob/main/doc/goals.md) | Questions the report answers and UI design rules. |

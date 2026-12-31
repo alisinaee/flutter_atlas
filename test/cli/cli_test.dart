@@ -51,6 +51,52 @@ void main() {
     expect(File(fixture.path('.gitignore')).existsSync(), isFalse);
   });
 
+  test('scan names the AI setup as the next step until it is done', () async {
+    await run(['scan', fixture.root]);
+    expect(
+      out.toString(),
+      contains('init-ai ${fixture.root} --tool claude --write'),
+    );
+    expect(opened, isEmpty);
+
+    await run(['init-ai', fixture.root, '--tool', 'cursor', '--write']);
+    out.clear();
+    await run(['scan', fixture.root]);
+    expect(out.toString(), contains('Report: '));
+    expect(out.toString(), isNot(contains('init-ai')));
+  });
+
+  test('scan --open opens the report', () async {
+    expect(await run(['scan', fixture.root, '--open']), 0);
+    expect(opened, [fixture.path('.flutter_atlas/atlas.html')]);
+  });
+
+  test('scan --open still succeeds when no browser starts', () async {
+    final context = CliContext(out: out, err: err, launch: (_) async => false);
+    final code = await runCli([
+      'scan',
+      fixture.root,
+      '--open',
+    ], context: context);
+    expect(code, 0);
+    expect(err.toString(), contains('atlas.html yourself'));
+  });
+
+  test('scan --json prints only JSON', () async {
+    expect(await run(['scan', fixture.root, '--json', '--open']), 0);
+    final summary = jsonDecode(out.toString()) as Map;
+    expect(summary.keys, [
+      'name',
+      'commit',
+      'dirty',
+      'coverage',
+      'findings',
+      'map',
+      'report',
+    ]);
+    expect(opened, hasLength(1));
+  });
+
   test('--languages filters the report, not the saved map', () async {
     for (final language in ['en', 'de']) {
       File(fixture.path('lib/l10n/app_$language.arb'))

@@ -21,5 +21,5 @@
     <circle cx="40" cy="40" r="3.2" fill="#4f46e5"/>
   </g>
   <text x="150" y="92" font-family="Inter, 'SF Pro Display', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="54" font-weight="800" letter-spacing="1.2" fill="#FFFFFF">FLUTTER <tspan fill="#A78BFA">ATLAS</tspan></text>
-  <text x="152" y="122" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" fill="#94A3B8">Static architecture map for Flutter</text>
+  <text x="152" y="122" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" fill="#94A3B8">A map of your Flutter app</text>
 </svg>

@@ -2,11 +2,14 @@
 
 > **More Flutter & Dart packages:** [alisinaee.github.io/packages](https://alisinaee.github.io/packages/) · [flutter_atlas README](../README.md) · [Live Demo](https://alisinaee.github.io/flutter_atlas/)
 
-Prerequisites: ensure `flutter_atlas` is on your `PATH`, and scan your Flutter project once so `.flutter_atlas/atlas.json` exists:
+Install the tool, then run one command in your Flutter project. This one is for Claude Code:
 
 ```bash
-flutter_atlas scan
+dart pub global activate flutter_atlas
+flutter_atlas init-ai --tool claude --write
 ```
+
+You do not need to scan first. The server scans the project the first time your AI tool asks something, and saves the map in `.flutter_atlas/`. If your tool cannot find `flutter_atlas`, add Dart's global package folder (`~/.pub-cache/bin`, or `%LOCALAPPDATA%\Pub\Cache\bin` on Windows) to your `PATH`. If the server stops starting after a Dart upgrade, run the first command again.
 
 `flutter_atlas init-ai` prints these settings. `flutter_atlas init-ai --write --tool <name>` creates or extends the project file (`claude`, `codex`, `antigravity`, `cursor`, `vscode`, `opencode`, `gemini`) and never replaces an existing file or key. Settings in your home folder are not written.
 

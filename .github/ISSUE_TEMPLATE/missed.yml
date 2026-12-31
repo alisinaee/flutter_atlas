@@ -1,0 +1,57 @@
+name: The map missed something
+description: A screen, link, request, state holder or saved value is missing or wrong in the map.
+title: "Missed: "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you. Reports like this are how the scanner learns new patterns.
+        Issues are public: rename or remove anything private before you paste it.
+  - type: dropdown
+    id: category
+    attributes:
+      label: What is missing or wrong?
+      options:
+        - Screen
+        - Link between screens
+        - API call
+        - State
+        - Saved data
+        - Text
+        - Health finding
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: code
+    attributes:
+      label: The code it missed
+      description: A few lines are enough. Include the helper it goes through, if there is one.
+      render: dart
+    validations:
+      required: true
+  - type: textarea
+    id: explain
+    attributes:
+      label: What `explain` says about that line
+      description: "Run `flutter_atlas explain lib/some_file.dart:42` in your project, with the file and line of the code above."
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: packages
+    attributes:
+      label: Packages involved
+      placeholder: go_router 16, riverpod 3
+  - type: input
+    id: version
+    attributes:
+      label: flutter_atlas version
+      description: "`flutter_atlas --version`"
+    validations:
+      required: true
+  - type: input
+    id: project
+    attributes:
+      label: Link to the project, if it is public

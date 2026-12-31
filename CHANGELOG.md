@@ -1,7 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.1.2
 
+- `scan --open` opens the report when the scan is done.
+- `scan` names the command that connects your AI tool, until the project has that setup.
+- The README and package page start with what the map gives an AI agent. How the tool is built moved to `doc/architecture.md`.
 - Requires Dart 3.11, which `analyzer` 14.5 already needed: 0.1.0 and 0.1.1 could not be installed on 3.9 or 3.10.
 - MCP `get_evidence` redacts secrets behind prefixed names (`_apiKey`, `kStripeSecretKey`, `userPassword`), in maps and getters, on the line after their name, and inside key blocks.
 - MCP answers are marked `stale` when files were added after the scan.

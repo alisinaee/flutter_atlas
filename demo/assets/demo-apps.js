@@ -68,7 +68,7 @@ window.ATLAS_DEMO_APPS = [
     ],
     "accent": "#38bdf8",
     "reportUrl": "./reports/shop/index.html",
-    "sizeKb": 614,
+    "sizeKb": 615,
     "stats": {
       "files": 137,
       "screens": 16,

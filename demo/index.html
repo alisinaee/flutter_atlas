@@ -5,18 +5,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="dark" />
     <meta name="theme-color" content="#07090f" />
-    <title>flutter_atlas — Static architecture map &amp; Swagger API explorer for Flutter</title>
+    <title>flutter_atlas — A map of your Flutter app for AI coding agents</title>
     <meta
       name="description"
-      content="Explore real open-source Flutter apps scanned statically with flutter_atlas: categorized Start→End graphs, Swagger-style API explorer, Freezed/DTO models, RTL/LTR Texts Studio, health rules, and MCP server."
+      content="An MCP server and offline report that map the screens, navigation, state and API calls of a Flutter app, each with its file and line. Try it on real open-source apps."
     />
     <link rel="canonical" href="https://alisinaee.github.io/flutter_atlas/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="FLUTTER ATLAS" />
-    <meta property="og:title" content="flutter_atlas — Map your entire Flutter app, statically." />
+    <meta property="og:title" content="Give your AI agent a map of your Flutter app" />
     <meta
       property="og:description"
-      content="Interactive offline HTML reports, categorized graphs, Swagger-style API Explorer, health rules, and an MCP server for AI coding agents — with file:line evidence for every fact."
+      content="Screens, navigation, state and API calls, each with its file and line. An MCP server for Claude Code, Cursor and Codex, and an offline report for you."
     />
     <meta property="og:url" content="https://alisinaee.github.io/flutter_atlas/" />
     <meta property="og:image" content="https://alisinaee.github.io/flutter_atlas/preview.png" />
@@ -65,16 +65,14 @@
             </span>
 
             <h1 class="hero-title">
-              Map your entire Flutter app,
-              <span class="text-gradient">statically.</span>
+              Give your AI agent a map of
+              <span class="text-gradient">your Flutter app.</span>
             </h1>
 
             <p class="hero-lead">
-              Scan any Flutter codebase without running, building, or modifying it. Get a
-              <strong>single-file offline HTML studio</strong> with categorized Start&rarr;End graphs,
-              a <strong>Swagger-style API Explorer</strong> with Freezed/DTO models, RTL/LTR texts audit,
-              health rules, and an <strong>MCP server</strong> for AI agents. Every fact carries a
-              <code>file:line</code> source link.
+              An <strong>MCP server</strong> that answers Claude Code, Cursor and Codex from a map of your
+              screens, navigation, state and API calls, and an <strong>offline report</strong> of the same
+              map for you. Every fact has its file and line. Your code is never run, built or changed.
             </p>
 
             <div class="hero-actions">
@@ -112,125 +110,108 @@
             </div>
 
             <div class="preview-tabs" role="tablist" aria-label="Preview modes">
-              <button type="button" class="preview-tab" role="tab" aria-selected="true" data-preview="map">App Map</button>
-              <button type="button" class="preview-tab" role="tab" aria-selected="false" data-preview="api">Swagger API</button>
-              <button type="button" class="preview-tab" role="tab" aria-selected="false" data-preview="texts">Texts Studio</button>
-              <button type="button" class="preview-tab" role="tab" aria-selected="false" data-preview="health">Health &amp; MCP</button>
+              <button type="button" class="preview-tab" role="tab" aria-selected="true" data-preview="map">Agent answer</button>
+              <button type="button" class="preview-tab" role="tab" aria-selected="false" data-preview="api">API calls</button>
+              <button type="button" class="preview-tab" role="tab" aria-selected="false" data-preview="texts">Texts</button>
+              <button type="button" class="preview-tab" role="tab" aria-selected="false" data-preview="health">Health &amp; setup</button>
             </div>
 
             <div class="preview-body">
-              <!-- Tab: App Map -->
+              <!-- Every fact below is from the scan of Lichess Mobile (eb8ff7f). -->
+              <!-- Tab: Agent answer -->
               <div data-preview-panel="map">
-                <div class="dag-grid">
-                  <div class="dag-col">
-                    <div class="dag-col-head"><span>Entry</span><span>START</span></div>
-                    <div class="dag-node is-entry">AppShell<span>main.dart:42</span></div>
-                    <div class="dag-node is-entry">HomeTab<span>home_tab.dart:18</span></div>
-                    <div class="dag-node is-entry">DeepLinks<span>router.dart:89</span></div>
-                  </div>
-                  <div class="dag-col">
-                    <div class="dag-col-head"><span>Features</span><span>UI</span></div>
-                    <div class="dag-node is-feat">GameScreen<span>game_screen.dart</span></div>
-                    <div class="dag-node is-feat">PuzzleScreen<span>puzzle_screen.dart</span></div>
-                    <div class="dag-node is-feat">AccountScreen<span>account_screen.dart</span></div>
-                  </div>
-                  <div class="dag-col">
-                    <div class="dag-col-head"><span>State</span><span>LOGIC</span></div>
-                    <div class="dag-node is-core">GameController<span>@riverpod</span></div>
-                    <div class="dag-node is-core">AuthSession<span>Notifier</span></div>
-                    <div class="dag-node is-core">PuzzleService<span>Controller</span></div>
-                  </div>
-                  <div class="dag-col">
-                    <div class="dag-col-head"><span>Infra</span><span>END</span></div>
-                    <div class="dag-node is-infra">LichessClient<span>HTTP + WS</span></div>
-                    <div class="dag-node is-infra">AppDatabase<span>SQLite</span></div>
-                    <div class="dag-node is-infra">SecureStore<span>Tokens</span></div>
-                  </div>
+                <div class="answer-ask">How does a user get from Home to Puzzle history?</div>
+                <div class="answer-path">
+                  <span class="answer-screen">HomeTabScreen</span>
+                  <div class="answer-hop">Tap a player in FollowingCarousel<code>following_carousel.dart:84</code></div>
+                  <span class="answer-screen">UserOrProfileScreen</span>
+                  <div class="answer-hop">Tap the puzzles row, only if entry.puzzles != null<code>user_activity.dart:159</code></div>
+                  <span class="answer-screen is-end">PuzzleHistoryScreen</span>
                 </div>
               </div>
 
-              <!-- Tab: Swagger API -->
+              <!-- Tab: API calls -->
               <div data-preview-panel="api" hidden>
                 <div class="swagger-mock">
                   <div class="api-row">
                     <span class="verb verb-get">GET</span>
                     <span class="api-path">/api/puzzle/daily</span>
-                    <span class="api-model">PuzzleData</span>
+                    <span class="api-model">Puzzle</span>
                   </div>
                   <div class="api-row">
                     <span class="verb verb-post">POST</span>
-                    <span class="api-path">/api/board/game/{id}/move/{uci}</span>
-                    <span class="api-model">MoveResponse</span>
+                    <span class="api-path">/storm</span>
+                    <span class="api-model">StormNewHigh</span>
                   </div>
                   <div class="api-row">
-                    <span class="verb verb-ws">WS</span>
-                    <span class="api-path">/play/{fullId}/v6</span>
-                    <span class="api-model">SocketEvent</span>
+                    <span class="verb verb-get">GET</span>
+                    <span class="api-path">/api/storm</span>
+                    <span class="api-model">PuzzleStormResponse</span>
                   </div>
-                  <pre class="json-snip"><span class="c">// Extracted @freezed response schema &amp; example</span>
-{
-  <span class="k">"puzzle"</span>: { <span class="k">"id"</span>: <span class="t">String</span>, <span class="k">"rating"</span>: <span class="t">int</span>, <span class="k">"plays"</span>: <span class="t">int</span> },
-  <span class="k">"game"</span>:   { <span class="k">"pgn"</span>: <span class="s">"e4 e5 Nf3 Nc6 ..."</span> }
-}</pre>
+                  <pre class="json-snip"><span class="c">// PuzzleStormResponse, puzzle_repository.dart:229</span>
+<span class="k">puzzles</span>:   <span class="t">IList&lt;LitePuzzle&gt;</span>
+<span class="k">key</span>:       <span class="t">String?</span>
+<span class="k">highscore</span>: <span class="t">PuzzleStormHighScore?</span>
+<span class="k">timestamp</span>: <span class="t">DateTime</span></pre>
                 </div>
               </div>
 
-              <!-- Tab: Texts Studio -->
+              <!-- Tab: Texts -->
               <div data-preview-panel="texts" hidden>
                 <div class="swagger-mock">
                   <div class="text-mock-row">
                     <div>
-                      <div>Play a quick game</div>
-                      <div class="text-mock-key">l10n.playQuickGame &middot; 6 places</div>
+                      <div>Cancel</div>
+                      <div class="text-mock-key">cancel &middot; 29 places</div>
                     </div>
-                    <span class="text-mock-tag l10n">L10N &middot; LTR</span>
+                    <span class="text-mock-tag l10n">Translated</span>
                   </div>
                   <div class="text-mock-row">
                     <div>
-                      <div>Reconnect to server…</div>
-                      <div class="text-mock-key">lib/src/view/game/status.dart:74</div>
+                      <div>Analysis board</div>
+                      <div class="text-mock-key">analysis &middot; 21 places</div>
+                    </div>
+                    <span class="text-mock-tag l10n">Translated</span>
+                  </div>
+                  <div class="text-mock-row">
+                    <div>
+                      <div>No games found</div>
+                      <div class="text-mock-key">game_bookmarks_screen.dart:82</div>
                     </div>
                     <span class="text-mock-tag hard">Hardcoded</span>
                   </div>
                   <div class="text-mock-row">
                     <div>
-                      <div>Analyze position</div>
-                      <div class="text-mock-key">l10n.analysis &middot; 14 places</div>
-                    </div>
-                    <span class="text-mock-tag l10n">L10N &middot; LTR</span>
-                  </div>
-                  <div class="text-mock-row">
-                    <div>
-                      <div>Connection lost</div>
-                      <div class="text-mock-key">lib/src/network/socket.dart:211</div>
+                      <div>Forgot PIN?</div>
+                      <div class="text-mock-key">parental_pin_dialog.dart:108</div>
                     </div>
                     <span class="text-mock-tag hard">Hardcoded</span>
                   </div>
                 </div>
               </div>
 
-              <!-- Tab: Health & MCP -->
+              <!-- Tab: Health & setup -->
               <div data-preview-panel="health" hidden>
                 <div class="swagger-mock">
                   <div class="api-row">
-                    <span class="verb verb-delete">BUG</span>
-                    <span class="api-path">route-missing-argument</span>
-                    <span class="api-model">SARIF 2.1</span>
+                    <span class="verb verb-post">RISK</span>
+                    <span class="api-path">riverpod-ref-after-dispose</span>
+                    <span class="api-model">app.dart:170</span>
                   </div>
                   <div class="api-row">
                     <span class="verb verb-post">RISK</span>
-                    <span class="api-path">deeplink-route-mismatch</span>
-                    <span class="api-model">35 rules</span>
+                    <span class="api-path">controller-not-disposed</span>
+                    <span class="api-model">broadcast_carousel.dart:68</span>
                   </div>
-                  <pre class="json-snip"><span class="c"># Zero hallucinated paths for AI coding tools</span>
+                  <pre class="json-snip"><span class="c"># Connect your AI tool</span>
 $ flutter_atlas init-ai --tool claude --write
-<span class="s">✓ Configured MCP server: flutter_atlas mcp .</span>
-<span class="c">15 tools: overview, list_items, trace_links, explain_line, validate_project_layer...</span></pre>
+<span class="s">Created .mcp.json
+Created .claude/skills/flutter-atlas/SKILL.md</span></pre>
                 </div>
               </div>
 
               <div class="preview-footer">
-                <span id="preview-caption">Categorized Start&rarr;End DAG with inline search &amp; trace paths</span>
+                <span id="preview-caption">Each step names the file and line that opens the next screen</span>
                 <a id="preview-cta" href="./play.html?app=lichess&amp;tab=big">Launch live report &rarr;</a>
               </div>
             </div>
@@ -345,9 +326,10 @@ flutter_atlas mcp .</code></pre>
                 <pre id="cli-snippet"><code># Install from pub.dev
 dart pub global activate flutter_atlas
 
-# Scan, live-reload, or scan an entire workspace
-flutter_atlas scan .
-flutter_atlas scan --workspace .
+# Connect your AI tool, then see the same map yourself
+flutter_atlas init-ai --tool claude --write
+flutter_atlas scan . --open
+# or every package: flutter_atlas scan --workspace .
 flutter_atlas serve . --port 4040
 
 # Explain, validate, re-render &amp; export OpenAPI 3.1

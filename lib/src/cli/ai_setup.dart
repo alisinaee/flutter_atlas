@@ -136,6 +136,24 @@ String describeSetup(String name, AiTool tool) {
   return out.toString();
 }
 
+/// Whether a project file under [root] already names the MCP server.
+///
+/// Settings in the user's home folder are not read, so they do not count.
+bool hasAiSetup(String root) => aiTools.values.any((tool) {
+  final path = switch (tool.config) {
+    JsonConfig(:final path) || TomlConfig(:final path) => path,
+    UserConfig() => null,
+  };
+  if (path == null) return false;
+  final file = _projectFile(root, path);
+  if (file == null || !file.existsSync()) return false;
+  try {
+    return String.fromCharCodes(file.readAsBytesSync()).contains(_serverName);
+  } on FileSystemException {
+    return false;
+  }
+});
+
 /// Writes the project files of [tool] under [root] and reports each step.
 /// Existing files and keys are never overwritten.
 List<String> writeSetup(String root, AiTool tool) => [
