@@ -10,11 +10,11 @@
 <style>/*__ATLAS_CSS__*/</style>
 </head>
 <body>
-<a class="skip" href="#main">Skip to content</a>
+<a class="skip" href="#main" data-msg>Skip to content</a>
 <div class="topbar">
-  <button type="button" class="icon-btn" id="menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="side"></button>
+  <button type="button" class="icon-btn" id="menu-btn" data-msg-attrs="aria-label" aria-label="Open menu" aria-expanded="false" aria-controls="side"></button>
   <b id="top-title"></b>
-  <button type="button" class="icon-btn" id="top-search" aria-label="Search"></button>
+  <button type="button" class="icon-btn" id="top-search" data-msg-attrs="aria-label" aria-label="Search"></button>
 </div>
 <aside class="side" id="side">
   <div class="brand">
@@ -36,33 +36,35 @@
       </svg>
     </div>
     <div class="brand-text">
-      <h1 id="project-title">Flutter project map</h1>
+      <h1 id="project-title" data-msg>Flutter project map</h1>
       <p id="project-meta"></p>
     </div>
   </div>
   <button type="button" class="find-btn" id="find-btn"></button>
-  <nav id="nav" aria-label="Map views"></nav>
+  <nav id="nav" data-msg-attrs="aria-label" aria-label="Map views"></nav>
   <div class="side-foot">
-    <label for="editor-sel">Open code in</label>
+    <label for="editor-sel" data-msg>Open code in</label>
     <select id="editor-sel"></select>
-    <div class="themes" id="themes" role="group" aria-label="Theme"></div>
+    <div class="themes" id="themes" role="group" data-msg-attrs="aria-label" aria-label="Theme"></div>
+    <label for="lang-sel" data-msg>Report language</label>
+    <select id="lang-sel"></select>
   </div>
 </aside>
 <div class="scrim" id="scrim" hidden></div>
 <div class="workspace">
-  <header class="workspace-bar" id="workspace-bar" aria-label="Current section"></header>
+  <header class="workspace-bar" id="workspace-bar" data-msg-attrs="aria-label" aria-label="Current section"></header>
   <main id="main" tabindex="-1"><p class="loading-msg">Loading project atlas…</p></main>
 </div>
-<dialog id="palette" aria-label="Quick search">
+<dialog id="palette" data-msg-attrs="aria-label" aria-label="Quick search">
   <div class="palette-head">
     <span class="palette-ico" id="palette-ico" aria-hidden="true"></span>
-    <input type="search" id="q" placeholder="Jump to dashboard, screen, feature, API, text, file, finding…" autocomplete="off" role="combobox" aria-expanded="true" aria-controls="res" aria-label="Search">
+    <input type="search" id="q" data-msg-attrs="placeholder aria-label" placeholder="Jump to dashboard, screen, feature, API, text, file, finding…" autocomplete="off" role="combobox" aria-expanded="true" aria-controls="res" aria-label="Search">
   </div>
-  <div class="res" id="res" role="listbox" aria-label="Search results"></div>
+  <div class="res" id="res" role="listbox" data-msg-attrs="aria-label" aria-label="Search results"></div>
   <div class="palette-foot">
-    <span><kbd>↑↓</kbd> navigate</span>
-    <span><kbd>↵</kbd> open</span>
-    <span><kbd>Esc</kbd> close</span>
+    <span><kbd>↑↓</kbd> <span data-msg>navigate</span></span>
+    <span><kbd>↵</kbd> <span data-msg>open</span></span>
+    <span><kbd>Esc</kbd> <span data-msg>close</span></span>
   </div>
 </dialog>
 <script id="atlas-data" type="application/json">/*__ATLAS_DATA__*/</script>

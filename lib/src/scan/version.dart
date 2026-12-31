@@ -1,2 +1,2 @@
 /// Version of this tool. Keep it equal to `version` in `pubspec.yaml`.
-const String toolVersion = '0.1.2';
+const String toolVersion = '0.1.3';

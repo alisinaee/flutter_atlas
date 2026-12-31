@@ -58,10 +58,10 @@
 
   function viewCustom(main, view) {
     const file = view.id.startsWith('invalid_') ? null : 'flutter_atlas/views/' + view.id + '.json';
-    appendAll(main, makeSectionHead(view.title || view.id, ['Project view', file ? [' · ', makeSourceLink(file, null, file)] : null]));
+    appendAll(main, makeSectionHead(view.title || view.id, [msg('Project view'), file ? [' · ', makeSourceLink(file, null, file)] : null]));
     if (view.error) {
       appendAll(main, el('div', { class: 'alert pv-error', role: 'alert' },
-        el('h3', {}, 'This view cannot be shown'),
+        el('h3', {}, msg('This view cannot be shown')),
         el('ul', {}, asArray(view.error).map(function (message) { return el('li', { dir: 'auto' }, message); }))));
       return;
     }
@@ -91,18 +91,18 @@
     const status = evidence.state;
     return el('span', { class: 'pv-evidence' },
       makeSourceLink(evidence.file, evidence.line, evidence.label),
-      status === 'stale' ? el('span', { class: 'chip warn' }, 'Stale: the line changed') : null,
-      status === 'moved' ? el('span', { class: 'chip' }, 'Line moved') : null);
+      status === 'stale' ? el('span', { class: 'chip warn' }, msg('Stale: the line changed')) : null,
+      status === 'moved' ? el('span', { class: 'chip' }, msg('Line moved')) : null);
   }
 
   function openTabButton(tab) {
     if (!tab || !isTab(tab)) return null;
-    return el('button', { type: 'button', class: 'lnk sm', onclick: function () { navigateTab(tab); } }, 'Open ' + tabLabel(tab));
+    return el('button', { type: 'button', class: 'lnk sm', onclick: function () { navigateTab(tab); } }, msg('Open {name}', { name: tabLabel(tab) }));
   }
 
   function openScreenButton(id) {
     if (!id) return null;
-    return el('button', { type: 'button', class: 'lnk sm', onclick: function () { openScreen(id); } }, 'Show screen ' + niceName(id));
+    return el('button', { type: 'button', class: 'lnk sm', onclick: function () { openScreen(id); } }, msg('Show screen {name}', { name: niceName(id) }));
   }
 
   function kpiRowBlock(block) {
@@ -110,7 +110,7 @@
       return el('div', { class: 'pv-card' },
         el('span', { class: 'kpi-label', dir: 'auto' }, item.label),
         typeof item.value === 'number'
-          ? el('span', { class: 'kpi-value' }, item.value.toLocaleString())
+          ? el('span', { class: 'kpi-value' }, formatNumber(item.value))
           : el('span', { class: 'pv-value', dir: 'auto' }, item.value),
         evidenceLink(item.evidence),
         openTabButton(item.tab));
@@ -213,14 +213,14 @@
   }
 
   function tableCell(cell) {
-    if (typeof cell === 'boolean') return el('span', { class: cell ? 'yes' : 'no' }, cell ? 'Yes' : 'No');
-    if (typeof cell === 'number') return cell.toLocaleString();
+    if (typeof cell === 'boolean') return el('span', { class: cell ? 'yes' : 'no' }, cell ? msg('Yes') : msg('No'));
+    if (typeof cell === 'number') return formatNumber(cell);
     if (cell && typeof cell === 'object') return evidenceLink(cell);
     return el('span', { dir: 'auto' }, cell);
   }
 
   function dataTableBlock(block) {
-    return scrollTable(block.title || 'Table', asArray(block.columns), asArray(block.rows).map(function (row) {
+    return scrollTable(block.title || msg('Table'), asArray(block.columns), asArray(block.rows).map(function (row) {
       return asArray(row).map(tableCell);
     }));
   }
@@ -228,11 +228,11 @@
   function endpointListBlock(block) {
     const all = asArray(D.api);
     const list = asArray(block.items).map(function (index) { return all[index]; }).filter(Boolean);
-    if (!list.length) return el('div', { class: 'empty-state' }, 'No endpoints match this filter.');
+    if (!list.length) return el('div', { class: 'empty-state' }, msg('No endpoints match this filter.'));
     const mixed = list.some(isOverride);
     const marked = mixed || list.some(function (api) { return apiNotes(api).length; });
-    const headers = ['Verb', 'Endpoint', 'Code'].concat(marked ? ['Source'] : []);
-    return scrollTable(block.title || 'Endpoints', headers, list.map(function (api) {
+    const headers = [msg('Verb'), msg('Endpoint'), msg('Code')].concat(marked ? [msg('Source')] : []);
+    return scrollTable(block.title || msg('Endpoints'), headers, list.map(function (api) {
       const verb = String(api.v || '');
       const verbClass = /^[A-Z0-9_-]+$/i.test(verb) ? verb : '';
       const row = [
@@ -385,15 +385,18 @@
     if (!node.screen) return el('div', props, text, ev ? evidenceLink(ev) : null);
     props.type = 'button';
     props.onclick = function () { openScreen(node.screen); };
-    props['aria-label'] = label + ', show screen ' + niceName(node.screen) + (evLabel ? ', ' + evLabel : '');
-    return el('button', props, text, el('small', {}, evLabel ? 'Screen · ' + baseName(ev.file) + (ev.line ? ':' + ev.line : '') : 'Screen'));
+    const spoken = { label: label, screen: niceName(node.screen), source: evLabel };
+    props['aria-label'] = evLabel
+      ? msg('{label}, show screen {screen}, {source}', spoken)
+      : msg('{label}, show screen {screen}', spoken);
+    return el('button', props, text, el('small', {}, evLabel ? msg('Screen · {source}', { source: baseName(ev.file) + (ev.line ? ':' + ev.line : '') }) : msg('Screen')));
   }
 
   /** The same graph as sentences, with the source of nodes that name one. */
   function flowText(nodes, edges) {
     const names = new Map(nodes.map(function (node) { return [node.id, node.label || node.id]; }));
     return el('details', { class: 'pv-flow-text' },
-      el('summary', {}, 'Links as text (' + edges.length + ')'),
+      el('summary', {}, msg('Links as text ({count})', { count: edges.length })),
       el('ul', { class: 'plain sm' },
         edges.map(function (e) {
           return el('li', { dir: 'auto' }, names.get(e.from) + ' → ' + names.get(e.to) + (e.label ? ': ' + e.label : ''));
@@ -406,7 +409,7 @@
   function flowGraphBlock(block, index) {
     const nodes = asArray(block.nodes);
     const edges = asArray(block.edges);
-    if (!nodes.length) return el('div', { class: 'empty-state' }, 'This graph has no nodes.');
+    if (!nodes.length) return el('div', { class: 'empty-state' }, msg('This graph has no nodes.'));
     const layers = layerFlow(nodes, edges);
     const place = placeFlow(nodes, edges, layers);
     const world = el('div', { class: 'pv-world', style: 'width:' + place.w + 'px;height:' + place.h + 'px' },
@@ -415,6 +418,6 @@
         return items.map(function (node) { return flowNode(node, place.pos.get(node.id)); });
       }));
     return el('div', {},
-      el('div', { class: 'pv-flow', tabindex: '0', role: 'group', 'aria-label': block.title || 'Flow graph' }, world),
+      el('div', { class: 'pv-flow', tabindex: '0', role: 'group', 'aria-label': block.title || msg('Flow graph') }, world),
       flowText(nodes, edges));
   }

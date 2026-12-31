@@ -11,7 +11,7 @@
       "name": "flutter-atlas",
       "source": "./ai",
       "description": "Query a Flutter project map (screens, navigation, state, API calls, storage, impact, findings) with file:line evidence.",
-      "version": "0.1.2"
+      "version": "0.1.3"
     }
   ]
 }
