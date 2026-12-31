@@ -17,6 +17,9 @@ doc/enhancement-plan.md
 doc/roadmap.md
 benchmark/
 
+# Tells the Glama MCP directory who maintains this server.
+glama.json
+
 # Sample apps the tests scan; their imports are not dependencies of this package.
 test/fixtures/
 

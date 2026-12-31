@@ -293,6 +293,10 @@ Los análisis y los informes se quedan en tu equipo. La herramienta no hace peti
 
 Antes de compartir `atlas.json` o `atlas.html`, ten en cuenta que incluyen identificadores, textos y direcciones de tu código, y `atlas.html` también incluye la ruta del proyecto cuando se renderiza con `projectRoot`. Una herramienta de IA conectada a través de `mcp` envía lo que lee al proveedor de esa herramienta.
 
+## Funciona bien con LOGSPY
+
+flutter_atlas lee tu código. [LOGSPY](https://pub.dev/packages/logspy) muestra la app en ejecución: consola, errores, llamadas de red y navegación. Ambos tienen un servidor MCP, así que un agente puede ver una petición fallida en LOGSPY y buscar aquí el código que la envía.
+
 ## Más información
 
 | Documento | Qué cubre |

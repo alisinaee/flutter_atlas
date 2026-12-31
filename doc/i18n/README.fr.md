@@ -293,6 +293,10 @@ Les analyses et rapports restent sur votre machine. L’outil n’effectue aucun
 
 Avant de partager `atlas.json` ou `atlas.html`, sachez qu’ils contiennent des identifiants, des textes et des adresses de votre code, et que `atlas.html` contient aussi le chemin du projet lorsqu’il est généré avec `projectRoot`. Un outil IA connecté via `mcp` envoie ce qu’il lit au fournisseur de cet outil.
 
+## Fonctionne bien avec LOGSPY
+
+flutter_atlas lit votre code. [LOGSPY](https://pub.dev/packages/logspy) montre l’app en cours d’exécution : console, erreurs, appels réseau et navigation. Les deux ont un serveur MCP : un agent peut donc voir une requête en échec dans LOGSPY et retrouver ici le code qui l’envoie.
+
 ## En savoir plus
 
 | Document | Ce qu’il couvre |

@@ -291,6 +291,10 @@ Scans and reports stay on your machine. The tool makes no network requests and s
 
 Before sharing `atlas.json` or `atlas.html`, note that they include identifiers, text, and addresses from your code, and `atlas.html` also includes the project path when rendered with `projectRoot`. An AI tool connected through `mcp` sends what it reads to that tool's provider.
 
+## Works well with LOGSPY
+
+flutter_atlas reads your code. [LOGSPY](https://pub.dev/packages/logspy) shows the running app: console, errors, network calls and navigation. Both have an MCP server, so an agent can see a failed request in LOGSPY and look up the code that sends it here.
+
 ## Learn more
 
 | Document | What it covers |

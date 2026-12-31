@@ -293,6 +293,10 @@ Scans und Berichte bleiben auf dem eigenen Rechner. Das Tool stellt keine Netzwe
 
 Vor dem Teilen von `atlas.json` oder `atlas.html` ist zu beachten: Sie enthalten Bezeichner, Texte und Adressen aus dem Code, und `atlas.html` enthält außerdem den Projektpfad, wenn es mit `projectRoot` gerendert wird. Ein KI-Tool, das über `mcp` verbunden ist, sendet, was es liest, an den Anbieter dieses Tools.
 
+## Passt gut zu LOGSPY
+
+flutter_atlas liest Ihren Code. [LOGSPY](https://pub.dev/packages/logspy) zeigt die laufende App: Konsole, Fehler, Netzwerkaufrufe und Navigation. Beide haben einen MCP-Server. Ein Agent kann also eine fehlgeschlagene Anfrage in LOGSPY sehen und hier den Code nachschlagen, der sie sendet.
+
 ## Mehr erfahren
 
 | Dokument | Was es abdeckt |
