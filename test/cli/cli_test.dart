@@ -5,6 +5,7 @@ import 'package:flutter_atlas/src/cli/cli_context.dart';
 import 'package:flutter_atlas/src/cli/cli_runner.dart';
 import 'package:flutter_atlas/src/cli/skill_text.dart';
 import 'package:flutter_atlas/src/scan/version.dart';
+import 'package:path/path.dart' as p;
 import 'package:test/test.dart';
 import 'package:yaml/yaml.dart';
 
@@ -68,7 +69,7 @@ void main() {
 
   test('scan --open opens the report', () async {
     expect(await run(['scan', fixture.root, '--open']), 0);
-    expect(opened, [fixture.path('.flutter_atlas/atlas.html')]);
+    expect(opened, [p.join(fixture.root, '.flutter_atlas', 'atlas.html')]);
   });
 
   test('scan --open still succeeds when no browser starts', () async {
