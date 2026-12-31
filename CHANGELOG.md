@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- Requires Dart 3.11, which `analyzer` 14.5 already needed: 0.1.0 and 0.1.1 could not be installed on 3.9 or 3.10.
+- MCP `get_evidence` redacts secrets behind prefixed names (`_apiKey`, `kStripeSecretKey`, `userPassword`), in maps and getters, on the line after their name, and inside key blocks.
+- MCP answers are marked `stale` when files were added after the scan.
+- `serve` no longer stops reloading a page after two quick changes.
+- Change counts work for a project in a subfolder of its repository, and for file names with non-ASCII letters.
+- Files with syntax errors or invalid text are named in `inspect gaps`, `list_gaps` and the Coverage page.
+- Files such as `lib/l10n_helper.dart` are scanned; only the folder `lib/l10n/` is left out.
+
 ## 0.1.1
 
 - Fix Windows path handling in project and workspace finders.

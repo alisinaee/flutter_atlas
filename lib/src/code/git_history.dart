@@ -1,6 +1,7 @@
 /// Git commit and per-file change history for the past year.
 library;
 
+import 'dart:convert';
 import 'dart:io';
 
 /// Commit count and per-file churn in the past year.
@@ -42,6 +43,9 @@ GitHistory? readGitHistory(String projectRoot, {DateTime? now}) {
     'core.hooksPath=/dev/null',
     '-c',
     'log.showSignature=false',
+    '-c',
+    // Else a name such as `é.dart` comes back quoted and escaped.
+    'core.quotePath=false',
     '--no-pager',
   ];
   const env = <String, String>{'GIT_OPTIONAL_LOCKS': '0'};
@@ -51,6 +55,8 @@ GitHistory? readGitHistory(String projectRoot, {DateTime? now}) {
     'log',
     '--format=',
     '--name-only',
+    // Paths from the project, which may be a folder of a larger repository.
+    '--relative',
     '--since=$since',
     '--',
     'lib',
@@ -93,6 +99,7 @@ String? _runGit(List<String> args, Map<String, String> environment) {
       args,
       runInShell: false,
       environment: environment,
+      stdoutEncoding: const Utf8Codec(allowMalformed: true),
     );
     if (result.exitCode != 0) {
       return null;

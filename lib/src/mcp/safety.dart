@@ -25,7 +25,7 @@ final List<(RegExp, String)> _secretPatterns = <(RegExp, String)>[
     RegExp(r'-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----.*'),
     '[REDACTED PRIVATE KEY]',
   ),
-  (RegExp(r'\b(Bearer|Basic)\s+[A-Za-z0-9\-._~+/]+=*'), r'$1 [REDACTED]'),
+  (RegExp(r'\b(Bearer|Basic)[ \t]+[A-Za-z0-9\-._~+/]+=*'), r'$1 [REDACTED]'),
   (
     RegExp(r'\beyJ[A-Za-z0-9_-]{8,}\.eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}'),
     '[REDACTED_JWT]',
@@ -41,14 +41,32 @@ final List<(RegExp, String)> _secretPatterns = <(RegExp, String)>[
   (RegExp(r'\b(xox[baprs]-[0-9A-Za-z\-]{10,})\b'), '[REDACTED_TOKEN]'),
   (RegExp(r'\b(ya29\.[0-9A-Za-z\-_]{16,})\b'), '[REDACTED_TOKEN]'),
   (RegExp(r'(https?://)([^:\s/@]+):([^@\s/]+)@'), r'$1[REDACTED]@'),
-  (
-    RegExp(
-      r'''(\b(?:api[_-]?key|api[_-]?secret|access[_-]?token|auth[_-]?token|refresh[_-]?token|bearer[_-]?token|secret[_-]?key|private[_-]?key|client[_-]?secret|signing[_-]?key|encryption[_-]?key|password|passwd|pwd)\b\s*[:=]\s*)(['"])[^'"]{4,}\2''',
-      caseSensitive: false,
-    ),
-    r"$1'[REDACTED]'",
-  ),
 ];
+
+/// A quoted value given to a name that says it is a secret: `_apiKey = '...'`,
+/// `{'api_key': '...'}`, `map['apiKey'] = '...'` or `get apiKey => '...'`.
+///
+/// Anything may come before the secret word, so prefixes such as `_`, `k` and
+/// `stripe` match. Group 1 is all before the value; group 2 is the value: one
+/// string of any kind, or several written after each other.
+final RegExp _namedSecret = RegExp(
+  r'''((?:api[_-]?key|api[_-]?secret|access[_-]?token|auth[_-]?token|refresh[_-]?token|bearer[_-]?token|secret[_-]?key|private[_-]?key|client[_-]?secret|signing[_-]?key|encryption[_-]?key|password|passwd|pwd)'''
+  r'''(?:_?(?:prod|production|dev|development|staging|stage|test|live|debug|release|android|ios|web|v?\d+))?['"]?\]?\s*(?:\?\?=|=>|==?|:)\s*)'''
+  '($_stringLiteral(?:\\s*$_stringLiteral)*)',
+  caseSensitive: false,
+);
+
+const String _stringLiteral =
+    r"(?:r?(?:'''[\s\S]+?'''|"
+    r'"""[\s\S]+?"""|'
+    r"'(?:\\.|[^'\\\r\n])+'|"
+    r'"(?:\\.|[^"\\\r\n])+"))';
+
+/// Shorter values, quotes included, are not worth hiding.
+const int _minSecretLiteral = 6;
+
+/// A route or endpoint, such as the value of `resetPassword`.
+final RegExp _lowerCasePath = RegExp(r'''^r?(['"])/[a-z][a-z0-9/_:.{}-]*\1$''');
 
 const Set<String> _blockedExtensions = <String>{
   '.jks',
@@ -167,19 +185,40 @@ Object? sanitizeJsonValue(
 String redactSecrets(String text) {
   var redacted = text;
   for (final (pattern, replacement) in _secretPatterns) {
-    redacted = redacted.replaceAllMapped(pattern, (match) {
-      if (!replacement.contains(r'$1')) {
-        return replacement;
-      }
-      var result = replacement;
-      if (match.groupCount >= 1) {
-        result = result.replaceAll(r'$1', match.group(1) ?? '');
-      }
-      return result;
+    redacted = _replace(redacted, pattern, (match) {
+      return replacement.contains(r'$1')
+          ? replacement.replaceAll(r'$1', match.group(1) ?? '')
+          : replacement;
     });
   }
-  return redacted;
+  return _replace(redacted, _namedSecret, (match) {
+    final value = match.group(2)!;
+    return value.length < _minSecretLiteral || _lowerCasePath.hasMatch(value)
+        ? match.group(0)!
+        : "${match.group(1)}'[REDACTED]'";
+  });
 }
+
+/// [lines] of one file with secrets redacted, as many lines as before.
+///
+/// Reads them together, because a key block spans lines and the formatter puts
+/// a long value on the line after its name.
+List<String> redactSecretLines(List<String> lines) =>
+    lines.isEmpty ? const [] : redactSecrets(lines.join('\n')).split('\n');
+
+/// Replaces every match, adding back the line breaks the replacement lost so
+/// that line numbers stay right.
+String _replace(
+  String text,
+  RegExp pattern,
+  String Function(Match match) replacement,
+) => text.replaceAllMapped(pattern, (match) {
+  final result = replacement(match);
+  final lost = _lineBreaks(match.group(0)!) - _lineBreaks(result);
+  return lost > 0 ? result + '\n' * lost : result;
+});
+
+int _lineBreaks(String text) => '\n'.allMatches(text).length;
 
 /// Validates and resolves [inputPath] inside [projectRoot].
 ///

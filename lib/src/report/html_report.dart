@@ -46,6 +46,10 @@ String renderHtml(
       if (atlas.meta.commit != null) 'commit': atlas.meta.commit,
       'dirty': atlas.meta.dirty,
       'repositoryUrl': ?safeRepoUrl,
+      if (atlas.meta.unreadFiles.isNotEmpty)
+        'unreadFiles': [
+          for (final file in atlas.meta.unreadFiles) file.toJson(),
+        ],
     },
     'map': shown.map,
     'code': shown.code,

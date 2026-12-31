@@ -14,7 +14,7 @@
   <a href="https://pub.dev/packages/flutter_atlas/score"><img src="https://img.shields.io/pub/dm/flutter_atlas?color=8B5CF6" alt="pub monthly downloads"></a>
   <a href="https://github.com/alisinaee/flutter_atlas"><img src="https://img.shields.io/github/stars/alisinaee/flutter_atlas?style=flat&color=8B5CF6" alt="GitHub stars"></a>
   <a href="https://github.com/alisinaee/flutter_atlas/actions/workflows/ci.yml"><img src="https://github.com/alisinaee/flutter_atlas/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <img src="https://img.shields.io/badge/dart-3.9%2B-38BDF8" alt="Dart 3.9+">
+  <img src="https://img.shields.io/badge/dart-3.11%2B-38BDF8" alt="Dart 3.11+">
   <a href="https://github.com/alisinaee/flutter_atlas/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="MIT license"></a>
   <a href="https://alisinaee.github.io/packages/"><img src="https://img.shields.io/badge/more%20packages-Ali%20Sinaee-0F172A?logo=dart&logoColor=38BDF8" alt="More Flutter & Dart packages by Ali Sinaee"></a>
 </p>
@@ -37,7 +37,7 @@ Join a large Flutter codebase and wonder which screens exist, how navigation flo
 
 ## Try it in 60 seconds
 
-Needs Dart SDK **3.9** or newer.
+Needs Dart SDK **3.11** or newer.
 
 ```bash
 dart pub global activate flutter_atlas

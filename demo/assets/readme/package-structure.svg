@@ -131,6 +131,6 @@
   <!-- Footer Banner -->
   <rect x="24" y="456" width="832" height="28" rx="8" fill="#141929" stroke="#2D3654" stroke-width="1"/>
   <text class="sans" x="440" y="474" text-anchor="middle" fill="#CBD5E1" font-size="10.1">
-    <tspan fill="#7DD3FC" font-weight="700">Dart ^3.9.0</tspan> · 8 deps: <tspan class="mono" fill="#E2E8F0" font-size="9.5">analyzer · args · crypto · dart_mcp · glob · path · xml · yaml</tspan> · Golden-verified pipeline
+    <tspan fill="#7DD3FC" font-weight="700">Dart ^3.11.0</tspan> · 8 deps: <tspan class="mono" fill="#E2E8F0" font-size="9.5">analyzer · args · crypto · dart_mcp · glob · path · xml · yaml</tspan> · Golden-verified pipeline
   </text>
 </svg>

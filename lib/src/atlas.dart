@@ -77,6 +77,30 @@ class Finding {
   };
 }
 
+/// A source file the scan could not read in full, so facts may be missing.
+class UnreadFile {
+  const UnreadFile(this.file, this.line, this.reason);
+
+  factory UnreadFile.fromJson(Map<String, Object?> json) => UnreadFile(
+    json['file']! as String,
+    json['line']! as int,
+    json['reason']! as String,
+  );
+
+  /// Path relative to the project root, with forward slashes.
+  final String file;
+
+  /// Line of the first error; 1 when the file could not be read at all.
+  final int line;
+  final String reason;
+
+  Map<String, Object?> toJson() => {
+    'file': file,
+    'line': line,
+    'reason': reason,
+  };
+}
+
 /// Facts about the scan itself.
 class AtlasMeta {
   const AtlasMeta({
@@ -88,6 +112,7 @@ class AtlasMeta {
     this.dirty = false,
     this.repositoryUrl,
     this.fileHashes = const {},
+    this.unreadFiles = const [],
   });
 
   factory AtlasMeta.fromJson(Map<String, Object?> json) => AtlasMeta(
@@ -100,6 +125,10 @@ class AtlasMeta {
     repositoryUrl: json['repositoryUrl'] as String?,
     fileHashes: (json['fileHashes'] as Map<String, Object?>? ?? const {})
         .cast(),
+    unreadFiles: [
+      for (final item in json['unreadFiles'] as List<Object?>? ?? const [])
+        UnreadFile.fromJson(item! as Map<String, Object?>),
+    ],
   );
 
   final String name;
@@ -117,6 +146,9 @@ class AtlasMeta {
   /// Content hash per scanned file, used to tell when the map is out of date.
   final Map<String, String> fileHashes;
 
+  /// Files that were not read in full; the `files` coverage counts them.
+  final List<UnreadFile> unreadFiles;
+
   Map<String, Object?> toJson() => {
     'name': name,
     'package': package,
@@ -126,6 +158,8 @@ class AtlasMeta {
     'dirty': dirty,
     if (repositoryUrl != null) 'repositoryUrl': repositoryUrl,
     'fileHashes': fileHashes,
+    if (unreadFiles.isNotEmpty)
+      'unreadFiles': [for (final file in unreadFiles) file.toJson()],
   };
 }
 

@@ -12,6 +12,7 @@ import '../project/project_problem.dart';
 import '../project/project_validator.dart';
 import '../scan/atlas_config.dart';
 import '../scan/atlas_exception.dart';
+import '../scan/saved_map.dart';
 import 'atlas_index.dart';
 import 'safety.dart';
 import 'staleness.dart';
@@ -79,7 +80,9 @@ Map<String, Object?> validateProjectLayer({
       ],
     },
     'problems',
-    stale: isMapStaleForFiles(atlas, projectRoot, const <String>[]),
+    stale:
+        isMapStaleForFiles(atlas, projectRoot, const <String>[]) ||
+        hasUnscannedFiles(atlas, projectRoot),
   );
 }
 
