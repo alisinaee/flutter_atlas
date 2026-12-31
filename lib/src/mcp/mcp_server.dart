@@ -401,7 +401,7 @@ final class FlutterAtlasMcpServer extends MCPServer with ToolsSupport {
         name: 'impact_of_file',
         description:
             'Compute direct and transitive reverse-import dependents (users) '
-            'of a file, plus affected screens and state holders. '
+            'of a file, plus affected screens and state holders, nearest first. '
             '$_untrustedDataNotice',
         inputSchema: ObjectSchema(
           required: const <String>['file'],
@@ -413,7 +413,7 @@ final class FlutterAtlasMcpServer extends MCPServer with ToolsSupport {
               maximum: 50,
             ),
             'limit': Schema.int(
-              description: 'Maximum users to return (1-200, default 100).',
+              description: 'Maximum users to return (1-200, default 30).',
               minimum: 1,
               maximum: 200,
             ),
@@ -429,7 +429,7 @@ final class FlutterAtlasMcpServer extends MCPServer with ToolsSupport {
         return _requireIndex().impactOfFile(
           file: args['file'] as String,
           maxDepth: (args['maxDepth'] as num?)?.toInt() ?? 20,
-          limit: (args['limit'] as num?)?.toInt() ?? 100,
+          limit: (args['limit'] as num?)?.toInt() ?? 30,
           cursor: args['cursor'] as String?,
         );
       }),

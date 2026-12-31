@@ -123,12 +123,14 @@ typedef _Value = ({String verb, Text url, Set<AstNode> needs});
 
 /// Scans the project for outbound API calls.
 ///
-/// [claimed] collects the nodes the requests are reported at.
+/// [claimed] collects the nodes the requests are reported at, [sites] the
+/// request each of them stands for.
 Map<ApiSiteKey, ApiCall> extractApiCalls(
   SymbolIndex index,
   Analysis analysis, {
   AdapterMatcher? adapters,
   Set<AstNode>? claimed,
+  Map<AstNode, ApiSiteKey>? sites,
 }) {
   final matcher = adapters ?? AdapterMatcher(analysis);
   final calls = <ApiSiteKey, ApiCall>{};
@@ -208,6 +210,7 @@ Map<ApiSiteKey, ApiCall> extractApiCalls(
       if (calls[key]!.url == url.text && calls[key]!.verb == verb) return;
       key = (key.$1, '${key.$2} ', line);
     }
+    sites?[site] = key;
     calls[key] = ApiCall(
       verb: verb,
       url: url.text,

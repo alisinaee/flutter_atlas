@@ -272,6 +272,15 @@ Gemessen an handgeschriebenen Antwortschlüsseln aus dem Quellcode („gefunden�
 | Gespeicherte Daten | 81% | 94% | 98% | 89% |
 | Dialoge und Meldungen | 83% | 73% | 89% | 99% |
 
+Danach folgte ein zweiter Blindtest mit 5 weiteren Apps, die Screens auf eigene Weise öffnen (LocalSend, Namida, ServerBox, Open Food Facts, Thunder). Der Antwortschlüssel entstand vor dem ersten Scan aus einer Zufallsstichprobe von Stellen in jeder App. Er misst daher nur, was gefunden wird:
+
+| Kategorie | Erster Scan (gefunden) | Nach Korrekturen (gefunden) |
+| --- | :---: | :---: |
+| Screen-Verknüpfungen | 44% (26 von 59) | 88% (52 von 59) |
+| State | 76% (45 von 59) | 100% (59 von 59) |
+
+Nach den Korrekturen wurden 60 zufällige Screen-Verknüpfungen von Hand geprüft: 58 waren richtig, 2 nennen den Lade-Screen, der vor dem eigentlichen Screen erscheint. In einer App sind 4 weitere falsche bekannt. Was fehlt, steht in [`benchmark/README.md`](https://github.com/alisinaee/flutter_atlas/blob/main/benchmark/README.md). Wenn deine App Screens auf eine Weise öffnet, die die Karte nicht erkennt, [sag uns Bescheid](https://github.com/alisinaee/flutter_atlas/issues/new?template=missed.yml).
+
 Die 3 Apps waren bei der ersten Messung unbekannt (Screens 67% gefunden, Screen-Verknüpfungen 27% gefunden). Danach wurden Fehler behoben, daher sind sie kein Blindtest mehr. Gespeicherte Daten waren 93% korrekt, bevor HydratedBloc unterstützt wurde (12 neu gefundene HydratedBloc-Stellen in einer App fehlen im älteren Antwortschlüssel).
 
 ## Modell für Datenschutz und Belege

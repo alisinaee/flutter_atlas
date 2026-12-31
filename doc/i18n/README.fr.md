@@ -272,6 +272,15 @@ Mesurée par rapport à des corrigés écrits à la main à partir du code sourc
 | Données enregistrées | 81% | 94% | 98% | 89% |
 | Boîtes de dialogue et messages | 83% | 73% | 89% | 99% |
 
+Ensuite, un second test à l’aveugle sur 5 autres apps qui ouvrent leurs pages à leur manière (LocalSend, Namida, ServerBox, Open Food Facts, Thunder). Le corrigé a été écrit avant la première analyse, à partir d’un échantillon aléatoire d’endroits dans chaque app ; il ne mesure donc que ce qui est trouvé :
+
+| Catégorie | Première analyse (trouvé) | Après corrections (trouvé) |
+| --- | :---: | :---: |
+| Liens de page | 44% (26 sur 59) | 88% (52 sur 59) |
+| État | 76% (45 sur 59) | 100% (59 sur 59) |
+
+Après les corrections, 60 liens de page pris au hasard ont été relus à la main : 58 étaient corrects et 2 nomment la page de chargement affichée avant la vraie page. On connaît 4 autres liens faux dans une app. Ce qui manque est listé dans [`benchmark/README.md`](https://github.com/alisinaee/flutter_atlas/blob/main/benchmark/README.md). Si votre app ouvre des pages d’une façon que la carte ne voit pas, [dites-le-nous](https://github.com/alisinaee/flutter_atlas/issues/new?template=missed.yml).
+
 Les 3 apps étaient inconnues lors de la première mesure (écrans 67 %, liens de page 27 % trouvés) ; des corrections ont été faites depuis, elles ne constituent donc plus un test à l’aveugle. Les données enregistrées étaient correctes à 93 % avant la prise en charge de HydratedBloc (12 emplacements HydratedBloc nouvellement trouvés dans une app sont absents de son ancien corrigé).
 
 ## Modèle de confidentialité et de preuves

@@ -1,0 +1,118 @@
+{
+ "nav": [
+  {
+   "to": "HttpLogsPage",
+   "f": "lib/pages/debug/debug_page.dart",
+   "l": 77
+  },
+  {
+   "to": "RefenaTracingPage",
+   "f": "lib/pages/debug/debug_page.dart",
+   "l": 82
+  },
+  {
+   "to": "VerifyPage",
+   "f": "lib/pages/receive_page.dart",
+   "l": 224
+  },
+  {
+   "to": "VerifyPage",
+   "f": "lib/pages/send_page.dart",
+   "l": 150
+  },
+  {
+   "to": "DeviceDetailsPage",
+   "f": "lib/pages/tabs/send_tab.dart",
+   "l": 228
+  },
+  {
+   "to": "NetworkInterfacesPage",
+   "f": "lib/pages/tabs/settings_tab.dart",
+   "l": 472
+  },
+  {
+   "to": "DonationPage",
+   "f": "lib/pages/tabs/settings_tab.dart",
+   "l": 555
+  },
+  {
+   "to": "SendPage",
+   "f": "lib/provider/network/send_provider.dart",
+   "l": 156
+  },
+  {
+   "to": "ProgressPage",
+   "f": "lib/provider/network/server/controller/receive_controller.dart",
+   "l": 211
+  },
+  {
+   "to": "HomePage",
+   "f": "lib/provider/network/server/controller/receive_controller.dart",
+   "l": 432
+  },
+  {
+   "to": "ReceivePage",
+   "f": "lib/provider/network/webrtc/webrtc_receiver.dart",
+   "l": 134
+  }
+ ],
+ "state": [
+  {
+   "id": "FileTransferNotifier"
+  },
+  {
+   "id": "PurchaseService"
+  },
+  {
+   "id": "SecurityService"
+  },
+  {
+   "id": "ReceiveHistoryService"
+  },
+  {
+   "id": "LastDevicesService"
+  },
+  {
+   "id": "SettingsService"
+  },
+  {
+   "id": "FavoritesService"
+  },
+  {
+   "id": "LocalIpService"
+  },
+  {
+   "id": "ServerService"
+  },
+  {
+   "id": "SendNotifier"
+  },
+  {
+   "id": "WebRTCReceiveService"
+  },
+  {
+   "id": "NearbyDevicesService"
+  },
+  {
+   "id": "SelectedReceivingFilesNotifier"
+  },
+  {
+   "id": "SignalingService"
+  },
+  {
+   "id": "DiscoveryLogger"
+  },
+  {
+   "id": "SelectedSendingFilesNotifier"
+  },
+  {
+   "id": "HttpLogsService"
+  },
+  {
+   "id": "HomePageController"
+  },
+  {
+   "id": "SettingsTabController"
+  }
+ ]
+}

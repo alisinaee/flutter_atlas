@@ -5,6 +5,7 @@ library;
 import 'hubs.dart';
 import 'steps.dart';
 import 'api_calls.dart';
+import 'api_uses.dart';
 import 'coverage.dart';
 import 'findings.dart';
 import 'models.dart';
@@ -92,6 +93,7 @@ class ProjectMapData {
     required this.reactions,
     required this.observerCount,
     required this.apiCalls,
+    this.apiUses = const {},
     required this.storageOps,
     required this.models,
     required this.totalModelCount,
@@ -133,6 +135,9 @@ class ProjectMapData {
   final Map<String, List<StateUiReaction>> reactions;
   final int observerCount;
   final List<ApiCall> apiCalls;
+
+  /// What starts each request, for those that something else calls.
+  final Map<ApiCall, List<ApiUse>> apiUses;
   final List<StorageOp> storageOps;
   final List<DataModel> models;
   final int totalModelCount;

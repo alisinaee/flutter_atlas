@@ -11,6 +11,7 @@ import 'actions.dart';
 import 'hubs.dart';
 import 'steps.dart';
 import 'nav_calls.dart';
+import 'page_openers.dart';
 import 'routes/route_table.dart';
 import 'state_holders.dart';
 import 'symbol_index.dart';
@@ -30,6 +31,9 @@ class ScreenEntry {
   String? argumentType;
 }
 
+/// A place that opens a page through a shared helper.
+typedef NavUse = ({String file, int line, String cls});
+
 /// A resolved navigation edge between two screens.
 class NavEdge {
   const NavEdge({
@@ -44,7 +48,11 @@ class NavEdge {
     this.callbackOn,
     this.condition,
     this.via,
+    this.by = const [],
   });
+
+  /// Where this screen calls the shared helper the link is written in.
+  final List<NavUse> by;
 
   final String fromScreen;
   final String toScreen;
@@ -84,7 +92,11 @@ class ExternalNav {
     required this.file,
     required this.line,
     this.condition,
+    this.by = const [],
   });
+
+  /// The callers of the shared helper the link is written in.
+  final List<NavUse> by;
 
   final String toScreen;
   final String file;
@@ -96,7 +108,15 @@ class ExternalNav {
 
 /// A self-navigation call (a screen opening another instance of itself).
 class SelfNav {
-  const SelfNav({required this.screen, required this.file, required this.line});
+  const SelfNav({
+    required this.screen,
+    required this.file,
+    required this.line,
+    this.by = const [],
+  });
+
+  /// Where the screen calls the shared helper the link is written in.
+  final List<NavUse> by;
 
   final String screen;
   final String file;
@@ -119,7 +139,11 @@ class NavigationAnalysis {
     this.steps = const {},
     this.screenHolders = const {},
     this.hubs = const [],
+    this.popups = const [],
   });
+
+  /// Pop-ups shown by the project's own navigator.
+  final List<Popup> popups;
 
   /// Functions that choose between pages by a value.
   final List<Hub> hubs;
@@ -194,6 +218,8 @@ NavigationAnalysis analyzeNavigation({
   final selfNavs = <(String, int, String), SelfNav>{};
   final unresolved = <(String, int), UnresolvedNav>{};
   final resolvedSites = <(String, int)>{};
+  // Links written in a top-level function, which belongs to no screen.
+  final helperSites = <(String, int)>{};
 
   final sites = [
     for (final start in table.starts)
@@ -225,6 +251,7 @@ NavigationAnalysis analyzeNavigation({
     resolvedSites.add((file, line));
     final function = analysis.project.enclosingFunction(site.at);
     final holder = function?.owner?.id;
+    if (function != null && holder == null) helperSites.add((file, line));
     // The taps that lead into the method, when some are known.
     final taps = [
       for (final a in actions.reaching[function?.node] ?? const <UserAction>[])
@@ -245,27 +272,51 @@ NavigationAnalysis analyzeNavigation({
     final via =
         site.via ??
         (inHolder ? '${widget.split('__').first}.${function!.name}' : null);
-    final callbackOn = _callbackOn(analysis, site.at);
+    final ownCallback = callbackOn(analysis, site.at);
+    final uses = <NavUse, AstNode>{
+      for (final at
+          in navigation.helperUses[function?.node] ?? const <AstNode>[])
+        (
+          file: analysis.project.unitOf(at).path,
+          line: analysis.project.lineOf(at),
+          cls: _ownerName(analysis, index, at),
+        ): at,
+    };
     for (final target in targets) {
-      if (owners.isEmpty) {
+      // Callers in no known screen, such as a sheet, are still told.
+      final elsewhere = [
+        for (final use in uses.keys)
+          if (owner[use.cls]?.isEmpty ?? true) use,
+      ];
+      if (owners.isEmpty || elsewhere.isNotEmpty) {
         external[(target, line, file)] = ExternalNav(
           toScreen: target,
           file: file,
           line: line,
           condition: site.condition,
+          by: elsewhere,
         );
       }
       for (final from in owners) {
+        final by = [
+          for (final use in uses.keys)
+            if (owner[use.cls]?.contains(from) ?? false) use,
+        ];
         if (from == target) {
           selfNavs[(target, line, file)] = SelfNav(
             screen: target,
             file: file,
             line: line,
+            by: by,
           );
           continue;
         }
         final tap = inHolder ? tappedScreens[from] : null;
         final tapOn = tap == null ? null : callbackLabel(tap.callback!);
+        // Told by the control that calls the helper, when only one does.
+        final useOn = by.length == 1
+            ? callbackOn(analysis, uses[by.single]!)
+            : null;
         edges[(from, target, line, file)] = NavEdge(
           fromScreen: from,
           toScreen: target,
@@ -275,10 +326,13 @@ NavigationAnalysis analyzeNavigation({
           file: file,
           how: site.how,
           argument: site.argument,
-          label: tap == null
-              ? findButtonLabel(index, widget, line, callbackOn)
-              : controlText(tap.callback!),
-          callbackOn: tapOn ?? callbackOn,
+          label: tap != null
+              ? controlText(tap.callback!)
+              : by.length == 1
+              ? findButtonLabel(index, by.single.cls, by.single.line, useOn)
+              : findButtonLabel(index, widget, line, ownCallback),
+          callbackOn: tapOn ?? useOn ?? ownCallback,
+          by: by,
           condition: findEnclosingBranch(site.at).ifCondition,
         );
       }
@@ -306,7 +360,7 @@ NavigationAnalysis analyzeNavigation({
     );
   }
 
-  final hubs = findHubs(
+  final (:hubs, :unread) = findHubs(
     analysis: analysis,
     index: index,
     table: table,
@@ -316,16 +370,31 @@ NavigationAnalysis analyzeNavigation({
     holderScreens: holderScreens,
     screens: screens.keys.toSet(),
   );
+  for (final call in unread) {
+    final file = analysis.project.unitOf(call).path;
+    final line = analysis.project.lineOf(call);
+    if (resolvedSites.contains((file, line))) continue;
+    final source = call.toSource();
+    unresolved[(file, line)] = UnresolvedNav(
+      widget: _ownerName(analysis, index, call),
+      line: line,
+      file: file,
+      expression: source.length > 80 ? source.substring(0, 80) : source,
+    );
+  }
   // A hub stands for its navigations: only a link written in the screen itself
   // stays an edge.
   final routed = {for (final hub in hubs) ...hub.sites};
   external.removeWhere((key, _) => routed.contains((key.$3, key.$2)));
-  edges.removeWhere(
-    (key, edge) => edge.via != null && routed.contains((key.$4, key.$3)),
-  );
+  edges.removeWhere((key, edge) {
+    final place = (key.$4, key.$3);
+    return routed.contains(place) &&
+        (edge.via != null || helperSites.contains(place));
+  });
 
   return NavigationAnalysis(
     hubs: hubs,
+    popups: navigation.popups,
     screens: screens,
     screenWidgets: down,
     widgetOwners: owner,
@@ -418,7 +487,7 @@ String _ownerName(Analysis analysis, SymbolIndex index, AstNode at) {
 }
 
 /// `Widget.onTap` for code written inside that callback argument.
-String? _callbackOn(Analysis analysis, AstNode at) {
+String? callbackOn(Analysis analysis, AstNode at) {
   for (AstNode? node = at; node != null; node = node.parent) {
     if (node is! NamedArgument) continue;
     final label = node.name.lexeme;

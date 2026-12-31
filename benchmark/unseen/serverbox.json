@@ -1,0 +1,86 @@
+{
+ "nav": [
+  {
+   "to": "BmcDrivesPage",
+   "f": "lib/view/page/bmc/panel.dart",
+   "l": 188
+  },
+  {
+   "to": "SettingsPage",
+   "f": "lib/view/page/home/settings.dart",
+   "l": 80
+  },
+  {
+   "to": "BmcTargetEditPage",
+   "f": "lib/view/page/server/add_menu.dart",
+   "l": 64
+  },
+  {
+   "to": "TailscaleAccountEditPage",
+   "f": "lib/view/page/server/edit/route_guidance.dart",
+   "l": 456
+  },
+  {
+   "to": "UptimerDetailPage",
+   "f": "lib/view/page/server/tab/utils.dart",
+   "l": 47
+  },
+  {
+   "to": "BmcLogsPage",
+   "f": "lib/view/page/server/tab/utils.dart",
+   "l": 114
+  },
+  {
+   "to": "ServerDetailPage",
+   "f": "lib/view/page/server/tab/utils.dart",
+   "l": 291
+  },
+  {
+   "to": "ServerEditPage",
+   "f": "lib/view/page/server/widget/server_share.dart",
+   "l": 220
+  },
+  {
+   "to": "SnippetBatchRunPage",
+   "f": "lib/view/page/snippet/batch_run.dart",
+   "l": 65
+  },
+  {
+   "to": "ServerFilePage",
+   "f": "lib/view/page/ssh/page/virtual_key.dart",
+   "l": 143
+  }
+ ],
+ "state": [
+  {
+   "id": "_BmcTargetEditNotifier"
+  },
+  {
+   "id": "_FileBrowserNotifier"
+  },
+  {
+   "id": "_PrivateKeyGenerateNotifier"
+  },
+  {
+   "id": "_ProfilesEditingNotifier"
+  },
+  {
+   "id": "_RecorderChordNotifier"
+  },
+  {
+   "id": "_VirtGuestUiNotifier"
+  },
+  {
+   "id": "_DevicesNotifier"
+  },
+  {
+   "id": "_WsQuickOpenQueryNotifier"
+  },
+  {
+   "id": "_ServerPickerNotifier"
+  },
+  {
+   "id": "_SingleTagCurrentNotifier"
+  }
+ ]
+}

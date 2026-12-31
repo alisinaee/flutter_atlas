@@ -272,6 +272,15 @@ Future<void> main() async {
 | 已保存的数据 | 81% | 94% | 98% | 89% |
 | 对话框与消息 | 83% | 73% | 89% | 99% |
 
+随后又对另外 5 个以各自方式打开页面的应用（LocalSend, Namida, ServerBox, Open Food Facts, Thunder）做了第二次盲测。标准答案在首次扫描之前写成，取自每个应用中随机抽取的位置，因此只衡量“已找到”的比例：
+
+| 类别 | 首次扫描（已找到） | 修复后（已找到） |
+| --- | :---: | :---: |
+| 页面链接 | 44%（59 个中的 26 个） | 88%（59 个中的 52 个） |
+| 状态 | 76%（59 个中的 45 个） | 100%（59 个中的 59 个） |
+
+修复后，人工核对了 60 个随机抽取的页面链接：58 个正确，2 个指向真实页面之前显示的加载页。另外已知某个应用中还有 4 个错误链接。未找到的内容列在 [`benchmark/README.md`](https://github.com/alisinaee/flutter_atlas/blob/main/benchmark/README.md) 中。如果你的应用打开页面的方式地图无法识别，请[告诉我们](https://github.com/alisinaee/flutter_atlas/issues/new?template=missed.yml)。
+
 这 3 个应用在首次测量时是未见过的测试集（页面 67%，页面链接 27% 已找到）；此后进行了修复，因此它们已不再是盲测。在支持 HydratedBloc 之前，已保存的数据正确率为 93%（某个应用中新找到的 12 个 HydratedBloc 位置不在其较早的标准答案中）。
 
 ## 隐私与证据模型

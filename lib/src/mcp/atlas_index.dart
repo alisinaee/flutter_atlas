@@ -22,6 +22,13 @@ const int maxResponseChars = 20000;
 /// Target upper bound leaving headroom for envelope fields when packing lists.
 const int _targetPackedChars = 19400;
 
+/// Languages listed with their number of texts; the total is always given.
+const int _maxIncompleteLanguages = 5;
+
+/// Screens and state holders listed as affected by a file, the nearest first.
+/// Import cycles connect most of a large app, so the far ones say little.
+const int _maxAffected = 15;
+
 /// Files listed as not read in full; the total is always given.
 const int _maxUnreadFiles = 20;
 
@@ -90,6 +97,9 @@ class AtlasIndex {
   final Map<String, List<Map<String, Object?>>> _reactiveListeners =
       <String, List<Map<String, Object?>>>{};
   final List<Map<String, Object?>> _apiCalls = <Map<String, Object?>>[];
+
+  /// What starts each request, by its id.
+  final Map<Object?, List<Map<String, Object?>>> _apiUses = {};
   final List<Map<String, Object?>> _storageCalls = <Map<String, Object?>>[];
   final List<Map<String, Object?>> _models = <Map<String, Object?>>[];
   final List<Map<String, Object?>> _overlays = <Map<String, Object?>>[];
@@ -186,6 +196,7 @@ class AtlasIndex {
         'toScreen': readString(rawExt, 'b') ?? '',
         'file': file,
         if (readInt(rawExt, 'l') != null) 'line': readInt(rawExt, 'l'),
+        ...expandCallers(rawExt),
       });
     }
 
@@ -197,6 +208,7 @@ class AtlasIndex {
         'toScreen': readString(rawSelf, 'b') ?? '',
         'file': file,
         if (readInt(rawSelf, 'l') != null) 'line': readInt(rawSelf, 'l'),
+        ...expandCallers(rawSelf),
       });
     }
 
@@ -262,6 +274,7 @@ class AtlasIndex {
           ? '$baseId ($file:${line ?? 0})'
           : baseId;
       _apiCalls.add(expandApiCall(rawApi, id: id, area: _fileArea[file]));
+      _apiUses[id] = expandApiUses(rawApi);
     }
 
     for (final rawStore in readMapList(view.map, 'store')) {
@@ -454,7 +467,7 @@ class AtlasIndex {
       'layers': layers,
       if (view.map['has'] != null)
         'platforms': sanitizeJsonValue(view.map['has']),
-      if (view.map['i18n'] != null) 'i18n': sanitizeJsonValue(view.map['i18n']),
+      'i18n': ?_translationSummary(),
       'coverage': _expandCoverage(),
       if (!view.isEmpty)
         'projectLayer': <String, Object?>{
@@ -466,6 +479,33 @@ class AtlasIndex {
     };
 
     return _enforceBudgetOnMap(response);
+  }
+
+  /// The languages, and only those with the most missing texts in detail.
+  Map<String, Object?>? _translationSummary() {
+    final raw = view.map['i18n'];
+    if (raw is! Map) return null;
+    final i18n = raw.cast<String, Object?>();
+    final total = readInt(i18n, 'total') ?? 0;
+    final languages = readMapList(i18n, 'langs');
+    int count(Map<String, Object?> language) => readInt(language, 'n') ?? 0;
+    final incomplete = [
+      for (final language in languages)
+        if (count(language) < total) language,
+    ]..sort((a, b) => count(a).compareTo(count(b)));
+    return <String, Object?>{
+      'texts': total,
+      'languages': [for (final l in languages) ?readString(l, 'c')],
+      'incompleteCount': incomplete.length,
+      if (incomplete.isNotEmpty)
+        'mostIncomplete': <Map<String, Object?>>[
+          for (final language in incomplete.take(_maxIncompleteLanguages))
+            <String, Object?>{
+              'language': readString(language, 'c') ?? '',
+              'translated': count(language),
+            },
+        ],
+    };
   }
 
   /// Whether [files] (all scanned files when empty) changed since the scan, or
@@ -1092,11 +1132,12 @@ class AtlasIndex {
     });
   }
 
-  /// Computes direct and transitive reverse-import users of [file].
+  /// Computes direct and transitive reverse-import users of [file], the nearest
+  /// first.
   Map<String, Object?> impactOfFile({
     required String file,
     int maxDepth = 20,
-    int limit = 100,
+    int limit = 30,
     String? cursor,
   }) {
     final safePath = resolveSafeProjectPath(
@@ -1170,8 +1211,12 @@ class AtlasIndex {
         'directUsersCount': directCount,
         'transitiveUsersCount': transitiveCount,
         'totalUsersCount': users.length,
-        'affectedScreens': affectedScreens.toList()..sort(),
-        'affectedStateHolders': affectedStateHolders.toList()..sort(),
+        'affectedScreens': affectedScreens.take(_maxAffected).toList(),
+        'affectedScreensCount': affectedScreens.length,
+        'affectedStateHolders': affectedStateHolders
+            .take(_maxAffected)
+            .toList(),
+        'affectedStateHoldersCount': affectedStateHolders.length,
         'users': page,
         'truncated': truncated,
         'nextCursor': ?nextCursor,
@@ -1575,15 +1620,23 @@ class AtlasIndex {
     return const <String, Object?>{};
   }
 
+  /// The state holder with this class name or provider name.
+  Map<String, Object?>? _stateHolderCalled(String name) {
+    for (final holder in _stateHolders) {
+      if (holder['name'] == name || holder['provider'] == name) return holder;
+    }
+    return null;
+  }
+
   List<String> _detectTraceKinds(String target) {
     final matched = <String>[];
     if (_screens.any((s) => s['id'] == target)) {
       matched.add('screen');
     }
-    if (_stateHolders.any((g) => g['name'] == target)) {
+    if (_stateHolderCalled(target) != null) {
       matched.add('state');
     }
-    if (_matchesAnyApi(target)) {
+    if (_apisCalled(target).isNotEmpty) {
       matched.add('api');
     }
     if (_triggers.any((t) => t['widget'] == target) ||
@@ -1597,13 +1650,6 @@ class AtlasIndex {
     return matched.isEmpty
         ? const <String>['screen', 'widget', 'state', 'api']
         : matched;
-  }
-
-  bool _matchesAnyApi(String target) {
-    for (final api in _apiCalls) {
-      if (_apiMatchesTarget(api, target)) return true;
-    }
-    return false;
   }
 
   bool _apiMatchesTarget(Map<String, Object?> api, String target) {
@@ -1620,6 +1666,19 @@ class AtlasIndex {
         '$cls.$method' == target ||
         method == target ||
         (line != null && '$file:$line' == target);
+  }
+
+  /// The requests [target] names, or else those whose address contains it.
+  List<Map<String, Object?>> _apisCalled(String target) {
+    final named = [
+      for (final api in _apiCalls)
+        if (_apiMatchesTarget(api, target)) api,
+    ];
+    if (named.isNotEmpty || !target.contains('/')) return named;
+    return [
+      for (final api in _apiCalls)
+        if ((api['id'] as String? ?? '').contains(target)) api,
+    ];
   }
 
   void _traceFromScreen(
@@ -1748,10 +1807,14 @@ class AtlasIndex {
     required List<Map<String, Object?>> backwardFlows,
     required Set<String> involvedFiles,
   }) {
-    final holder = _stateHolders.firstWhere(
-      (g) => g['name'] == stateHolderName,
-      orElse: () => const <String, Object?>{},
-    );
+    final holder =
+        _stateHolderCalled(stateHolderName) ?? const <String, Object?>{};
+    // Screens and triggers name a Riverpod holder by its provider.
+    final names = <Object?>{
+      stateHolderName,
+      ?holder['name'],
+      ?holder['provider'],
+    };
     if (holder.isNotEmpty) {
       final f = holder['file'] as String? ?? '';
       if (f.isNotEmpty) involvedFiles.add(f);
@@ -1759,7 +1822,7 @@ class AtlasIndex {
 
     if (includeForward) {
       for (final trig in _triggers) {
-        if (trig['stateHolder'] == stateHolderName) {
+        if (names.contains(trig['stateHolder'])) {
           _collectFilesFromMap(trig, involvedFiles);
           forwardFlows.add(<String, Object?>{
             'kind': 'state_to_effects',
@@ -1789,7 +1852,7 @@ class AtlasIndex {
 
     if (includeBackward) {
       for (final trig in _triggers) {
-        if (trig['stateHolder'] == stateHolderName) {
+        if (names.contains(trig['stateHolder'])) {
           _collectFilesFromMap(trig, involvedFiles);
           backwardFlows.add(<String, Object?>{
             'kind': 'triggered_by_ui',
@@ -1806,7 +1869,7 @@ class AtlasIndex {
       }
       for (final screen in _screens) {
         final logic = screen['stateHolders'] as List<String>?;
-        if (logic != null && logic.contains(stateHolderName)) {
+        if (logic != null && logic.any(names.contains)) {
           final f = screen['file'] as String? ?? '';
           if (f.isNotEmpty) involvedFiles.add(f);
           backwardFlows.add(<String, Object?>{
@@ -1829,9 +1892,7 @@ class AtlasIndex {
     required List<Map<String, Object?>> backwardFlows,
     required Set<String> involvedFiles,
   }) {
-    final matchingApis = _apiCalls
-        .where((a) => _apiMatchesTarget(a, target))
-        .toList();
+    final matchingApis = _apisCalled(target);
 
     if (includeForward) {
       for (final api in matchingApis) {
@@ -1849,9 +1910,14 @@ class AtlasIndex {
     }
 
     if (includeBackward) {
+      final names = {
+        target,
+        for (final api in matchingApis) '${api['verb']} ${api['url']}',
+      };
       for (final trig in _triggers) {
         final trace = trig['trace'];
-        if (trace is Map<String, Object?> && _traceReachesApi(trace, target)) {
+        if (trace is Map<String, Object?> &&
+            names.any((name) => _traceReachesApi(trace, name))) {
           _collectFilesFromMap(trig, involvedFiles);
           backwardFlows.add(<String, Object?>{
             'kind': 'ui_to_api',
@@ -1868,7 +1934,54 @@ class AtlasIndex {
           });
         }
       }
+      final traced = {for (final flow in backwardFlows) flow['stateHolder']};
+      for (final api in matchingApis) {
+        backwardFlows.addAll(_startsOf(api, traced, involvedFiles));
+      }
     }
+  }
+
+  /// What starts the request [api], and the screens it is on. State holders in
+  /// [traced] are left out: their buttons are listed already.
+  Iterable<Map<String, Object?>> _startsOf(
+    Map<String, Object?> api,
+    Set<Object?> traced,
+    Set<String> involvedFiles,
+  ) sync* {
+    for (final use in _apiUses[api['id']] ?? const <Map<String, Object?>>[]) {
+      final startedIn = use['startedIn']! as String;
+      if (traced.contains(startedIn)) continue;
+      involvedFiles.add(use['file']! as String);
+      final screens = _screensWith(startedIn);
+      yield <String, Object?>{
+        'kind': 'starts_request',
+        'api': api['id'],
+        ...use,
+        if (screens.isNotEmpty)
+          'screens': screens.take(_maxScreensPerStart).toList(),
+        if (screens.length > _maxScreensPerStart)
+          'screensCount': screens.length,
+      };
+    }
+  }
+
+  static const int _maxScreensPerStart = 6;
+
+  /// The screens that show the widget, or use the state holder, named [name].
+  List<String> _screensWith(String name) {
+    final provider = _stateHolderCalled(name)?['provider'];
+    final names = {name, '${name}Provider', ?provider};
+    return [
+      for (final screen in _screens)
+        if (names.contains(screen['id']) ||
+            ((screen['widgets'] as List<String>?) ?? const <String>[]).any(
+              names.contains,
+            ) ||
+            ((screen['stateHolders'] as List<String>?) ?? const <String>[]).any(
+              names.contains,
+            ))
+          screen['id']! as String,
+    ];
   }
 
   /// Where the model named by [type] (also `List<Order>?`) is declared and

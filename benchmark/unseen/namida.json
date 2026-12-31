@@ -1,0 +1,96 @@
+{
+ "nav": [
+  {
+   "to": "YourYearPage",
+   "f": "lib/controller/screenshots_driver.dart",
+   "l": 678
+  },
+  {
+   "to": "SmartPlaylistTracksPage",
+   "f": "lib/controller/screenshots_driver.dart",
+   "l": 686
+  },
+  {
+   "to": "HistoryTracksPage",
+   "f": "lib/core/functions.dart",
+   "l": 187
+  },
+  {
+   "to": "SmartPlaylistTracksPage",
+   "f": "lib/ui/pages/playlists_page.dart",
+   "l": 763
+  },
+  {
+   "to": "ArtistSearchResultsPage",
+   "f": "lib/ui/pages/search_page.dart",
+   "l": 733
+  },
+  {
+   "to": "_MoodsTagsTracksPage",
+   "f": "lib/ui/pages/subpages/moods_tags_tracks_subpage.dart",
+   "l": 28
+  },
+  {
+   "to": "SettingsSubPage",
+   "f": "lib/ui/widgets/settings/youtube_settings.dart",
+   "l": 372
+  },
+  {
+   "to": "YourYearPage",
+   "f": "lib/ui/widgets/stats.dart",
+   "l": 506
+  },
+  {
+   "to": "YTChannelSubpage",
+   "f": "lib/youtube/widgets/yt_comment_card.dart",
+   "l": 130
+  },
+  {
+   "to": "YTHostedPlaylistSubpage",
+   "f": "lib/youtube/widgets/yt_playlist_card.dart",
+   "l": 152
+  },
+  {
+   "to": "YTHostedPlaylistSubpage",
+   "f": "lib/youtube/widgets/yt_playlist_card.dart",
+   "l": 156
+  },
+  {
+   "to": "YTPlaylistDownloadPage",
+   "f": "lib/youtube/yt_utils.dart",
+   "l": 338
+  }
+ ],
+ "state": [
+  {
+   "id": "SmartPlaylistWrapper"
+  },
+  {
+   "id": "_MapPaintState"
+  },
+  {
+   "id": "ArtworkBlurSources"
+  },
+  {
+   "id": "_TickNotifier"
+  },
+  {
+   "id": "_AmbientScene"
+  },
+  {
+   "id": "_VisualizerDriver"
+  },
+  {
+   "id": "_JellySwarm"
+  },
+  {
+   "id": "_JellySceneDriver"
+  },
+  {
+   "id": "_WaveformJelly"
+  },
+  {
+   "id": "_ImageLevels"
+  }
+ ]
+}

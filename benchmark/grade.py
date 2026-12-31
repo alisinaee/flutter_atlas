@@ -9,19 +9,24 @@ key, scan = json.load(open(args[0])), json.load(open(args[1]))
 scan = scan.get('map', scan)
 scope = set(key['files']) if key.get('files') else None
 inside = lambda x: scope is None or x['f'] in scope
+# A shared helper is one entry that lists its callers; a key may name either place.
+places = lambda x: [x, *x.get('by', [])]
 near = lambda a, b, d: a['f'] == b['f'] and abs(a['l'] - b['l']) <= d
-nav = list({(e['b'], e['f'], e['l']): e for k in ('edges', 'ext', 'selfl') for e in scan.get(k, [])}.values())
+links = {}  # one per page and line, whatever screens it is reached from
+for e in (e for k in ('edges', 'ext', 'selfl') for e in scan.get(k, [])):
+    link = links.setdefault((e['b'], e['f'], e['l']), {**e, 'by': []})
+    link['by'] += e.get('by', [])
+nav = list(links.values())
 nav += [o for h in scan.get('hubs', []) for o in h['opens']]  # pages picked by a value
 unresolved = scan.get('unres', [])
 
 CHECKS = {
     'screens': (scan.get('screens', []), lambda t, f: t['id'] == f['id'].split('__')[0]),
-    'nav': (nav, lambda t, f: near(t, f, 4) and t['to'] == f['b'].split('__')[0]),
+    'nav': (nav, lambda t, f: any(near(t, x, 4) for x in places(f)) and t['to'] == f['b'].split('__')[0]),
     'api': (scan.get('api', []), lambda t, f: near(t, f, 8) and t['verb'].upper()[:2] == f['v'].upper()[:2]),
     'state': (scan.get('logic', []), lambda t, f: t['id'] == f['n']),
     'storage': (scan.get('store', []), lambda t, f: near(t, f, 2)),
-    # A shared helper is one entry that lists its callers; a key may name either place.
-    'dialogs': (scan.get('ovl', []), lambda t, f: any(near(t, x, 3) for x in [f, *f.get('by', [])])),
+    'dialogs': (scan.get('ovl', []), lambda t, f: any(near(t, x, 3) for x in places(f))),
 }
 result = {}
 for name, (found, same) in CHECKS.items():
