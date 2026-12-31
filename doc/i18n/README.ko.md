@@ -293,6 +293,10 @@ Future<void> main() async {
 
 `atlas.json` 또는 `atlas.html`를 공유하기 전에, 코드의 식별자, 텍스트, 주소가 포함된다는 점을 기억하세요. `projectRoot`로 렌더링하면 `atlas.html`에 프로젝트 경로도 포함됩니다. `mcp`로 연결된 AI 도구는 읽은 내용을 해당 도구의 제공자에게 보냅니다.
 
+## LOGSPY와 함께 사용하기
+
+flutter_atlas는 코드를 읽습니다. [LOGSPY](https://pub.dev/packages/logspy)는 실행 중인 앱의 콘솔, 오류, 네트워크 호출, 화면 이동을 보여 줍니다. 둘 다 MCP 서버가 있어서, 에이전트가 LOGSPY에서 실패한 요청을 보고 그 요청을 보내는 코드를 여기서 찾을 수 있습니다.
+
 ## 더 알아보기
 
 | 문서 | 다루는 내용 |

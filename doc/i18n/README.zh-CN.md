@@ -293,6 +293,10 @@ Future<void> main() async {
 
 在分享 `atlas.json` 或 `atlas.html` 之前请注意，它们包含你代码中的标识符、文本和地址；在使用 `projectRoot` 渲染时，`atlas.html` 还包含项目路径。通过 `mcp` 连接的 AI 工具会将其读取的内容发送给该工具的提供方。
 
+## 与 LOGSPY 搭配使用
+
+flutter_atlas 读取你的代码。[LOGSPY](https://pub.dev/packages/logspy) 显示正在运行的应用：控制台、错误、网络请求和导航。两者都有 MCP 服务器，因此智能体可以在 LOGSPY 中看到失败的请求，再到这里查找发送该请求的代码。
+
 ## 了解更多
 
 | 文档 | 涵盖内容 |
