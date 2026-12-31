@@ -15,7 +15,7 @@ window.ATLAS_DEMO_APPS = [
     ],
     "accent": "#8b5cf6",
     "reportUrl": "./reports/lichess/index.html",
-    "sizeKb": 5995,
+    "sizeKb": 6207,
     "stats": {
       "files": 543,
       "screens": 100,
@@ -68,7 +68,7 @@ window.ATLAS_DEMO_APPS = [
     ],
     "accent": "#38bdf8",
     "reportUrl": "./reports/shop/index.html",
-    "sizeKb": 615,
+    "sizeKb": 826,
     "stats": {
       "files": 137,
       "screens": 16,
@@ -121,7 +121,7 @@ window.ATLAS_DEMO_APPS = [
     ],
     "accent": "#34d399",
     "reportUrl": "./reports/hacki/index.html",
-    "sizeKb": 1737,
+    "sizeKb": 1948,
     "stats": {
       "files": 315,
       "screens": 15,
@@ -174,7 +174,7 @@ window.ATLAS_DEMO_APPS = [
     ],
     "accent": "#fbbf24",
     "reportUrl": "./reports/wonderous/index.html",
-    "sizeKb": 527,
+    "sizeKb": 738,
     "stats": {
       "files": 190,
       "screens": 15,
