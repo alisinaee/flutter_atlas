@@ -309,6 +309,8 @@ flutter_atlas はコードを読み取ります。[LOGSPY](https://pub.dev/packa
 | [ゴール &amp; 設計](https://github.com/alisinaee/flutter_atlas/blob/main/doc/goals.md) | レポートが答える問いと、UI の設計ルール。 |
 | [翻訳](https://github.com/alisinaee/flutter_atlas/blob/main/doc/translations.md) | 翻訳を修正する方法、またはレポートと README に言語を追加する方法。 |
 | [ロードマップ](https://github.com/alisinaee/flutter_atlas/blob/main/doc/roadmap.md) | リリース済みの内容と、次に計画している内容。 |
+| [記事: I gave an AI agent a map of the Lichess app. It didn't help.](https://dev.to/alisinaee/i-gave-an-ai-agent-a-map-of-the-lichess-app-it-didnt-help-948) | エージェントがマップを使った結果と、初めて見るアプリでスキャナーが見落とすもの（英語）。 |
+| [flutter_atlas についての LinkedIn 投稿](https://www.linkedin.com/posts/alisinaee_flutter-dart-opensource-ugcPost-7544646723223302144-MbK5/) | 画像付きの短い紹介（ペルシア語と英語）。 |
 | [変更履歴](https://github.com/alisinaee/flutter_atlas/blob/main/CHANGELOG.md) | リリース履歴。 |
 
 ## 質問とアイデア

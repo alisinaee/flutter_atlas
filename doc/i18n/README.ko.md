@@ -309,6 +309,8 @@ flutter_atlas는 코드를 읽습니다. [LOGSPY](https://pub.dev/packages/logsp
 | [목표 &amp; 설계](https://github.com/alisinaee/flutter_atlas/blob/main/doc/goals.md) | 보고서가 답하는 질문과 UI 설계 규칙. |
 | [번역](https://github.com/alisinaee/flutter_atlas/blob/main/doc/translations.md) | 보고서와 README의 번역을 고치거나 언어를 추가하는 방법. |
 | [로드맵](https://github.com/alisinaee/flutter_atlas/blob/main/doc/roadmap.md) | 이미 출시된 기능과 다음에 계획된 기능. |
+| [글: I gave an AI agent a map of the Lichess app. It didn't help.](https://dev.to/alisinaee/i-gave-an-ai-agent-a-map-of-the-lichess-app-it-didnt-help-948) | 에이전트가 맵을 사용했을 때의 결과와, 처음 보는 앱에서 스캐너가 놓치는 것(영어). |
+| [flutter_atlas를 소개하는 LinkedIn 게시물](https://www.linkedin.com/posts/alisinaee_flutter-dart-opensource-ugcPost-7544646723223302144-MbK5/) | 이미지가 있는 짧은 소개(페르시아어와 영어). |
 | [변경 기록](https://github.com/alisinaee/flutter_atlas/blob/main/CHANGELOG.md) | 릴리스 이력. |
 
 ## 질문과 아이디어

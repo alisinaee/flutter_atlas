@@ -311,6 +311,8 @@ Future<void> main() async {
 | [الأهداف &amp; التصميم](https://github.com/alisinaee/flutter_atlas/blob/main/doc/goals.md) | الأسئلة التي يجيب عنها التقرير وقواعد تصميم UI. |
 | [الترجمات](https://github.com/alisinaee/flutter_atlas/blob/main/doc/translations.md) | كيفية إصلاح ترجمة أو إضافة لغة إلى التقرير وملف README. |
 | [خارطة الطريق](https://github.com/alisinaee/flutter_atlas/blob/main/doc/roadmap.md) | ما صدر وما هو مخطط له لاحقًا. |
+| [مقال: I gave an AI agent a map of the Lichess app. It didn't help.](https://dev.to/alisinaee/i-gave-an-ai-agent-a-map-of-the-lichess-app-it-didnt-help-948) | ما حدث عندما استخدم وكيل الخريطة، وما يفوت الفاحص في تطبيقات لم يرها من قبل (بالإنجليزية). |
+| [منشور LinkedIn عن flutter_atlas](https://www.linkedin.com/posts/alisinaee_flutter-dart-opensource-ugcPost-7544646723223302144-MbK5/) | مقدمة قصيرة مع صور، بالفارسية والإنجليزية. |
 | [سجل التغييرات](https://github.com/alisinaee/flutter_atlas/blob/main/CHANGELOG.md) | تاريخ الإصدارات. |
 
 ## أسئلة وأفكار

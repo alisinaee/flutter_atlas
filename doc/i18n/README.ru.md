@@ -309,6 +309,8 @@ flutter_atlas читает ваш код. [LOGSPY](https://pub.dev/packages/logs
 | [Цели &amp; дизайн](https://github.com/alisinaee/flutter_atlas/blob/main/doc/goals.md) | Вопросы, на которые отвечает отчёт, и правила дизайна UI. |
 | [Переводы](https://github.com/alisinaee/flutter_atlas/blob/main/doc/translations.md) | Как исправить перевод или добавить язык в отчёт и README. |
 | [Дорожная карта](https://github.com/alisinaee/flutter_atlas/blob/main/doc/roadmap.md) | Что уже выпущено и что запланировано дальше. |
+| [Статья: I gave an AI agent a map of the Lichess app. It didn't help.](https://dev.to/alisinaee/i-gave-an-ai-agent-a-map-of-the-lichess-app-it-didnt-help-948) | Что вышло, когда агент использовал карту, и что сканер пропускает в приложениях, которых раньше не видел (на английском). |
+| [Пост в LinkedIn о flutter_atlas](https://www.linkedin.com/posts/alisinaee_flutter-dart-opensource-ugcPost-7544646723223302144-MbK5/) | Короткое знакомство с картинками, на персидском и английском. |
 | [Список изменений](https://github.com/alisinaee/flutter_atlas/blob/main/CHANGELOG.md) | История релизов. |
 
 ## Вопросы и идеи

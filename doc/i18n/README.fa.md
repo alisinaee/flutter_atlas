@@ -311,6 +311,8 @@ flutter_atlas کد شما را می‌خواند. [LOGSPY](https://pub.dev/packa
 | [اهداف &amp; طراحی](https://github.com/alisinaee/flutter_atlas/blob/main/doc/goals.md) | پرسش‌هایی که گزارش پاسخ می‌دهد و قانون‌های طراحی UI. |
 | [ترجمه‌ها](https://github.com/alisinaee/flutter_atlas/blob/main/doc/translations.md) | روش اصلاح یک ترجمه یا افزودن زبان به گزارش و README. |
 | [نقشه راه](https://github.com/alisinaee/flutter_atlas/blob/main/doc/roadmap.md) | آنچه منتشر شده و آنچه برای بعد برنامه‌ریزی شده. |
+| [مقاله: I gave an AI agent a map of the Lichess app. It didn't help.](https://dev.to/alisinaee/i-gave-an-ai-agent-a-map-of-the-lichess-app-it-didnt-help-948) | وقتی یک ایجنت از نقشه استفاده کرد چه شد، و اسکنر در برنامه‌هایی که قبلاً ندیده بود چه چیزهایی را پیدا نمی‌کند (به انگلیسی). |
+| [پست لینکدین درباره‌ی flutter_atlas](https://www.linkedin.com/posts/alisinaee_flutter-dart-opensource-ugcPost-7544646723223302144-MbK5/) | معرفی کوتاه با عکس، به فارسی و انگلیسی. |
 | [تغییرات نسخه‌ها](https://github.com/alisinaee/flutter_atlas/blob/main/CHANGELOG.md) | تاریخچه انتشار. |
 
 ## پرسش‌ها و ایده‌ها
