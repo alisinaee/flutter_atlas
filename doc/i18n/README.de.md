@@ -309,6 +309,8 @@ flutter_atlas liest Ihren Code. [LOGSPY](https://pub.dev/packages/logspy) zeigt 
 | [Ziele &amp; Design](https://github.com/alisinaee/flutter_atlas/blob/main/doc/goals.md) | Fragen, die der Bericht beantwortet, und UI-Designregeln. |
 | [Übersetzungen](https://github.com/alisinaee/flutter_atlas/blob/main/doc/translations.md) | Wie man eine Übersetzung korrigiert oder dem Bericht und der README eine Sprache hinzufügt. |
 | [Roadmap](https://github.com/alisinaee/flutter_atlas/blob/main/doc/roadmap.md) | Was ausgeliefert ist und was als Nächstes geplant ist. |
+| [Artikel: I gave an AI agent a map of the Lichess app. It didn't help.](https://dev.to/alisinaee/i-gave-an-ai-agent-a-map-of-the-lichess-app-it-didnt-help-948) | Was passierte, als ein Agent die Karte nutzte, und was der Scanner in Apps übersieht, die er nie gesehen hatte (auf Englisch). |
+| [LinkedIn-Beitrag über flutter_atlas](https://www.linkedin.com/posts/alisinaee_flutter-dart-opensource-ugcPost-7544646723223302144-MbK5/) | Eine kurze Einführung mit Bildern, auf Persisch und Englisch. |
 | [Changelog](https://github.com/alisinaee/flutter_atlas/blob/main/CHANGELOG.md) | Versionsverlauf. |
 
 ## Fragen und Ideen

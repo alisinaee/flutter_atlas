@@ -309,6 +309,8 @@ flutter_atlas 读取你的代码。[LOGSPY](https://pub.dev/packages/logspy) 显
 | [目标 &amp; 设计](https://github.com/alisinaee/flutter_atlas/blob/main/doc/goals.md) | 报告回答的问题以及 UI 设计规则。 |
 | [翻译](https://github.com/alisinaee/flutter_atlas/blob/main/doc/translations.md) | 如何修正翻译，或在报告和 README 中添加语言。 |
 | [路线图](https://github.com/alisinaee/flutter_atlas/blob/main/doc/roadmap.md) | 已发布的内容和下一步计划。 |
+| [文章: I gave an AI agent a map of the Lichess app. It didn't help.](https://dev.to/alisinaee/i-gave-an-ai-agent-a-map-of-the-lichess-app-it-didnt-help-948) | 智能体使用地图后的结果，以及扫描器在从未见过的应用中会遗漏什么（英文）。 |
+| [介绍 flutter_atlas 的 LinkedIn 帖子](https://www.linkedin.com/posts/alisinaee_flutter-dart-opensource-ugcPost-7544646723223302144-MbK5/) | 带图片的简短介绍（波斯语和英语）。 |
 | [更新日志](https://github.com/alisinaee/flutter_atlas/blob/main/CHANGELOG.md) | 发布历史。 |
 
 ## 问题与建议
